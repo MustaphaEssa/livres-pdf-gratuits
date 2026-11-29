@@ -509,7 +509,7 @@
   .continue-bar { margin-top: auto; height: 5px; border-radius: 99px; background: var(--line); overflow: hidden; }
   .continue-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--brand-orange); }
   .continue-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .continue-page { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .continue-page { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .continue-go { min-height: 36px; font-size: 14px; }
   .continue-remove { position: absolute; top: 8px; inset-inline-end: 8px; width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; }
   .continue-remove:hover { background: var(--sand-2); color: var(--ink); }
