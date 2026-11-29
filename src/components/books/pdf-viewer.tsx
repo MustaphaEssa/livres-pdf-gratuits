@@ -44,7 +44,7 @@ interface PdfViewerProps {
   title: string;
   onClose: () => void;
   initialPage?: number;
-  onPageChange?: (page: number) => void;
+  onPageChange?: (page: number, total: number) => void;
 }
 
 // Miniature chargée seulement quand elle entre dans la vue (perf sur gros PDF).
@@ -242,7 +242,7 @@ export function PdfViewer({ pdfUrl, title, onClose, initialPage = 1, onPageChang
       }
       setPageNumber(clamped);
       setPageInput(String(clamped));
-      onPageChange?.(clamped);
+      onPageChange?.(clamped, numPages);
       areaRef.current?.scrollTo({ top: 0, behavior: "smooth" });
     },
     [numPages, onPageChange, flip]
@@ -439,6 +439,8 @@ export function PdfViewer({ pdfUrl, title, onClose, initialPage = 1, onPageChang
           pdfDocRef.current = pdf;
           setNumPages(pdf.numPages);
           setError(null);
+          // Livre ouvert : mémorise la position de départ avec le nombre total de pages
+          onPageChange?.(Math.min(pageNumber, pdf.numPages), pdf.numPages);
           pdf.getOutline?.().then((o) => setHasOutline(!!o && o.length > 0)).catch(() => {});
           pdf
             .getPage(1)
@@ -542,7 +544,7 @@ export function PdfViewer({ pdfUrl, title, onClose, initialPage = 1, onPageChang
                   setFlipCur(e.data);
                   setPageNumber(p);
                   setPageInput(String(p));
-                  onPageChange?.(p);
+                  onPageChange?.(p, numPages);
                 }}
               >
                 {Array.from({ length: numPages }, (_, i) => i + 1).map((n) => (

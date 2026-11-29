@@ -120,6 +120,7 @@ export const tr: DeepPartial<PublicMessages> = {
     audioUnavailable: "Bu sesli kitabın bölümleri şu anda kullanılamıyor.", chapter: "Bölüm {current} / {total}",
     totalDuration: "Toplam süre: {d}",
   },
+  resume: { eyebrow: "Okumaya devam", title: "Kaldığınız yerden okuyun", resume: "Devam et", resumePage: "Devam et · s. {page}", pageOf: "s. {page} / {total}", page: "s. {page}", remove: "“{title}” listeden kaldır" },
   reader: {
     opening: "Okuyucu açılıyor…", loading: "Yükleniyor…", thumbnails: "Küçük resimler / içindekiler", pagesTab: "Sayfalar",
     outlineTab: "İçindekiler", pageNumber: "Sayfa numarası", fitPage: "Sayfaya sığdır", fitWidth: "Genişliğe sığdır",

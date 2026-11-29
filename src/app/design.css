@@ -497,6 +497,24 @@
   @media (max-width: 767px) { .rate-prompt { inset-inline: 16px; width: auto; bottom: calc(88px + env(safe-area-inset-bottom)); } }
   @media (prefers-reduced-motion: reduce) { .rate-prompt { animation: none; } }
 
+  /* ---------- Accueil : « Reprendre la lecture » ---------- */
+  .continue-reading { padding-top: 64px; }
+  .continue-reading .section-head { margin-bottom: 24px; }
+  .continue-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
+  .continue-card { position: relative; display: flex; gap: 16px; padding: 16px; padding-inline-end: 40px; background: var(--ivory); border-radius: 18px; box-shadow: var(--shadow-sm); min-width: 0; }
+  .continue-cover { flex: none; width: 64px; }
+  .continue-cover .cover-mini .cover-initial { font-size: 30px; }
+  .continue-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
+  .continue-body .book-title { font-size: 16px; -webkit-line-clamp: 2; line-clamp: 2; }
+  .continue-bar { margin-top: auto; height: 5px; border-radius: 99px; background: var(--line); overflow: hidden; }
+  .continue-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--brand-orange); }
+  .continue-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .continue-page { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .continue-go { min-height: 36px; font-size: 14px; }
+  .continue-remove { position: absolute; top: 8px; inset-inline-end: 8px; width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; }
+  .continue-remove:hover { background: var(--sand-2); color: var(--ink); }
+  @media (max-width: 767px) { .continue-reading { padding-top: 40px; } }
+
   /* ---------- Fiche livre : « livres comme celui-ci » ---------- */
   .like-band { margin-top: 84px; background: var(--sand); }
   .like-inner { max-width: 1240px; margin: 0 auto; padding: 64px 32px 72px; }

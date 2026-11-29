@@ -121,6 +121,7 @@ export const it: DeepPartial<PublicMessages> = {
     audioUnavailable: "I capitoli di questo audiolibro non sono disponibili al momento.", chapter: "Capitolo {current} / {total}",
     totalDuration: "Durata totale: {d}",
   },
+  resume: { eyebrow: "In lettura", title: "Continua a leggere", resume: "Continua", resumePage: "Continua · p. {page}", pageOf: "p. {page} / {total}", page: "p. {page}", remove: "Rimuovi «{title}» dall'elenco" },
   reader: {
     opening: "Apertura del lettore…", loading: "Caricamento…", thumbnails: "Miniature / indice", pagesTab: "Pagine", outlineTab: "Indice",
     pageNumber: "Numero di pagina", fitPage: "Adatta alla pagina", fitWidth: "Adatta alla larghezza", zoomOut: "Riduci", zoomIn: "Ingrandisci",

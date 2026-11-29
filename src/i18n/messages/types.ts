@@ -93,6 +93,8 @@ export interface PublicMessages {
     hoursMinutes: string; minutes: string;
     audioUnavailable: string; chapter: string; totalDuration: string;
   };
+  /** « Reprendre la lecture » (accueil, fiche). Placeholders : {page} {total} {title}. */
+  resume: { eyebrow: string; title: string; resume: string; resumePage: string; pageOf: string; page: string; remove: string };
   reader: {
     opening: string; loading: string; thumbnails: string; pagesTab: string; outlineTab: string; pageNumber: string;
     fitPage: string; fitWidth: string; zoomOut: string; zoomIn: string; flipBook: string; single: string;

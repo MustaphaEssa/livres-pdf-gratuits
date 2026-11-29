@@ -126,6 +126,7 @@ export const ru: DeepPartial<PublicMessages> = {
     audioUnavailable: "Главы этой аудиокниги сейчас недоступны.", chapter: "Глава {current} / {total}",
     totalDuration: "Общая длительность: {d}",
   },
+  resume: { eyebrow: "Читаете сейчас", title: "Продолжить чтение", resume: "Продолжить", resumePage: "Продолжить · с. {page}", pageOf: "с. {page} / {total}", page: "с. {page}", remove: "Убрать «{title}» из списка" },
   reader: {
     opening: "Открываем читалку…", loading: "Загрузка…", thumbnails: "Миниатюры / оглавление", pagesTab: "Страницы", outlineTab: "Оглавление",
     pageNumber: "Номер страницы", fitPage: "По размеру страницы", fitWidth: "По ширине", zoomOut: "Уменьшить", zoomIn: "Увеличить",
