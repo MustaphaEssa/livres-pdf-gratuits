@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "@/i18n/navigation";
 import { useI18n } from "@/components/i18n-provider";
 import Icon, { I } from "./icon";
+import { ResumeLabel } from "./continue-reading";
 
 /**
  * Barre d'action fixe en bas d'écran sur mobile (fiche livre) : « Lire en ligne »
@@ -11,10 +12,12 @@ import Icon, { I } from "./icon";
  * du haut de fiche sont sortis de l'écran (pas de doublon visible).
  */
 export default function BookActionBar({
+  slug,
   readerHref,
   downloadHref,
   listenHref,
 }: {
+  slug: string;
   readerHref?: string | null;
   downloadHref?: string | null;
   listenHref?: string | null;
@@ -43,7 +46,7 @@ export default function BookActionBar({
     <div className="book-action-bar" data-visible={visible} aria-hidden={!visible}>
       {readerHref ? (
         <Link className="btn btn-primary" href={readerHref} tabIndex={visible ? 0 : -1}>
-          <Icon d={I.book} size={18} /> {t.book.readOnline}
+          <Icon d={I.book} size={18} /> <ResumeLabel slug={slug} fallback={t.book.readOnline} />
         </Link>
       ) : listenHref ? (
         <a className="btn btn-primary" href={listenHref} tabIndex={visible ? 0 : -1}>

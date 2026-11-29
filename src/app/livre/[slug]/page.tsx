@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import DesignHeader from "@/components/design/header";
 import DesignFooter from "@/components/design/footer";
 import MobileTabbar from "@/components/design/mobile-tabbar";
+import { ResumeLabel } from "@/components/design/continue-reading";
 import BookActionBar from "@/components/design/book-action-bar";
 import BookCover from "@/components/design/book-cover";
 import BookMini from "@/components/design/book-mini";
@@ -327,7 +328,7 @@ export default async function BookPage({ params }: BookPageProps) {
                 )}
                 {hasPdf && (
                   <Link className="btn btn-outline btn-lg" href={readerHref}>
-                    <Icon d={I.book} /> {t.book.readOnline}
+                    <Icon d={I.book} /> <ResumeLabel slug={book.slug} fallback={t.book.readOnline} />
                   </Link>
                 )}
                 {hasAudio && (
@@ -458,7 +459,7 @@ export default async function BookPage({ params }: BookPageProps) {
 
                 {hasPdf && (
                   <Link className="btn btn-ink btn-xl" href={readerHref}>
-                    <Icon d={I.book} /> {t.book.openReader}
+                    <Icon d={I.book} /> <ResumeLabel slug={book.slug} fallback={t.book.openReader} />
                   </Link>
                 )}
                 {hasAudio && (
@@ -593,6 +594,7 @@ export default async function BookPage({ params }: BookPageProps) {
 
       <DesignFooter categories={book.categories.map((c) => c.category)} />
       <BookActionBar
+        slug={book.slug}
         readerHref={hasPdf ? readerHref : null}
         downloadHref={hasPdf ? downloadHref : null}
         listenHref={hasAudio ? "#ecouter" : null}

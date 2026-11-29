@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { useLocaleRouter as useRouter } from "@/i18n/navigation";
 import { useI18n } from "@/components/i18n-provider";
 import { Loader2 } from "lucide-react";
+import { getReading, saveReading } from "@/lib/reading-progress";
 
 const PdfViewer = dynamic(
   () => import("@/components/books/pdf-viewer").then((m) => m.PdfViewer),
@@ -26,20 +27,26 @@ function Opening() {
 /**
  * Lecteur PDF en page dédiée (/livre/[slug]/lire).
  * - Ouvre à la page indiquée dans l'URL (#page=N), sinon à la dernière page lue.
- * - Met à jour l'URL (lien partageable) et mémorise la position (localStorage).
+ * - Met à jour l'URL (lien partageable) et mémorise la position (localStorage),
+ *   avec le titre et la couverture pour « Reprendre la lecture » (accueil, fiche).
  * - Fermer revient à la fiche du livre.
  */
 export function ReaderClient({
   pdfUrl,
   title,
   slug,
+  author,
+  coverImage,
+  language,
 }: {
   pdfUrl: string;
   title: string;
   slug: string;
+  author: string;
+  coverImage?: string | null;
+  language?: string | null;
 }) {
   const router = useRouter();
-  const storageKey = `read:${slug}`;
   const [initialPage, setInitialPage] = useState<number | null>(null);
 
   // Détermine la page de départ : hash d'URL prioritaire, sinon reprise locale.
@@ -49,19 +56,14 @@ export function ReaderClient({
     if (m) {
       page = parseInt(m[1], 10) || 1;
     } else {
-      try {
-        const saved = parseInt(localStorage.getItem(storageKey) || "", 10);
-        if (Number.isFinite(saved) && saved > 0) page = saved;
-      } catch {
-        /* ignore */
-      }
+      page = getReading(slug)?.page ?? 1;
     }
     setInitialPage(page);
-  }, [storageKey]);
+  }, [slug]);
 
   const saveRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const onPageChange = useCallback(
-    (page: number) => {
+    (page: number, total: number) => {
       // Lien partageable sans empiler l'historique
       try {
         history.replaceState(null, "", `#page=${page}`);
@@ -70,14 +72,10 @@ export function ReaderClient({
       }
       if (saveRef.current) clearTimeout(saveRef.current);
       saveRef.current = setTimeout(() => {
-        try {
-          localStorage.setItem(storageKey, String(page));
-        } catch {
-          /* ignore */
-        }
+        saveReading({ slug, title, author, coverImage, language, page, total });
       }, 400);
     },
-    [storageKey]
+    [slug, title, author, coverImage, language]
   );
 
   const onClose = useCallback(() => {

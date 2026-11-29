@@ -9,6 +9,7 @@ import BookCover from "@/components/design/book-cover";
 import HeroSearch from "@/components/design/hero-search";
 import HeroArch from "@/components/design/hero-arch";
 import LangShelf from "@/components/design/lang-shelf";
+import ContinueReading from "@/components/design/continue-reading";
 import Icon, { I } from "@/components/design/icon";
 import { ZelligePattern } from "@/components/design/patterns";
 import JsonLd, { websiteLd, organizationLd, itemListLd } from "@/components/seo/json-ld";
@@ -126,6 +127,9 @@ export default async function HomePage() {
             </div>
           </section>
         </div>
+
+        {/* Livres commencés dans ce navigateur (rien si aucun) */}
+        <ContinueReading />
 
         {/* Emplacement réservé à un bandeau publicitaire (ex-bandeau de stats,
             masqué tant que le catalogue est petit). */}

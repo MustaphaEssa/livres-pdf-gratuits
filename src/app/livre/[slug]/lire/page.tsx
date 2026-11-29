@@ -24,5 +24,14 @@ export default async function ReadPage({ params }: Props) {
 
   // Le lecteur charge toujours via le proxy même origine (/livre/[slug]/pdf) :
   // indispensable pour les PDF hébergés sur archive.org (pas de CORS).
-  return <ReaderClient pdfUrl={`/livre/${slug}/pdf`} title={book.title} slug={slug} />;
+  return (
+    <ReaderClient
+      pdfUrl={`/livre/${slug}/pdf`}
+      title={book.title}
+      slug={slug}
+      author={book.author}
+      coverImage={book.coverImage}
+      language={book.language}
+    />
+  );
 }

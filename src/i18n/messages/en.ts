@@ -129,6 +129,7 @@ export const en: PublicMessages = {
     audioUnavailable: "The chapters of this audiobook are not available at the moment.", chapter: "Chapter {current} / {total}",
     totalDuration: "Total duration: {d}",
   },
+  resume: { eyebrow: "In progress", title: "Continue reading", resume: "Continue", resumePage: "Continue · p. {page}", pageOf: "p. {page} / {total}", page: "p. {page}", remove: "Remove “{title}” from the list" },
   reader: {
     opening: "Opening the reader…", loading: "Loading…", thumbnails: "Thumbnails / contents", pagesTab: "Pages",
     outlineTab: "Contents", pageNumber: "Page number", fitPage: "Fit to page", fitWidth: "Fit to width", zoomOut: "Zoom out",
