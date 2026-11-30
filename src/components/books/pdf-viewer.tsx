@@ -29,12 +29,17 @@ import {
   Maximize2,
   Minimize2,
   Bookmark,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 import { isSignedIn, onReadingChange } from "@/lib/reading-progress";
 import { useReaderSettings, ZOOM_STEPS, type ReaderLayout, type ReaderZoom } from "./reader/settings";
 import { SettingsPanel } from "./reader/settings-panel";
 import { Sidebar, type SidebarTab } from "./reader/sidebar";
 import { useBookmarks } from "./reader/bookmarks";
+import { playPageSound, unlockPageSound } from "./reader/page-sound";
+import { useWakeLock, wakeLockSupported } from "./reader/wake-lock";
+import { RTL_LANGS } from "@/lib/languages";
 
 // Le typage strict de react-pageflip exige toutes les props ; on l'assouplit.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -85,6 +90,14 @@ function flipBaseFor(c: number) {
   if (b % 2 === 0) b -= 1;
   return Math.max(1, b);
 }
+
+// Préférence système « réduire les animations »
+function subscribeReducedMotion(cb: () => void) {
+  const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+  mq.addEventListener("change", cb);
+  return () => mq.removeEventListener("change", cb);
+}
+const getReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // Cache des pages rendues en image pour le livre animé. Chaque page s'y abonne
 // elle-même : l'arrivée d'une image ne re-rend pas le livre.
@@ -139,7 +152,7 @@ const FlipPage = memo(
     return (
       <div ref={ref} className="bg-white">
         <div className="rd-page relative overflow-hidden bg-white" style={{ width: w, height: h }}>
-          {src ? (
+          {n === 0 ? null : src ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={src} alt={alt} draggable={false} style={{ width: w, height: h, display: "block" }} />
           ) : (
@@ -177,6 +190,7 @@ export function PdfViewer({
   title,
   author,
   slug,
+  language,
   reportHref,
   onClose,
   initialPage = 1,
@@ -219,6 +233,11 @@ export function PdfViewer({
   const layout: ReaderLayout = settings.layout === "double" && narrow ? "single" : settings.layout;
   const flip = settings.flip;
   const paged = layout !== "scroll";
+  // Livre en arabe, hébreu, persan, ourdou : on lit de droite à gauche
+  const rtl = !!language && RTL_LANGS.has(language.toLowerCase().slice(0, 2));
+  const reducedMotion = useSyncExternalStore(subscribeReducedMotion, getReducedMotion, () => false);
+  const canWakeLock = wakeLockSupported();
+  useWakeLock(settings.wakeLock && canWakeLock);
 
   useEffect(() => {
     setDpr(Math.min(2, window.devicePixelRatio || 1));
@@ -318,7 +337,30 @@ export function PdfViewer({
   // ---------- Livre animé (Feuilleter) ----------
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const flipRef = useRef<any>(null);
-  const flipCurRef = useRef(0); // index global (0-based) de la page affichée
+  // Le livre animé avance de position en position (« slot »). De gauche à droite :
+  // slot s = page s + 1. De droite à gauche, l'ordre est inversé (page 1 en dernier) et
+  // une page blanche cale le début si besoin, pour garder la couverture seule et les
+  // doubles pages 2–3, 4–5… (page paire à droite).
+  const slots = rtl ? numPages + (numPages % 2) : numPages;
+  const slotsRef = useRef(slots);
+  slotsRef.current = slots;
+  const rtlRef = useRef(rtl);
+  rtlRef.current = rtl;
+  const pageAt = useCallback((s: number) => {
+    const p = rtlRef.current ? slotsRef.current - s : s + 1;
+    return p >= 1 && p <= numPagesRef.current ? p : 0;
+  }, []);
+  const slotOf = useCallback((p: number) => (rtlRef.current ? slotsRef.current - p : p - 1), []);
+  /** Pages visibles pour un slot (deux en livre ouvert, sauf la couverture). */
+  const pagesAtSlot = useCallback(
+    (s: number, portrait: boolean) => {
+      if (portrait || s === 0) return [pageAt(s)].filter(Boolean);
+      const left = s % 2 === 1 ? s : s - 1;
+      return [pageAt(left), left + 1 < slotsRef.current ? pageAt(left + 1) : 0].filter(Boolean).sort((a, b) => a - b);
+    },
+    [pageAt]
+  );
+  const flipCurRef = useRef(0); // slot affiché
   const [flipBase, setFlipBase] = useState(0); // premier index global de la fenêtre
   const flipBaseRef = useRef(0);
   flipBaseRef.current = flipBase;
@@ -340,7 +382,9 @@ export function PdfViewer({
     return { w, h: Math.floor(w * aspect), portrait };
   }, [area, aspect, pad, layout, zoom, natW]);
   const flipW = flipLayout.w;
-  const flipLen = Math.max(0, Math.min(FLIP_WINDOW, numPages - flipBase));
+  const flipLen = Math.max(0, Math.min(FLIP_WINDOW, slots - flipBase));
+  const flipPortraitRef = useRef(flipLayout.portrait);
+  flipPortraitRef.current = flipLayout.portrait;
 
   // File de rendu : une page à la fois, la plus proche d'abord, jamais pendant
   // une animation. Image JPEG via toBlob (asynchrone, ne bloque pas l'animation).
@@ -356,7 +400,7 @@ export function PdfViewer({
         const pdf = pdfDocRef.current;
         const total = numPagesRef.current;
         if (!pdf || !total || flippingRef.current || gen !== genRef.current) break;
-        const cur = flipCurRef.current + 1;
+        const cur = pagesAtSlot(flipCurRef.current, flipPortraitRef.current)[0] || pageNumberRef.current;
         // Libère les pages éloignées
         for (const k of store.keys()) if (Math.abs(k - cur) > FLIP_KEEP) store.delete(k);
         // Pages affichées, puis les suivantes (on lit vers l'avant), puis les précédentes
@@ -390,7 +434,7 @@ export function PdfViewer({
       // Taille changée pendant un rendu : la file a été interrompue, on la relance
       if (gen !== genRef.current) setTimeout(() => pumpRef.current(), 0);
     }
-  }, [store, flipW, dpr]);
+  }, [store, flipW, dpr, pagesAtSlot]);
   const pumpRef = useRef(pump);
   pumpRef.current = pump;
 
@@ -407,10 +451,11 @@ export function PdfViewer({
   const onFlip = useCallback(
     (e: { data: number }) => {
       flipCurRef.current = flipBaseRef.current + e.data;
-      syncPage(flipCurRef.current + 1);
+      const pages = pagesAtSlot(flipCurRef.current, flipPortraitRef.current);
+      syncPage(pages[0] || numPagesRef.current);
       setHint(false);
     },
-    [syncPage]
+    [syncPage, pagesAtSlot]
   );
   const onFlipState = useCallback(
     (e: { data: string }) => {
@@ -420,9 +465,9 @@ export function PdfViewer({
       // Près du bord de la fenêtre : on la recentre (le livre se reconstruit sur
       // les mêmes pages, à la même place)
       const base = flipBaseRef.current;
-      const len = Math.min(FLIP_WINDOW, numPagesRef.current - base);
+      const len = Math.min(FLIP_WINDOW, slotsRef.current - base);
       const local = flipCurRef.current - base;
-      if ((local < 2 && base > 0) || (local > len - 4 && base + len < numPagesRef.current)) {
+      if ((local < 2 && base > 0) || (local > len - 4 && base + len < slotsRef.current)) {
         const next = flipBaseFor(flipCurRef.current);
         if (next !== base) setFlipBase(next);
       }
@@ -434,11 +479,12 @@ export function PdfViewer({
   const flipPages = useMemo(
     () =>
       Array.from({ length: flipLen }, (_, i) => {
-        const n = flipBase + i + 1;
-        const side = flipLayout.portrait || n === 1 ? null : n % 2 === 0 ? "left" : "right";
+        const s = flipBase + i;
+        const n = pageAt(s);
+        const side = flipLayout.portrait || s === 0 ? null : s % 2 === 1 ? "left" : "right";
         return (
           <FlipPage
-            key={n}
+            key={s}
             n={n}
             w={flipLayout.w}
             h={flipLayout.h}
@@ -448,14 +494,15 @@ export function PdfViewer({
           />
         );
       }),
-    [flipLen, flipBase, flipLayout.w, flipLayout.h, flipLayout.portrait, store, t.common.page]
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [flipLen, flipBase, flipLayout.w, flipLayout.h, flipLayout.portrait, store, t.common.page, pageAt, slots]
   );
 
   // Entrée en mode Feuilleter : le livre s'ouvre à la page en cours
   const flipOnRef = useRef(flip);
   useEffect(() => {
     if (flip && !flipOnRef.current) {
-      flipCurRef.current = Math.max(0, pageNumberRef.current - 1);
+      flipCurRef.current = Math.max(0, slotOf(pageNumberRef.current));
       setFlipBase(flipBaseFor(flipCurRef.current));
       try {
         setHint(!localStorage.getItem(HINT_KEY));
@@ -467,12 +514,12 @@ export function PdfViewer({
   }, [flip]);
   // Ouverture directe en mode Feuilleter (préférence enregistrée)
   useEffect(() => {
-    if (flip) {
-      flipCurRef.current = Math.max(0, pageNumberRef.current - 1);
+    if (flip && numPages) {
+      flipCurRef.current = Math.max(0, slotOf(pageNumberRef.current));
       setFlipBase(flipBaseFor(flipCurRef.current));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [numPages > 0]);
 
   /** Feuilleter : en mode défilement, on passe à deux pages (une sur petit écran). */
   const setFlip = useCallback(
@@ -519,7 +566,7 @@ export function PdfViewer({
       const total = numPages || n;
       const target = Math.max(1, Math.min(total, n));
       if (flip) {
-        const c = target - 1;
+        const c = Math.max(0, slotOf(target));
         flipCurRef.current = c;
         const base = flipBaseFor(c);
         if (base !== flipBaseRef.current) setFlipBase(base);
@@ -539,14 +586,16 @@ export function PdfViewer({
       if (paged) areaRef.current?.scrollTo({ top: 0, left: 0 });
       else areaRef.current?.scrollTo({ top: rowTop(r) - 8 });
     },
-    [numPages, flip, paged, rows, rowOf, rowTop, syncPage, pump]
+    [numPages, flip, paged, rows, rowOf, rowTop, syncPage, pump, slotOf]
   );
 
   const curRow = rows.length ? rows[Math.min(rows.length - 1, rowOf(pageNumber))] : [pageNumber];
   const goPrev = useCallback(() => {
     if (flip) {
       try {
-        flipRef.current?.pageFlip().flipPrev();
+        const pf = flipRef.current?.pageFlip();
+        if (rtl) pf?.flipNext();
+        else pf?.flipPrev();
       } catch {
         /* ignore */
       }
@@ -554,11 +603,13 @@ export function PdfViewer({
     }
     const r = rowOf(pageNumber);
     goTo(r > 0 ? rows[r - 1][0] : 1);
-  }, [flip, rowOf, pageNumber, rows, goTo]);
+  }, [flip, rtl, rowOf, pageNumber, rows, goTo]);
   const goNext = useCallback(() => {
     if (flip) {
       try {
-        flipRef.current?.pageFlip().flipNext();
+        const pf = flipRef.current?.pageFlip();
+        if (rtl) pf?.flipPrev();
+        else pf?.flipNext();
       } catch {
         /* ignore */
       }
@@ -566,7 +617,10 @@ export function PdfViewer({
     }
     const r = rowOf(pageNumber);
     if (r + 1 < rows.length) goTo(rows[r + 1][0]);
-  }, [flip, rowOf, pageNumber, rows, goTo]);
+  }, [flip, rtl, rowOf, pageNumber, rows, goTo]);
+  // Gauche / droite à l'écran : sens du livre
+  const goLeft = rtl ? goNext : goPrev;
+  const goRight = rtl ? goPrev : goNext;
 
   // Défilement : place la page courante en haut de l'écran à l'ouverture et quand la
   // taille des pages change ; puis recalcule les rangées visibles.
@@ -600,11 +654,11 @@ export function PdfViewer({
       switch (e.key) {
         case "ArrowLeft":
           e.preventDefault();
-          goPrev();
+          goLeft();
           break;
         case "ArrowRight":
           e.preventDefault();
-          goNext();
+          goRight();
           break;
         case "Home":
           e.preventDefault();
@@ -649,7 +703,7 @@ export function PdfViewer({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [goPrev, goNext, goTo, zoomStep, update, onClose, flip, sidebar, narrow]);
+  }, [goLeft, goRight, goNext, goTo, zoomStep, update, onClose, flip, sidebar, narrow]);
 
   // Balayage horizontal pour tourner la page (une / deux pages ; le livre animé gère le sien)
   const touchRef = useRef<{ x: number; y: number } | null>(null);
@@ -667,11 +721,19 @@ export function PdfViewer({
       const dy = e.changedTouches[0].clientY - start.y;
       if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
       if (el.scrollWidth > el.clientWidth + 2) return; // page zoomée : on la fait glisser
-      if (dx < 0) goNext();
-      else goPrev();
+      if (dx < 0) goRight();
+      else goLeft();
     },
-    [paged, flip, goNext, goPrev]
+    [paged, flip, goLeft, goRight]
   );
+
+  // Son de page à chaque changement (pas en défilement continu : trop fréquent)
+  const soundPageRef = useRef(pageNumber);
+  useEffect(() => {
+    if (pageNumber === soundPageRef.current) return;
+    soundPageRef.current = pageNumber;
+    if (settings.sound && (paged || flip) && numPages) playPageSound();
+  }, [pageNumber, settings.sound, paged, flip, numPages]);
 
   // Précharge les pages suivantes (requêtes partielles du PDF)
   useEffect(() => {
@@ -681,8 +743,10 @@ export function PdfViewer({
   }, [pageNumber, numPages]);
 
   const progress = numPages > 0 ? (pageNumber / numPages) * 100 : 0;
-  const flipPair = flip && !flipLayout.portrait && pageNumber > 1 && pageNumber % 2 === 0 && pageNumber + 1 <= numPages;
-  const shown = flip ? (flipPair ? [pageNumber, pageNumber + 1] : [pageNumber]) : paged ? curRow : [pageNumber];
+  // Livre animé : pages du slot de la page courante (deux en livre ouvert)
+  const flipShown = flip && numPages ? pagesAtSlot(Math.max(0, slotOf(pageNumber)), flipLayout.portrait) : [];
+  const shown = flip ? (flipShown.length ? flipShown : [pageNumber]) : paged ? curRow : [pageNumber];
+  const atStart = pageNumber <= 1;
   const pageLabel = shown.length > 1 ? `${shown[0]}–${shown[shown.length - 1]}` : String(shown[0]);
   const atEnd = numPages > 0 && shown[shown.length - 1] >= numPages;
   // Marque-page : sur la page affichée (la première d'une double page)
@@ -746,11 +810,12 @@ export function PdfViewer({
     <div
       ref={rootRef}
       data-theme={settings.theme}
+      onPointerDown={settings.sound ? unlockPageSound : undefined}
       className="reader fixed inset-0 z-[100] flex flex-col bg-(--rd-bg) text-(--rd-text)"
     >
       {/* Progression (fine, en haut) */}
       <div className="h-1 w-full bg-(--rd-border)">
-        <div className="h-full bg-(--rd-accent) transition-all duration-300 ease-out" style={{ width: `${progress}%` }} />
+        <div className="h-full bg-(--rd-accent) motion-safe:transition-all motion-safe:duration-300 motion-safe:ease-out" style={{ width: `${progress}%` }} />
       </div>
 
       {/* Barre d'outils */}
@@ -814,6 +879,25 @@ export function PdfViewer({
             <BookOpen className="h-4 w-4" />
             <span className="hidden lg:inline">{t.reader.flip}</span>
           </button>
+          {flip && (
+            <button
+              type="button"
+              onClick={() => {
+                const on = !settings.sound;
+                update({ sound: on });
+                if (on) {
+                  unlockPageSound();
+                  playPageSound();
+                }
+              }}
+              title={t.reader.soundToggle}
+              aria-label={t.reader.soundToggle}
+              aria-pressed={settings.sound}
+              className={`${iconBtn} ${settings.sound ? activeBtn : ""}`}
+            >
+              {settings.sound ? <Volume2 className="h-5 w-5" /> : <VolumeX className="h-5 w-5" />}
+            </button>
+          )}
           <button
             type="button"
             onClick={() => toggleBookmark(shown.find((p) => bookmarks.includes(p)) ?? shown[0])}
@@ -943,7 +1027,7 @@ export function PdfViewer({
                   maxHeight={6000}
                   showCover={flipBase === 0}
                   mobileScrollSupport={false}
-                  flippingTime={650}
+                  flippingTime={reducedMotion ? 180 : 650}
                   drawShadow
                   maxShadowOpacity={0.35}
                   usePortrait={flipLayout.portrait}
@@ -960,7 +1044,7 @@ export function PdfViewer({
           ) : paged && area.w > 0 && rows.length > 0 ? (
             // Une page / deux pages : seules les pages affichées sont dessinées
             <div className="flex min-h-full min-w-full">
-              <div className="m-auto flex items-start" style={{ gap }}>
+              <div className={`m-auto flex items-start ${rtl ? "flex-row-reverse" : ""}`} style={{ gap }}>
                 {curRow.map((n) => (
                   <Page key={`p-${n}-${pageWidth}`} pageNumber={n} {...pageProps} />
                 ))}
@@ -1003,16 +1087,16 @@ export function PdfViewer({
       {/* Barre basse flottante (une page, deux pages, Feuilleter) */}
       {(paged || flip) && (
         <footer className="flex justify-center px-3 pb-3 pt-1">
-          <div className="flex w-full max-w-[760px] items-center gap-2 rounded-full border border-(--rd-border) bg-(--rd-surface) px-2 py-1.5 shadow-lg shadow-black/10 sm:gap-3">
+          <div dir="ltr" className="flex w-full max-w-[760px] items-center gap-2 rounded-full border border-(--rd-border) bg-(--rd-surface) px-2 py-1.5 shadow-lg shadow-black/10 sm:gap-3">
             <button
               type="button"
-              onClick={goPrev}
-              disabled={pageNumber <= 1}
+              onClick={goLeft}
+              disabled={rtl ? atEnd : atStart}
               className={`${iconBtn} rounded-full`}
-              title={t.reader.prevKey}
-              aria-label={t.reader.prevKey}
+              title={rtl ? t.reader.nextKey : t.reader.prevKey}
+              aria-label={rtl ? t.reader.nextKey : t.reader.prevKey}
             >
-              <ChevronLeft className="h-5 w-5 rtl:rotate-180" />
+              <ChevronLeft className="h-5 w-5" />
             </button>
             <span className="shrink-0 whitespace-nowrap text-sm tabular-nums" aria-live="polite">
               {fmt(t.reader.pageOf, { n: pageLabel, total: numPages || "…" })}
@@ -1023,6 +1107,7 @@ export function PdfViewer({
               max={Math.max(1, numPages)}
               value={pageNumber}
               onChange={(e) => goTo(Number(e.target.value))}
+              dir={rtl ? "rtl" : "ltr"}
               className="h-1.5 min-w-0 flex-1 cursor-pointer appearance-none rounded-full bg-(--rd-border) accent-[#fca311]"
               aria-label={t.reader.progress}
             />
@@ -1032,13 +1117,13 @@ export function PdfViewer({
             {flip && <div className="hidden items-center gap-0.5 sm:flex">{zoomControls(true)}</div>}
             <button
               type="button"
-              onClick={goNext}
-              disabled={atEnd}
+              onClick={goRight}
+              disabled={rtl ? atStart : atEnd}
               className={`${iconBtn} rounded-full`}
-              title={t.reader.nextKey}
-              aria-label={t.reader.nextKey}
+              title={rtl ? t.reader.prevKey : t.reader.nextKey}
+              aria-label={rtl ? t.reader.prevKey : t.reader.nextKey}
             >
-              <ChevronRight className="h-5 w-5 rtl:rotate-180" />
+              <ChevronRight className="h-5 w-5" />
             </button>
           </div>
         </footer>
@@ -1047,10 +1132,10 @@ export function PdfViewer({
       <SettingsPanel
         open={panel}
         onClose={() => setPanel(false)}
-        settings={settings}
+        settings={layout === settings.layout ? settings : { ...settings, layout }}
         update={update}
         sheet={mobile}
-        available={{ layout: true, flip: false, sound: false, wakeLock: false }}
+        available={{ layout: true, flip: true, sound: true, wakeLock: canWakeLock }}
         onLayout={setLayout}
         onFlip={setFlip}
         signedIn={!!signedIn}
