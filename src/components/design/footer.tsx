@@ -4,6 +4,8 @@ import Link from "@/i18n/navigation";
 import { useI18n } from "@/components/i18n-provider";
 import { categoryLabel } from "@/i18n/format";
 import { blogLocaleFor } from "@/i18n/seo";
+import { useSiteSettings } from "@/components/settings-provider";
+import { socialLinks } from "@/lib/social";
 import Logo from "./logo";
 
 export default function DesignFooter({
@@ -12,12 +14,24 @@ export default function DesignFooter({
   categories?: { name: string; slug: string }[];
 }) {
   const { t, locale } = useI18n();
+  const social = socialLinks(useSiteSettings());
   return (
     <footer className="site-footer">
       <div className="footer-inner">
         <div className="footer-col brand">
           <Logo />
           <p>{t.footer.tagline}</p>
+          {social.length > 0 && (
+            <ul className="footer-social">
+              {social.map((s) => (
+                <li key={s.name}>
+                  <a href={s.href} target="_blank" rel="noopener noreferrer">
+                    {s.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
         <div className="footer-col">
           <h2>{t.footer.explore}</h2>

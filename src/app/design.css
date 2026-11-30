@@ -276,6 +276,9 @@
   .footer-col a, .footer-col span { padding: 8px 0; font-size: 15px; color: #c9cfdd; text-decoration: none; transition: color .2s var(--ease); }
   .footer-col a:hover { color: #fff; }
   .footer-col.brand p { font-size: 15px; color: #9aa3b8; max-width: 34ch; }
+  .footer-social { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .footer-social a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid rgba(255,255,255,.2); border-radius: 999px; font-size: 14px; }
+  .footer-social a:hover { border-color: var(--brand-orange); }
   .footer-bottom { max-width: 1240px; margin: 0 auto; padding: 20px 32px 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; font-size: 14px; color: #9aa3b8; border-top: 1px solid rgba(255,255,255,.08); }
   .footer-bottom div { display: flex; flex-wrap: wrap; gap: 4px 20px; }
   .footer-bottom a { padding: 10px 0; text-decoration: none; }

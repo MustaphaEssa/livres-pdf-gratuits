@@ -19,6 +19,8 @@ interface Settings {
   twitter: string | null;
   instagram: string | null;
   youtube: string | null;
+  tiktok: string | null;
+  pinterest: string | null;
   heroTitle: string | null;
   heroSubtitle: string | null;
   featuredBooksCount: number;
@@ -122,6 +124,8 @@ export default function AdminSettingsPage() {
               {textField("Twitter / X", "twitter", "https://x.com/…")}
               {textField("Instagram", "instagram", "https://instagram.com/…")}
               {textField("YouTube", "youtube", "https://youtube.com/…")}
+              {textField("TikTok", "tiktok", "https://www.tiktok.com/@…")}
+              {textField("Pinterest", "pinterest", "https://www.pinterest.com/…")}
             </CardContent>
           </Card>
 

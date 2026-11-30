@@ -91,7 +91,7 @@ export function websiteLd(locale: Locale = DEFAULT_LOCALE) {
 }
 
 /** Schéma de l'organisation éditrice. */
-export function organizationLd() {
+export function organizationLd(sameAs: string[] = []) {
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
@@ -99,5 +99,6 @@ export function organizationLd() {
     alternateName: BRAND_ALTERNATES,
     url: SITE_URL,
     logo: `${SITE_URL}/og-image.png`,
+    ...(sameAs.length ? { sameAs } : {}),
   };
 }

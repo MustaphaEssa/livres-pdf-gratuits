@@ -6,6 +6,7 @@ import { SettingsProvider } from "@/components/settings-provider";
 import { AuthProvider } from "@/components/auth/auth-modal";
 import { Analytics } from "@/components/analytics";
 import AndroidAppBanner from "@/components/android-app-banner";
+import HomeScreen from "@/components/home-screen";
 import { getLocale, getServerI18n } from "@/i18n/server";
 import { brandName } from "@/i18n/format";
 import { getSiteSettings } from "@/lib/settings";
@@ -67,6 +68,8 @@ export async function generateMetadata(): Promise<Metadata> {
     description,
     keywords: t.meta.keywords,
     authors: [{ name: siteName }],
+    // Ouverture depuis l'écran d'accueil d'un iPhone (voir app/manifest.ts)
+    appleWebApp: { capable: true, title: "Livres PDF", statusBarStyle: "default" },
     openGraph: {
       type: "website",
       locale: LOCALE_INFO[locale].og,
@@ -119,6 +122,7 @@ export default async function RootLayout({
         </I18nProvider>
 
         <AndroidAppBanner locale={locale} />
+        <HomeScreen locale={locale} />
 
         {/* Google Analytics (si configuré) — exclu des pages /admin */}
         <Analytics gaId={settings.googleAnalyticsId} />

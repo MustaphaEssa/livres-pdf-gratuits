@@ -21,6 +21,8 @@ const TEXT_FIELDS = [
   "twitter",
   "instagram",
   "youtube",
+  "tiktok",
+  "pinterest",
   "heroTitle",
   "heroSubtitle",
 ] as const;

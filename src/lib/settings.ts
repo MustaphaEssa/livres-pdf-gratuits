@@ -16,6 +16,8 @@ export interface PublicSettings {
   twitter: string | null;
   instagram: string | null;
   youtube: string | null;
+  tiktok: string | null;
+  pinterest: string | null;
   heroTitle: string | null;
   heroSubtitle: string | null;
   featuredBooksCount: number;
@@ -32,8 +34,10 @@ export const SETTINGS_DEFAULTS: PublicSettings = {
   googleAnalyticsId: null,
   facebook: "https://www.facebook.com/LivrePdfGratuit",
   twitter: null,
-  instagram: null,
+  instagram: "https://www.instagram.com/free_pdf_ebooks/",
   youtube: null,
+  tiktok: "https://www.tiktok.com/@livrespdfgratuits",
+  pinterest: "https://www.pinterest.com/freebooksepub/",
   heroTitle: null,
   heroSubtitle: null,
   featuredBooksCount: 6,
@@ -56,8 +60,10 @@ export const getSiteSettings = cache(async (): Promise<PublicSettings> => {
       googleAnalyticsId: s.googleAnalyticsId,
       facebook: s.facebook || SETTINGS_DEFAULTS.facebook,
       twitter: s.twitter,
-      instagram: s.instagram,
+      instagram: s.instagram || SETTINGS_DEFAULTS.instagram,
       youtube: s.youtube,
+      tiktok: s.tiktok || SETTINGS_DEFAULTS.tiktok,
+      pinterest: s.pinterest || SETTINGS_DEFAULTS.pinterest,
       heroTitle: s.heroTitle,
       heroSubtitle: s.heroSubtitle,
       featuredBooksCount: s.featuredBooksCount || SETTINGS_DEFAULTS.featuredBooksCount,

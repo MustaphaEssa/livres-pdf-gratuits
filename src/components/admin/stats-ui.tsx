@@ -4,7 +4,7 @@ import { Fragment, type ReactNode } from "react";
 import { TrendingDown, TrendingUp } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { DEVICE_LABELS } from "@/lib/device";
-import type { Metric, SeriesPoint, Share } from "@/lib/stats-types";
+import type { Metric, MobileRow, MobileSystem, SeriesPoint, Share } from "@/lib/stats-types";
 import { DEVICE_COLORS, STACK } from "@/components/admin/stats-chart";
 
 export const num = (n: number) => n.toLocaleString("fr-FR");
@@ -142,30 +142,44 @@ export function BarList({ items, empty = "Aucune donnée sur cette période" }: 
   );
 }
 
-/** Répartition par appareil de plusieurs mesures : barre à 100 % puis le détail chiffré. */
-export function DeviceBreakdown({ rows }: { rows: { label: string; series: SeriesPoint[] }[] }) {
-  const data = rows.map(({ label, series }) => {
-    const counts = Object.fromEntries(STACK.map((d) => [d, series.reduce((s, p) => s + p[d], 0)]));
-    return { label, counts, total: STACK.reduce((s, d) => s + counts[d], 0) };
-  });
-  const shown = STACK.filter((d) => d !== "other" || data.some((r) => r.counts.other > 0));
+interface Segment {
+  key: string;
+  label: string;
+  color: string;
+  /** Une valeur par colonne ; null = non mesuré */
+  values: (number | null)[];
+}
+
+/** Pour chaque mesure une barre à 100 %, puis le détail chiffré ligne par ligne. */
+function Breakdown({
+  head,
+  columns,
+  bars,
+  rows,
+}: {
+  head: string;
+  columns: string[];
+  bars: Segment[];
+  rows: Segment[];
+}) {
+  const totals = columns.map((_, i) => rows.reduce((s, r) => s + (r.values[i] ?? 0), 0));
 
   return (
     <div>
       <div className="space-y-3">
-        {data.map((row) => (
-          <div key={row.label}>
+        {columns.map((label, i) => (
+          <div key={label}>
             <div className="flex justify-between text-sm mb-1">
-              <span className="text-slate-700">{row.label}</span>
-              <span className="tabular-nums text-slate-500">{num(row.total)}</span>
+              <span className="text-slate-700">{label}</span>
+              <span className="tabular-nums text-slate-500">{num(totals[i])}</span>
             </div>
             <div className="flex gap-0.5 h-3 rounded overflow-hidden bg-slate-100">
-              {shown.map((d) =>
-                row.counts[d] > 0 ? (
+              {bars.map((b) =>
+                (b.values[i] ?? 0) > 0 ? (
                   <div
-                    key={d}
-                    style={{ flex: `${row.counts[d]} 1 0%`, background: DEVICE_COLORS[d] }}
-                    title={`${DEVICE_LABELS[d]} : ${num(row.counts[d])}`}
+                    key={b.key}
+                    style={{ flex: `${b.values[i]} 1 0%`, background: b.color }}
+                    title={`${b.label} : ${num(b.values[i]!)}`}
                   />
                 ) : null
               )}
@@ -176,31 +190,31 @@ export function DeviceBreakdown({ rows }: { rows: { label: string; series: Serie
 
       <div
         className="mt-5 grid gap-x-3 gap-y-2 text-sm items-baseline"
-        style={{ gridTemplateColumns: `minmax(0, 1fr) repeat(${data.length}, auto)` }}
+        style={{ gridTemplateColumns: `minmax(0, 1fr) repeat(${columns.length}, auto)` }}
         role="table"
       >
         <div className="contents" role="row">
           <span role="columnheader" className="text-xs text-slate-500">
-            Appareil
+            {head}
           </span>
-          {data.map((r) => (
-            <span key={r.label} role="columnheader" className="text-xs text-slate-500 text-right">
-              {r.label}
+          {columns.map((c) => (
+            <span key={c} role="columnheader" className="text-xs text-slate-500 text-right">
+              {c}
             </span>
           ))}
         </div>
-        {shown.map((d) => (
-          <Fragment key={d}>
+        {rows.map((row) => (
+          <Fragment key={row.key}>
             <div className="contents" role="row">
               <span role="rowheader" className="flex items-center gap-2 text-slate-900">
-                <span className="w-2.5 h-2.5 rounded-sm shrink-0" style={{ background: DEVICE_COLORS[d] }} />
-                {DEVICE_LABELS[d]}
+                <span className="w-2.5 h-2.5 rounded-sm shrink-0" style={{ background: row.color }} />
+                {row.label}
               </span>
-              {data.map((r) => (
-                <span key={r.label} role="cell" className="text-right tabular-nums text-slate-900">
-                  {num(r.counts[d])}
+              {row.values.map((v, i) => (
+                <span key={columns[i]} role="cell" className="text-right tabular-nums text-slate-900">
+                  {v === null ? "—" : num(v)}
                   <span className="block text-xs text-slate-500">
-                    {r.total ? `${Math.round((r.counts[d] / r.total) * 100)} %` : "—"}
+                    {v !== null && totals[i] ? `${Math.round((v / totals[i]) * 100)} %` : "\u00a0"}
                   </span>
                 </span>
               ))}
@@ -209,5 +223,71 @@ export function DeviceBreakdown({ rows }: { rows: { label: string; series: Serie
         ))}
       </div>
     </div>
+  );
+}
+
+/** Répartition par appareil de plusieurs mesures. */
+export function DeviceBreakdown({ rows }: { rows: { label: string; series: SeriesPoint[] }[] }) {
+  const segments: Segment[] = STACK.map((d) => ({
+    key: d,
+    label: DEVICE_LABELS[d],
+    color: DEVICE_COLORS[d],
+    values: rows.map(({ series }) => series.reduce((s, p) => s + p[d], 0)),
+  })).filter((s) => s.key !== "other" || s.values.some((v) => v));
+
+  return <Breakdown head="Appareil" columns={rows.map((r) => r.label)} bars={segments} rows={segments} />;
+}
+
+// Couleur fixe par système (jeu vérifié pour les daltoniens) ; l'application garde la sienne
+const SYSTEMS: Record<MobileSystem, { label: string; color: string }> = {
+  android: { label: "Android (site)", color: "#008300" },
+  app: { label: DEVICE_LABELS.app, color: DEVICE_COLORS.app },
+  ios: { label: "iOS (site)", color: "#e34948" },
+  other: { label: "Autre mobile", color: DEVICE_COLORS.other },
+};
+
+function mobileLabel(row: MobileRow): string {
+  if (row.system === "android") return row.form === "tablet" ? "Tablette Android" : "Téléphone Android";
+  if (row.system === "ios") return row.form === "tablet" ? "iPad" : "iPhone";
+  return SYSTEMS[row.system].label;
+}
+
+/** Android, iOS et application : vues, lectures et téléchargements. */
+export function MobileBreakdown({ rows }: { rows: MobileRow[] }) {
+  // L'application ne signale pas ses lectures : « — » plutôt qu'un zéro trompeur
+  const values = (r: MobileRow) => [r.views, r.system === "app" ? null : r.reads, r.downloads];
+
+  const bars: Segment[] = (Object.keys(SYSTEMS) as MobileSystem[]).map((system) => {
+    const own = rows.filter((r) => r.system === system);
+    return {
+      key: system,
+      ...SYSTEMS[system],
+      values: [0, 1, 2].map((i) => own.reduce((s, r) => s + (values(r)[i] ?? 0), 0)),
+    };
+  });
+
+  return (
+    <>
+      <ul className="mb-4 flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">
+        {bars
+          .filter((b) => b.key !== "other" || b.values.some((v) => v))
+          .map((b) => (
+            <li key={b.key} className="flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-sm" style={{ background: b.color }} /> {b.label}
+            </li>
+          ))}
+      </ul>
+      <Breakdown
+        head="Système"
+        columns={["Vues", "Lectures", "Téléch."]}
+        bars={bars}
+        rows={rows.map((r) => ({
+          key: `${r.system}-${r.form}`,
+          label: mobileLabel(r),
+          color: SYSTEMS[r.system].color,
+          values: values(r),
+        }))}
+      />
+    </>
   );
 }

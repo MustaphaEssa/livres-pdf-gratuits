@@ -1,8 +1,8 @@
 // Statistiques d'audience (côté serveur) : enregistrement et mise en forme.
 import { createHash } from "crypto";
 import prisma from "@/lib/db";
-import { DEVICES, type Device } from "@/lib/device";
-import type { DeviceCounts, SeriesPoint, Share } from "@/lib/stats-types";
+import { DEVICES, mobileOsFromUA, type Device, type MobileOs } from "@/lib/device";
+import type { DeviceCounts, MobileRow, SeriesPoint, Share } from "@/lib/stats-types";
 
 const DAY = 24 * 60 * 60 * 1000;
 const PERIODS = [7, 30, 90, 365];
@@ -61,9 +61,19 @@ export function toShares(rows: { name: string; count: number }[], max = 6): Shar
   return [...sorted.slice(0, max - 1), { name: "Autres", count: rest }];
 }
 
-/** Ajoute une vue de fiche livre au compteur du jour. N'échoue jamais. */
-export async function recordView(device: Device): Promise<void> {
-  const key = { day: utcToday(), metric: "view", device };
+/**
+ * Ajoute une vue de fiche livre aux compteurs du jour. N'échoue jamais.
+ * Sur téléphone et tablette, un second compteur « view:ios » / « view:android » donne le
+ * détail par système sans toucher au total « view ».
+ */
+export async function recordView(device: Device, userAgent?: string | null): Promise<void> {
+  await countToday("view", device);
+  if (device === "mobile" || device === "tablet") await countToday(`view:${mobileOsFromUA(userAgent)}`, device);
+}
+
+/** Ajoute 1 au compteur du jour (table DailyStat). N'échoue jamais. */
+export async function countToday(metric: string, device: Device): Promise<void> {
+  const key = { day: utcToday(), metric, device };
   try {
     await prisma.dailyStat.upsert({
       where: { day_metric_device: key },
@@ -71,7 +81,7 @@ export async function recordView(device: Device): Promise<void> {
       update: { count: { increment: 1 } },
     });
   } catch (e) {
-    console.error("recordView error:", e);
+    console.error("countToday error:", metric, e);
   }
 }
 
@@ -84,4 +94,38 @@ export function visitorHash(day: Date, ip: string, userAgent: string): string {
     .update(`${process.env.AUTH_SECRET ?? ""}|${day.toISOString().slice(0, 10)}|${ip}|${userAgent}`)
     .digest("hex")
     .slice(0, 32);
+}
+
+export interface MobileEntry {
+  device: string; // mobile | tablet | app
+  os: MobileOs;
+  metric: "views" | "reads" | "downloads";
+  count: number;
+}
+
+/** Détail Android / iOS / application, par téléphone et tablette. Les autres appareils sont ignorés. */
+export function mobileBreakdown(entries: MobileEntry[]): MobileRow[] {
+  const row = (system: MobileRow["system"], form: MobileRow["form"]): MobileRow => ({
+    system,
+    form,
+    views: 0,
+    reads: 0,
+    downloads: 0,
+  });
+  // Ordre d'affichage : le site sous Android, l'application, puis iOS
+  const rows = [
+    row("android", "phone"),
+    row("android", "tablet"),
+    row("app", null),
+    row("ios", "phone"),
+    row("ios", "tablet"),
+    row("other", null),
+  ];
+  for (const e of entries) {
+    const system = e.device === "app" ? "app" : e.os;
+    if (e.device !== "app" && e.device !== "mobile" && e.device !== "tablet") continue;
+    const form = system === "app" || system === "other" ? null : e.device === "tablet" ? "tablet" : "phone";
+    rows.find((r) => r.system === system && r.form === form)![e.metric] += e.count;
+  }
+  return rows.filter((r) => r.system !== "other" || r.views + r.reads + r.downloads > 0);
 }

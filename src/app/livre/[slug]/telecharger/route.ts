@@ -2,6 +2,7 @@ import { readFile } from "fs/promises";
 import path from "path";
 import { NextResponse } from "next/server";
 import { getBookBySlug, registerDownload } from "@/lib/books";
+import { reportFileError } from "@/lib/file-errors";
 import { getUserSession } from "@/lib/user-server";
 import { slugify } from "@/lib/utils";
 import { isBot } from "@/lib/bot";
@@ -35,6 +36,19 @@ export async function GET(
     return new NextResponse("Livre introuvable", { status: 404 });
   }
 
+  // PDF local : lu avant tout comptage, un fichier absent n'est pas un téléchargement
+  const external = /^https?:\/\//i.test(book.pdfUrl);
+  let file: Buffer | null = null;
+  if (!external) {
+    try {
+      file = await readFile(path.join(process.cwd(), "public", book.pdfUrl.replace(/^\/+/, "")));
+    } catch (e) {
+      console.error("Lecture du PDF impossible:", e);
+      await reportFileError(book.id, "download", "missing");
+      return new NextResponse("Le fichier PDF de ce livre est introuvable.", { status: 404 });
+    }
+  }
+
   // Comptabilise le téléchargement (compteur + journal), uniquement pour un
   // humain : pas les robots, pas les requêtes partielles (Range) envoyées par
   // les gestionnaires de téléchargement, et une seule fois par livre/IP/24 h.
@@ -64,31 +78,18 @@ export async function GET(
   }
 
   // PDF externe -> simple redirection
-  if (/^https?:\/\//i.test(book.pdfUrl)) {
+  if (!file) {
     return NextResponse.redirect(book.pdfUrl);
   }
 
   // PDF local servi depuis /public en pièce jointe (téléchargement forcé)
-  try {
-    const relative = book.pdfUrl.replace(/^\/+/, "");
-    const filePath = path.join(process.cwd(), "public", relative);
-    const file = await readFile(filePath);
-    const fileName = `${slugify(book.title)}.pdf`;
-
-    return new NextResponse(new Uint8Array(file), {
-      status: 200,
-      headers: {
-        "Content-Type": "application/pdf",
-        "Content-Disposition": `attachment; filename="${fileName}"`,
-        "Content-Length": String(file.length),
-        "Cache-Control": "no-store",
-      },
-    });
-  } catch (e) {
-    console.error("Lecture du PDF impossible:", e);
-    return new NextResponse(
-      "Le fichier PDF de ce livre est introuvable.",
-      { status: 404 }
-    );
-  }
+  return new NextResponse(new Uint8Array(file), {
+    status: 200,
+    headers: {
+      "Content-Type": "application/pdf",
+      "Content-Disposition": `attachment; filename="${slugify(book.title)}.pdf"`,
+      "Content-Length": String(file.length),
+      "Cache-Control": "no-store",
+    },
+  });
 }

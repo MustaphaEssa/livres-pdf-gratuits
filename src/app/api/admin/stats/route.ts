@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth-server";
 import prisma from "@/lib/db";
-import { browserFromUA, deviceFromUA, osFromUA } from "@/lib/device";
-import { buildSeries, isoDay, periodFrom, seriesTotal, toShares } from "@/lib/stats";
-import type { DashboardStats, Metric } from "@/lib/stats-types";
+import { browserFromUA, deviceFromUA, mobileOsFromUA, osFromUA, type MobileOs } from "@/lib/device";
+import { buildSeries, isoDay, mobileBreakdown, periodFrom, seriesTotal, toShares, type MobileEntry } from "@/lib/stats";
+import type { DashboardStats, FileErrorRow, Metric } from "@/lib/stats-types";
+import type { MeasureEvent } from "@/lib/measure-events";
 
 export const runtime = "nodejs";
 
@@ -36,6 +37,14 @@ export async function GET(request: Request) {
     readers,
     newUsers,
     prevUsers,
+    viewOsRows,
+    firstViewOs,
+    readOsRows,
+    measureRows,
+    firstBanner,
+    firstPwa,
+    errorRows,
+    errorTotal,
   ] = await Promise.all([
     prisma.book.count(),
     prisma.user.count(),
@@ -90,6 +99,34 @@ export async function GET(request: Request) {
       WHERE "day" >= ${prevFrom}`,
     prisma.user.count({ where: { createdAt: { gte: from } } }),
     prisma.user.count({ where: { createdAt: previous } }),
+    // Détail iOS / Android : vues (compteurs « view:… ») et lectures
+    prisma.dailyStat.findMany({ where: { metric: { startsWith: "view:" }, day: { gte: from } } }),
+    prisma.dailyStat.aggregate({ where: { metric: { startsWith: "view:" } }, _min: { day: true } }),
+    prisma.readingSession.groupBy({
+      by: ["device", "os"],
+      where: { day: { gte: from }, device: { in: ["mobile", "tablet"] } },
+      _count: { _all: true },
+    }),
+    // Bandeaux d'installation et écran d'accueil
+    prisma.dailyStat.groupBy({
+      by: ["metric"],
+      where: {
+        day: { gte: from },
+        OR: [{ metric: { startsWith: "banner:" } }, { metric: { startsWith: "ios-banner:" } }, { metric: { startsWith: "pwa:" } }],
+      },
+      _sum: { count: true },
+    }),
+    prisma.dailyStat.aggregate({ where: { metric: { startsWith: "banner:" } }, _min: { day: true } }),
+    prisma.dailyStat.aggregate({
+      where: { OR: [{ metric: { startsWith: "ios-banner:" } }, { metric: { startsWith: "pwa:" } }] },
+      _min: { day: true },
+    }),
+    prisma.fileError.findMany({
+      orderBy: { lastAt: "desc" },
+      take: 20,
+      include: { book: { select: { title: true, slug: true } } },
+    }),
+    prisma.fileError.count(),
   ]);
 
   const downloads = downloadRows.map((r) => ({ ...r, device: deviceFromUA(r.ua) }));
@@ -108,6 +145,29 @@ export async function GET(request: Request) {
   const viewsOk = comparable(firstView._min.day);
   const readsOk = comparable(firstRead._min.day);
   const prevViews = views.filter((v) => v.day < isoDay(from)).reduce((s, v) => s + v.count, 0);
+
+  const mobileEntries: MobileEntry[] = [
+    ...viewOsRows.map((r) => ({
+      device: r.device,
+      os: r.metric.slice("view:".length) as MobileOs,
+      metric: "views" as const,
+      count: r.count,
+    })),
+    // Les vues de l'application sont déjà comptées sous l'appareil « app »
+    ...views
+      .filter((v) => v.device === "app" && v.day >= isoDay(from))
+      .map((v) => ({ device: "app", os: "android" as const, metric: "views" as const, count: v.count })),
+    ...readOsRows.map((r) => ({
+      device: r.device,
+      os: r.os === "Android" ? ("android" as const) : r.os === "iOS" ? ("ios" as const) : ("other" as const),
+      metric: "reads" as const,
+      count: r._count._all,
+    })),
+    ...downloads.map((d) => ({ device: d.device, os: mobileOsFromUA(d.ua), metric: "downloads" as const, count: d.count })),
+  ];
+
+  const measured = (metric: MeasureEvent | "pwa:ios" | "pwa:android") =>
+    measureRows.find((r) => r.metric === metric)?._sum.count ?? 0;
 
   const topInfo = await prisma.book.findMany({
     where: { id: { in: topRaw.map((t) => t.bookId) } },
@@ -143,6 +203,37 @@ export async function GET(request: Request) {
     trackedSince: {
       views: firstView._min.day ? isoDay(firstView._min.day) : null,
       reads: firstRead._min.day ? isoDay(firstRead._min.day) : null,
+    },
+    mobile: {
+      rows: mobileBreakdown(mobileEntries),
+      viewsSince: firstViewOs._min.day ? isoDay(firstViewOs._min.day) : null,
+    },
+    banner: {
+      enabled: process.env.NEXT_PUBLIC_ANDROID_APP_LIVE === "1",
+      since: firstBanner._min.day ? isoDay(firstBanner._min.day) : null,
+      shown: measured("banner:shown"),
+      install: measured("banner:install"),
+      dismiss: measured("banner:dismiss"),
+    },
+    homeScreen: {
+      since: firstPwa._min.day ? isoDay(firstPwa._min.day) : null,
+      iosOpens: measured("pwa:ios"),
+      androidOpens: measured("pwa:android"),
+      hintShown: measured("ios-banner:shown"),
+      hintDismissed: measured("ios-banner:dismiss"),
+    },
+    fileErrors: {
+      total: errorTotal,
+      rows: errorRows.map((r) => ({
+        id: r.id,
+        bookId: r.bookId,
+        title: r.book.title,
+        slug: r.book.slug,
+        kind: r.kind as FileErrorRow["kind"],
+        reason: r.reason as FileErrorRow["reason"],
+        count: r.count,
+        lastAt: r.lastAt.toISOString(),
+      })),
     },
     systems: toShares(downloads.map((d) => ({ name: osFromUA(d.ua), count: d.count }))),
     browsers: toShares(downloads.map((d) => ({ name: browserFromUA(d.ua), count: d.count }))),

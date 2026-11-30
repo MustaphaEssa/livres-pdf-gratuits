@@ -4,6 +4,7 @@ import { Readable } from "stream";
 import path from "path";
 import { NextResponse } from "next/server";
 import { getBookBySlug } from "@/lib/books";
+import { reportFileError } from "@/lib/file-errors";
 import { SITE_URL } from "@/lib/site";
 
 // Le PDF transmet ses signaux SEO à la fiche HTML du livre (rel=canonical en en-tête HTTP,
@@ -47,9 +48,14 @@ export async function GET(
         redirect: "follow",
       });
     } catch {
+      await reportFileError(book.id, "read", "source");
       return new NextResponse("Source indisponible", { status: 502 });
     }
     if (!upstream.ok && upstream.status !== 206) {
+      // 416 = plage demandée hors du fichier : le fichier lui-même va bien
+      if (upstream.status !== 416) {
+        await reportFileError(book.id, "read", upstream.status === 404 ? "missing" : "source");
+      }
       return new NextResponse("Source indisponible", { status: 502 });
     }
     const headers = new Headers();
@@ -97,6 +103,7 @@ export async function GET(
     const body = Readable.toWeb(createReadStream(filePath)) as ReadableStream;
     return new NextResponse(body, { status: 200, headers });
   } catch {
+    await reportFileError(book.id, "read", "missing");
     return new NextResponse("Fichier introuvable", { status: 404 });
   }
 }

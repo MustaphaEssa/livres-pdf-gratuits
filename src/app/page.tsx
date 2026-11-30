@@ -13,6 +13,8 @@ import ContinueReading, { ResumeChip } from "@/components/design/continue-readin
 import Icon, { I } from "@/components/design/icon";
 import { ZelligePattern } from "@/components/design/patterns";
 import JsonLd, { websiteLd, organizationLd, itemListLd } from "@/components/seo/json-ld";
+import { getSiteSettings } from "@/lib/settings";
+import { socialLinks } from "@/lib/social";
 import BookCard from "@/components/design/book-card";
 import {
   getHomePicks,
@@ -66,7 +68,7 @@ export default async function HomePage() {
   ) + (totalBooks >= 1000 ? "+" : "");
   const homeFaq = sc.homeFaq;
 
-  const [newest, langBooks, featured, categories, collections, authors, audiobooks, posts] =
+  const [newest, langBooks, featured, categories, collections, authors, audiobooks, posts, settings] =
     await Promise.all([
       getLatestBooks(8),
       Promise.all(shelfLangs.map((l) => getBooksByLang(l.code, 8))),
@@ -76,6 +78,7 @@ export default async function HomePage() {
       getTopAuthors(10),
       getLatestAudiobooks(6),
       blogLanguageFor(locale).then((lang) => getLatestPosts(3, lang)),
+      getSiteSettings(),
     ]);
 
   // Arche « à la une » : données minimales sérialisables pour le composant client
@@ -93,7 +96,7 @@ export default async function HomePage() {
       <JsonLd
         data={[
           websiteLd(locale),
-          organizationLd(),
+          organizationLd(socialLinks(settings).map((s) => s.href)),
           itemListLd(featured, t.home.featuredTitle, locale),
           {
             "@context": "https://schema.org",
