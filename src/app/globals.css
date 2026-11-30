@@ -128,6 +128,59 @@ body {
   border-radius: 0.5rem;
 }
 
+/* Lecteur : couleurs de l'interface selon la couleur de page choisie.
+   Les filtres ne touchent que les pages (.rd-page), jamais l'interface. */
+.reader {
+  --rd-bg: #f3eee5;
+  --rd-surface: #ffffff;
+  --rd-border: #e6dfd2;
+  --rd-text: #1c1b19;
+  --rd-muted: #5d584f;
+  --rd-hover: #f1e9da;
+  --rd-accent: #2d3fa6;
+  --rd-accent-soft: #e8ebf8;
+  --rd-placeholder: rgb(255 255 255 / 0.7);
+  --rd-pct: #b45f06;
+  color-scheme: light;
+}
+.reader[data-theme="sepia"] {
+  --rd-bg: #e4d5bd;
+  --rd-surface: #fbf4e6;
+  --rd-border: #dccbb0;
+  --rd-text: #3b2f22;
+  --rd-muted: #6f5f4b;
+  --rd-hover: #efe2cb;
+  --rd-accent-soft: #ece3f0;
+  --rd-placeholder: rgb(251 244 230 / 0.6);
+}
+.reader[data-theme="dark"] {
+  --rd-bg: #110e19;
+  --rd-surface: #1b1726;
+  --rd-border: #2e2840;
+  --rd-text: #ece8f5;
+  --rd-muted: #a59fb8;
+  --rd-hover: #272138;
+  --rd-accent: #9fb0ff;
+  --rd-accent-soft: #252a4a;
+  --rd-placeholder: rgb(255 255 255 / 0.05);
+  --rd-pct: #fca311;
+  color-scheme: dark;
+}
+.reader[data-theme="sepia"] .rd-page {
+  filter: sepia(0.42) saturate(1.15) brightness(0.97);
+}
+.reader[data-theme="dark"] .rd-page {
+  filter: invert(0.9) hue-rotate(180deg) brightness(0.95) contrast(0.95);
+}
+.reader .react-pdf__Page {
+  margin-bottom: 0;
+  border-radius: 2px;
+}
+.reader .pdf-outline a,
+.reader .pdf-outline li {
+  color: var(--rd-text);
+}
+
 /* Focus styles */
 :focus-visible {
   outline: 2px solid var(--color-accent);
