@@ -16,14 +16,17 @@ L'image publiée se voit à l'adresse `/social/<réseau>/<slug-du-livre>.jpg`.
 
 ## Instagram (le plus simple : même application que Facebook)
 
-1. Le compte `free_pdf_ebooks` doit être un compte **professionnel**, relié à la page Facebook.
-2. Dans l'application Meta, ajoutez les autorisations `instagram_basic`,
-   `instagram_content_publish` et `pages_read_engagement`, puis régénérez le jeton de page
-   permanent.
-3. Relevez l'identifiant du compte Instagram (Graph API Explorer :
-   `<ID_PAGE>?fields=instagram_business_account`).
-4. `.env` : `INSTAGRAM_USER_ID=…` (et `INSTAGRAM_TOKEN=…` seulement si le jeton diffère de
-   `FACEBOOK_PAGE_TOKEN`).
+Le compte `free_pdf_ebooks` est déjà professionnel et relié à la page Facebook.
+
+1. Dans l'[explorateur de l'API Graph](https://developers.facebook.com/tools/explorer),
+   choisissez l'application `livrespdfgratuits`, ajoutez `pages_show_list`,
+   `pages_read_engagement`, `pages_manage_posts`, `instagram_basic` et
+   `instagram_content_publish`, générez le jeton et autorisez la page du site.
+2. Sur le serveur : `./node_modules/.bin/tsx scripts/social-auth.ts instagram`, puis collez
+   le jeton et la clé secrète de l'application (rien ne s'affiche).
+
+L'assistant obtient le jeton de page permanent, vérifie ses droits, remplace
+`FACEBOOK_PAGE_TOKEN`, montre la première publication et demande avant d'activer Instagram.
 
 Les liens ne sont pas cliquables dans les légendes : le texte renvoie au lien de la bio.
 
@@ -31,10 +34,9 @@ Les liens ne sont pas cliquables dans les légendes : le texte renvoie au lien d
 
 1. Créez une application sur <https://developers.pinterest.com> avec le compte professionnel.
    Adresse de retour : `https://livrespdfgratuits.com/api/social/callback`.
-2. `.env` : `PINTEREST_APP_ID=…`, `PINTEREST_APP_SECRET=…`.
-3. `./node_modules/.bin/tsx scripts/social-auth.ts pinterest url`, autorisez, puis
-   `… pinterest code <code>`.
-4. `… pinterest boards`, puis `.env` : `PINTEREST_BOARD_ID=…`.
+2. `./node_modules/.bin/tsx scripts/social-auth.ts pinterest config` (identifiant et clé).
+3. `… pinterest url`, autorisez, puis `… pinterest code <code>`.
+4. `… pinterest boards`, puis `… pinterest board <id>`.
 
 **Accès « Trial » : les épingles ne sont visibles que par vous.** Pour qu'elles soient
 publiques, demandez l'accès « Standard » (vidéo de démonstration montrant la connexion et la
@@ -52,12 +54,12 @@ l'application. La publication directe et publique exige un audit par TikTok.
 2. Vérifiez la propriété de l'adresse `https://livrespdfgratuits.com/social/` (rubrique
    « URL properties ») : sans cela TikTok refuse les images.
 3. Adresse de retour : `https://livrespdfgratuits.com/api/social/callback`.
-4. `.env` : `TIKTOK_CLIENT_KEY=…`, `TIKTOK_CLIENT_SECRET=…`.
+4. `./node_modules/.bin/tsx scripts/social-auth.ts tiktok config` (clé et secret).
 5. `./node_modules/.bin/tsx scripts/social-auth.ts tiktok url`, puis `… tiktok code <code>`.
 
 ## Cron
 
-À ajouter une fois les essais concluants (ligne séparée de celle de Facebook) :
+En place sur le serveur (ligne séparée de celle de Facebook, qui passe toutes les 3 h) :
 
 ```cron
 30 */2 * * * cd /home/vcp/livrespdfgratuits && ./node_modules/.bin/tsx scripts/social-post.ts >> /home/vcp/social-post.log 2>&1
