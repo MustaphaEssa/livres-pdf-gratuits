@@ -514,6 +514,17 @@
   .continue-remove { position: absolute; top: 8px; inset-inline-end: 8px; width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; }
   .continue-remove:hover { background: var(--sand-2); color: var(--ink); }
   @media (max-width: 767px) { .continue-reading { padding-top: 40px; } }
+  .continue-hint { margin-top: 16px; font-size: 14px; color: var(--muted); }
+  .continue-hint-link { font-weight: 600; color: var(--accent); text-decoration: underline; text-decoration-color: var(--brand-orange); text-underline-offset: 3px; }
+  .continue-empty { color: var(--muted); }
+  .continue-reading:not(.section) { padding-top: 0; }
+  /* Rappel compact dans le bandeau d'accueil (fond navy) */
+  .resume-chip { display: inline-flex; align-items: center; gap: 10px; max-width: 100%; align-self: flex-start; padding: 10px 16px; border-radius: 999px; background: rgba(255,255,255,.08); border: 1px solid rgba(252,163,17,.45); color: var(--paper); font-size: 15px; text-decoration: none; transition: background-color .2s var(--ease), border-color .2s var(--ease); }
+  .resume-chip:hover { background: rgba(255,255,255,.14); border-color: var(--brand-orange); }
+  .resume-chip > svg { flex: none; color: var(--brand-orange); }
+  .resume-chip-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .resume-chip-text strong { font-weight: 600; }
+  .resume-chip-page { color: rgba(247,242,232,.75); font-variant-numeric: tabular-nums; }
 
   /* ---------- Fiche livre : « livres comme celui-ci » ---------- */
   .like-band { margin-top: 84px; background: var(--sand); }

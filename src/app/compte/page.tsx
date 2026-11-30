@@ -1,8 +1,9 @@
 import { redirect } from "next/navigation";
 import Link from "@/i18n/navigation";
-import { User, Mail, Calendar, BookOpen, Heart, Download } from "lucide-react";
+import { User, Mail, Calendar, BookOpen, BookMarked, Heart, Download } from "lucide-react";
 import DesignShell from "@/components/design/shell";
 import BookCard from "@/components/design/book-card";
+import ContinueReading from "@/components/design/continue-reading";
 import { LogoutButton } from "@/components/account/logout-button";
 import { ProfileForm } from "@/components/account/profile-form";
 import { getUserSession } from "@/lib/user-server";
@@ -113,6 +114,17 @@ export default async function ComptePage() {
             <ProfileForm initialName={user.name} />
           </section>
         </div>
+
+        {/* Lectures en cours (synchronisées avec le compte) */}
+        <section style={{ marginBottom: 40 }} aria-labelledby="reading-title">
+          <h2
+            id="reading-title"
+            style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 22, marginBottom: 16 }}
+          >
+            <BookMarked size={20} style={{ color: "var(--terra)" }} /> {t.resume.title}
+          </h2>
+          <ContinueReading limit={12} className="" showHead={false} emptyText={t.resume.emptyAccount} />
+        </section>
 
         {/* Favoris */}
         <section style={{ marginBottom: 40 }} aria-labelledby="fav-title">

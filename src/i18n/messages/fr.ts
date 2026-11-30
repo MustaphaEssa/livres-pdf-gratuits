@@ -134,7 +134,7 @@ export const fr: PublicMessages = {
     audioUnavailable: "Les chapitres de ce livre audio ne sont pas disponibles pour le moment.",
     chapter: "Chapitre {current} / {total}", totalDuration: "Durée totale : {d}",
   },
-  resume: { eyebrow: "Lectures en cours", title: "Reprendre la lecture", resume: "Reprendre", resumePage: "Reprendre · p. {page}", pageOf: "p. {page} / {total}", page: "p. {page}", remove: "Retirer « {title} » de la liste" },
+  resume: { eyebrow: "Lectures en cours", title: "Reprendre la lecture", resume: "Reprendre", resumePage: "Reprendre · p. {page}", pageOf: "p. {page} / {total}", page: "p. {page}", remove: "Retirer « {title} » de la liste", syncHint: "Retrouvez vos lectures sur tous vos appareils :", createAccount: "créez un compte", emptyAccount: "Aucune lecture en cours. Ouvrez un livre dans le lecteur : vous reprendrez à la même page sur tous vos appareils." },
   reader: {
     opening: "Ouverture du lecteur…", loading: "Chargement…", thumbnails: "Miniatures / sommaire", pagesTab: "Pages",
     outlineTab: "Sommaire", pageNumber: "Numéro de page", fitPage: "Ajuster à la page", fitWidth: "Ajuster à la largeur",
