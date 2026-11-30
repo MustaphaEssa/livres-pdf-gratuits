@@ -38,6 +38,7 @@ export function ReaderClient({
   author,
   coverImage,
   language,
+  reportHref,
 }: {
   pdfUrl: string;
   title: string;
@@ -45,6 +46,7 @@ export function ReaderClient({
   author: string;
   coverImage?: string | null;
   language?: string | null;
+  reportHref?: string;
 }) {
   const router = useRouter();
   const [initialPage, setInitialPage] = useState<number | null>(null);
@@ -97,6 +99,10 @@ export function ReaderClient({
     <PdfViewer
       pdfUrl={pdfUrl}
       title={title}
+      author={author}
+      slug={slug}
+      language={language}
+      reportHref={reportHref}
       initialPage={initialPage}
       onPageChange={onPageChange}
       onClose={onClose}

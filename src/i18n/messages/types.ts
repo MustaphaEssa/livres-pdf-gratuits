@@ -101,6 +101,7 @@ export interface PublicMessages {
     double: string; textSelect: string; fullscreen: string; download: string; close: string;
     noOutline: string; cannotDisplay: string; progress: string; prevKey: string; nextKey: string;
     flipHint: string; flipHintTouch: string; gotIt: string;
+    back: string; sidePanel: string; settings: string; closePanel: string; layout: string; layoutScroll: string; layoutSingle: string; layoutDouble: string; flip: string; flipDesc: string; sound: string; soundDesc: string; soundToggle: string; wakeLock: string; wakeLockDesc: string; pageColor: string; themeLight: string; themeSepia: string; themeDark: string; size: string; zoomLevel: string; zoomValue: string; savedHere: string; savedAccount: string; reportPages: string; reportPagesSubject: string; reportPagesBody: string; bookmarksTab: string; addBookmark: string; removeBookmark: string; noBookmarks: string; noBookmarksHint: string; pageOf: string; saveFailed: string; outlineHelp: string;
   };
   reviews: {
     title: string; yourName: string; comment: string; publish: string; sending: string;

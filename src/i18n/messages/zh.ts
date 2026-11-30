@@ -118,6 +118,7 @@ export const zh: DeepPartial<PublicMessages> = {
   },
   resume: { eyebrow: "正在阅读", title: "继续阅读", resume: "继续阅读", resumePage: "继续阅读 · 第 {page} 页", pageOf: "第 {page} / {total} 页", page: "第 {page} 页", remove: "从列表中移除《{title}》", syncHint: "在所有设备上继续阅读：", createAccount: "创建账户", emptyAccount: "暂无正在阅读的书。在阅读器中打开一本书，即可在所有设备上从同一页继续阅读。" },
   reader: {
+    back: "返回", sidePanel: "侧边栏", settings: "阅读设置", closePanel: "关闭", layout: "版式", layoutScroll: "滚动", layoutSingle: "单页", layoutDouble: "双页", flip: "翻页效果", flipDesc: "页面像纸张一样翻动。", sound: "翻页声", soundDesc: "每翻一页发出轻微的纸张声。", soundToggle: "翻页声", wakeLock: "保持屏幕常亮", wakeLockDesc: "阅读时屏幕不会休眠，会稍微多耗电。", pageColor: "页面颜色", themeLight: "浅色", themeSepia: "护眼", themeDark: "深色", size: "大小", zoomLevel: "缩放", zoomValue: "缩放：{n}%", savedHere: "你的阅读位置保存在此浏览器中。", savedAccount: "你的阅读位置保存在此浏览器和你的账户中。", reportPages: "报告缺页或模糊页面", reportPagesSubject: "缺页或模糊页面：{title}", reportPagesBody: "你好，\n\n这本书有缺页或页面模糊：\n{title}\n{url}\n\n相关页码：\n", bookmarksTab: "书签", addBookmark: "添加书签", removeBookmark: "删除书签", noBookmarks: "暂无书签。", noBookmarksHint: "点击工具栏中的书签按钮即可记住当前页。", pageOf: "{n} / {total}", saveFailed: "无法在此浏览器中保存你的偏好设置，阅读不受影响。", outlineHelp: "此 PDF 没有内置目录，请通过“页面”标签浏览。",
     flipHint: "点击页面或使用 ← → 方向键翻页", flipHintTouch: "滑动页面即可翻页", gotIt: "知道了",
     opening: "正在打开阅读器…", loading: "加载中…", thumbnails: "缩略图 / 目录", pagesTab: "页面", outlineTab: "目录",
     pageNumber: "页码", fitPage: "适合页面", fitWidth: "适合宽度", zoomOut: "缩小", zoomIn: "放大",
