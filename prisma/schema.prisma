@@ -90,6 +90,7 @@ model Book {
   favorites     Favorite[]
   readings      ReadingProgress[]
   readSessions  ReadingSession[]
+  fileErrors    FileError[]
   collections   CollectionBook[]
 
   fbPostedAt    DateTime? // date de partage automatique sur Facebook
@@ -160,7 +161,10 @@ model Download {
 }
 
 // Compteurs quotidiens (UTC) par type d'appareil. metric = "view" (fiche livre
-// consultée) ; device = desktop | mobile | tablet | app | other (voir lib/device.ts).
+// consultée), plus « view:ios » / « view:android » / « view:other » pour le détail des
+// téléphones et tablettes, « banner:… » / « ios-banner:… » pour les bandeaux d'installation et
+// « pwa:… » pour les ouvertures depuis l'écran d'accueil (lib/measure-events.ts) ;
+// device = desktop | mobile | tablet | app | other (lib/device.ts).
 model DailyStat {
   day    DateTime @db.Date
   metric String
@@ -195,6 +199,23 @@ model ReadingSession {
   @@index([day])
   @@index([lastSeenAt])
   @@index([userId])
+}
+
+// Livre dont le fichier ne se télécharge pas ou ne s'ouvre pas (signalé dans
+// l'administration, effacé quand l'administrateur le déclare réglé)
+model FileError {
+  id      String   @id @default(cuid())
+  bookId  String
+  kind    String // download | read
+  reason  String // missing (introuvable) | source (hébergeur en échec) | corrupt (illisible)
+  count   Int      @default(1)
+  firstAt DateTime @default(now())
+  lastAt  DateTime @default(now())
+
+  book    Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  @@unique([bookId, kind])
+  @@index([lastAt])
 }
 
 // Avis/Reviews
@@ -390,6 +411,8 @@ model SiteSettings {
   twitter   String?
   instagram String?
   youtube   String?
+  tiktok    String?
+  pinterest String?
   
   // Paramètres supplémentaires
   heroTitle       String?

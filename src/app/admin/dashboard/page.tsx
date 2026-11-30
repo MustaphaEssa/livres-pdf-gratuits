@@ -8,8 +8,19 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { StatsChart } from "@/components/admin/stats-chart";
-import { BarList, DeviceBreakdown, PeriodPicker, Segmented, StatTile, languageName, num } from "@/components/admin/stats-ui";
+import {
+  BarList,
+  DeviceBreakdown,
+  MobileBreakdown,
+  PeriodPicker,
+  Segmented,
+  StatTile,
+  languageName,
+  num,
+} from "@/components/admin/stats-ui";
 import { usePeriodStats } from "@/components/admin/use-period-stats";
+import { BannerStats, HomeScreenStats } from "@/components/admin/install-stats";
+import { FileErrorsCard } from "@/components/admin/file-errors-card";
 import type { DashboardStats } from "@/lib/stats-types";
 import { formatAuthorName } from "@/lib/utils";
 
@@ -54,6 +65,8 @@ export default function AdminDashboard() {
           Impossible de charger les statistiques. Rechargez la page.
         </p>
       )}
+
+      {stats && <FileErrorsCard errors={stats.fileErrors} />}
 
       <div className={`transition-opacity ${loading && stats ? "opacity-60" : ""}`}>
         {/* Chiffres de la période */}
@@ -131,41 +144,85 @@ export default function AdminDashboard() {
 
           <Card className="min-w-0">
             <CardHeader className={HEAD}>
-              <CardTitle>Les plus téléchargés</CardTitle>
+              <CardTitle>Mobile : Android et iOS</CardTitle>
+              <p className="text-xs text-slate-500">Téléphones, tablettes et application</p>
             </CardHeader>
             <CardContent className={BODY}>
               {!stats ? (
                 waiting
-              ) : stats.topBooks.length === 0 ? (
-                <div className="text-center py-8 text-slate-500">Aucun téléchargement sur cette période</div>
               ) : (
-                <ol className="space-y-3">
-                  {stats.topBooks.map((b, i) => (
-                    <li key={b.id}>
-                      <div className="flex items-baseline gap-2 text-sm">
-                        <span className="w-4 text-slate-400 tabular-nums">{i + 1}</span>
-                        <Link
-                          href={`/livre/${b.slug}`}
-                          className="flex-1 min-w-0 truncate py-0.5 font-medium text-slate-900 hover:underline"
-                          title={`${b.title} — ${formatAuthorName(b.author)}`}
-                        >
-                          {b.title}
-                        </Link>
-                        <span className="tabular-nums text-slate-600">{num(b.count)}</span>
-                      </div>
-                      <div className="ml-6 mt-1 h-1.5 rounded-full bg-slate-100 overflow-hidden">
-                        <div
-                          className="h-full rounded-full bg-[#2a4d8f]"
-                          style={{ width: `${(b.count / stats.topBooks[0].count) * 100}%` }}
-                        />
-                      </div>
-                    </li>
-                  ))}
-                </ol>
+                <>
+                  <MobileBreakdown rows={stats.mobile.rows} />
+                  <p className="mt-4 text-xs text-slate-500">
+                    {stats.mobile.viewsSince
+                      ? `Vues du site détaillées par système depuis le ${day(stats.mobile.viewsSince)}.`
+                      : "Le détail des vues du site par système commence avec cette mise à jour."}{" "}
+                    Un iPad récent peut être compté comme ordinateur (vues et téléchargements).
+                  </p>
+                </>
               )}
             </CardContent>
           </Card>
         </div>
+
+        <div className="grid lg:grid-cols-2 gap-6 mb-6">
+          <Card className="min-w-0">
+            <CardHeader className={HEAD}>
+              <CardTitle>Bandeau « Installer l&apos;app Android »</CardTitle>
+              <p className="text-xs text-slate-500">Visiteurs du site sous Android</p>
+            </CardHeader>
+            <CardContent className={BODY}>
+              {!stats ? waiting : <BannerStats banner={stats.banner} />}
+            </CardContent>
+          </Card>
+
+          <Card className="min-w-0">
+            <CardHeader className={HEAD}>
+              <CardTitle>Écran d&apos;accueil</CardTitle>
+              <p className="text-xs text-slate-500">Le site installé comme une application</p>
+            </CardHeader>
+            <CardContent className={BODY}>
+              {!stats ? waiting : <HomeScreenStats data={stats.homeScreen} />}
+            </CardContent>
+          </Card>
+        </div>
+
+        <Card className="min-w-0 mb-6">
+          <CardHeader className={HEAD}>
+            <CardTitle>Les plus téléchargés</CardTitle>
+          </CardHeader>
+          <CardContent className={BODY}>
+            {!stats ? (
+              waiting
+            ) : stats.topBooks.length === 0 ? (
+              <div className="text-center py-8 text-slate-500">Aucun téléchargement sur cette période</div>
+            ) : (
+              <ol className="space-y-3">
+                {stats.topBooks.map((b, i) => (
+                  <li key={b.id}>
+                    <div className="flex items-baseline gap-2 text-sm">
+                      <span className="w-4 text-slate-400 tabular-nums">{i + 1}</span>
+                      <Link
+                        href={`/livre/${b.slug}`}
+                        className="flex-1 min-w-0 truncate py-0.5 font-medium text-slate-900 hover:underline"
+                        title={`${b.title} — ${formatAuthorName(b.author)}`}
+                      >
+                        {b.title}
+                      </Link>
+                      <span className="tabular-nums text-slate-600">{num(b.count)}</span>
+                    </div>
+                    <div className="ml-6 mt-1 h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-[#2a4d8f]"
+                        style={{ width: `${(b.count / stats.topBooks[0].count) * 100}%` }}
+                      />
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </CardContent>
+        </Card>
 
         {/* Profil des téléchargements */}
         <div className="grid md:grid-cols-3 gap-6 mb-6">

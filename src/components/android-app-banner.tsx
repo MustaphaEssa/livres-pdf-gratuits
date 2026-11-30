@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
+import { measure } from "@/lib/measure";
 
 // Invite les visiteurs Android à installer l'application (lecture hors-ligne).
 // N'apparaît que si NEXT_PUBLIC_ANDROID_APP_LIVE=1 (à activer une fois l'app publiée
@@ -11,6 +12,7 @@ const PLAY_URL =
   "https://play.google.com/store/apps/details?id=com.livrespdfgratuits.livres&referrer=utm_source%3Dwebsite%26utm_medium%3Dbanner";
 const KEY = "android-app-banner-dismissed";
 const SNOOZE_MS = 14 * 24 * 60 * 60 * 1000;
+const SEEN = "android-app-banner-seen"; // affichage déjà compté pendant cette visite
 
 type Copy = { title: string; text: string; cta: string; close: string };
 const COPY: Record<string, Copy> = {
@@ -44,10 +46,23 @@ export default function AndroidAppBanner({ locale }: { locale: string }) {
     setShow(true);
   }, []);
 
-  if (!show || pathname?.startsWith("/admin")) return null;
+  const visible = show && !pathname?.startsWith("/admin");
+
+  // Un affichage par visite (et non par page rechargée)
+  useEffect(() => {
+    if (!visible) return;
+    try {
+      if (sessionStorage.getItem(SEEN)) return;
+      sessionStorage.setItem(SEEN, "1");
+    } catch {}
+    measure("banner:shown");
+  }, [visible]);
+
+  if (!visible) return null;
   const c = COPY[locale] ?? COPY.en;
 
-  const dismiss = () => {
+  // Masque le bandeau pour 14 jours (après « Installer » comme après « Plus tard »)
+  const hide = () => {
     try {
       localStorage.setItem(KEY, String(Date.now()));
     } catch {}
@@ -81,14 +96,20 @@ export default function AndroidAppBanner({ locale }: { locale: string }) {
         <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
           <a
             href={PLAY_URL}
-            onClick={dismiss}
+            onClick={() => {
+              measure("banner:install");
+              hide();
+            }}
             style={{ background: "#FCA311", color: "#14213D", fontWeight: 700, padding: "10px 18px", borderRadius: 10, minHeight: 44, display: "inline-flex", alignItems: "center", textDecoration: "none" }}
           >
             {c.cta}
           </a>
           <button
             type="button"
-            onClick={dismiss}
+            onClick={() => {
+              measure("banner:dismiss");
+              hide();
+            }}
             style={{ background: "transparent", color: "#fff", border: "1px solid rgba(255,255,255,.4)", padding: "10px 16px", borderRadius: 10, minHeight: 44, cursor: "pointer" }}
           >
             {c.close}

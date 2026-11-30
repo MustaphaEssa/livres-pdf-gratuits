@@ -133,7 +133,7 @@ export default async function BookPage({ params }: BookPageProps) {
     hdrs.get("x-forwarded-for")?.split(",")[0]?.trim() || hdrs.get("x-real-ip") || "unknown";
   if (!isBot(hdrs.get("user-agent")) && shouldCountView(book.id, viewerIp)) {
     incrementViewCount(book.id).catch(() => {});
-    recordView(deviceFromUA(hdrs.get("user-agent")));
+    recordView(deviceFromUA(hdrs.get("user-agent")), hdrs.get("user-agent"));
   }
 
   const isLoggedIn = !!session;

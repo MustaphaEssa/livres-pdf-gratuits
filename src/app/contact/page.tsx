@@ -10,6 +10,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Mail, Phone, MapPin, Send, CheckCircle } from "lucide-react";
 import { useI18n } from "@/components/i18n-provider";
 import { useSiteSettings } from "@/components/settings-provider";
+import { socialLinks } from "@/lib/social";
 
 export default function ContactPage() {
   const { t } = useI18n();
@@ -166,7 +167,7 @@ export default function ContactPage() {
                 </CardContent>
               </Card>
 
-              {(settings?.facebook || settings?.twitter || settings?.instagram || settings?.youtube) && (
+              {socialLinks(settings).length > 0 && (
                 <Card>
                   <CardContent className="p-6">
                     <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-4">
@@ -175,25 +176,18 @@ export default function ContactPage() {
                     <p className="text-slate-600 dark:text-slate-400 mb-4">
                       {t.contact.otherText}
                     </p>
-                    <div className="flex gap-4">
-                      {[
-                        { name: "Facebook", href: settings?.facebook },
-                        { name: "Twitter", href: settings?.twitter },
-                        { name: "Instagram", href: settings?.instagram },
-                        { name: "YouTube", href: settings?.youtube },
-                      ]
-                        .filter((s) => s.href)
-                        .map((s) => (
-                          <a
-                            key={s.name}
-                            href={s.href as string}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-slate-400 hover:text-amber-500 transition-colors"
-                          >
-                            {s.name}
-                          </a>
-                        ))}
+                    <div className="flex flex-wrap gap-x-4">
+                      {socialLinks(settings).map((s) => (
+                        <a
+                          key={s.name}
+                          href={s.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="py-2 text-slate-500 hover:text-amber-600 transition-colors"
+                        >
+                          {s.name}
+                        </a>
+                      ))}
                     </div>
                   </CardContent>
                 </Card>

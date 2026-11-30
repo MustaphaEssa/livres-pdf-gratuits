@@ -971,7 +971,15 @@ export function PdfViewer({
             })
             .catch(() => {});
         }}
-        onLoadError={(e) => setError(e.message)}
+        onLoadError={(e) => {
+          setError(e.message);
+          // Fichier reçu mais illisible (une coupure réseau donne une autre erreur)
+          if (e.name === "InvalidPDFException" && slug) {
+            fetch("/api/mesure/fichier", { method: "POST", body: JSON.stringify({ slug }), keepalive: true }).catch(
+              () => {}
+            );
+          }
+        }}
         loading={<div className="flex w-full flex-1 items-center justify-center">{pageLoader}</div>}
         error={
           <div className="flex w-full flex-1 items-center justify-center py-24 text-center text-(--rd-muted)">

@@ -63,7 +63,7 @@ export async function POST(request: Request) {
         day,
         userId: session?.sub ?? null,
         device: deviceFromUA(userAgent, body.touch === true),
-        os: osFromUA(userAgent),
+        os: osFromUA(userAgent, body.touch === true),
         language: typeof body.locale === "string" && isLocale(body.locale) ? body.locale : null,
         pagesRead: pages,
         maxPage: page,

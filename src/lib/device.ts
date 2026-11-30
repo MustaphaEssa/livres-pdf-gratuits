@@ -27,16 +27,24 @@ export function deviceFromUA(ua: string | null | undefined, touch = false): Devi
   return "desktop";
 }
 
-export function osFromUA(ua: string | null | undefined): string {
+export function osFromUA(ua: string | null | undefined, touch = false): string {
   if (!ua) return "Inconnu";
   if (/^Dart\//.test(ua)) return "Android";
   if (/Android/i.test(ua)) return "Android";
-  if (/iPhone|iPad|iPod/i.test(ua)) return "iOS";
+  if (/iPhone|iPad|iPod/i.test(ua) || (touch && /Macintosh/.test(ua))) return "iOS";
   if (/Windows/i.test(ua)) return "Windows";
   if (/Macintosh|Mac OS X/i.test(ua)) return "macOS";
   if (/CrOS/.test(ua)) return "ChromeOS";
   if (/Linux/i.test(ua)) return "Linux";
   return "Autre";
+}
+
+/** Systèmes suivis sur téléphone et tablette. */
+export type MobileOs = "android" | "ios" | "other";
+
+export function mobileOsFromUA(ua: string | null | undefined, touch = false): MobileOs {
+  const os = osFromUA(ua, touch);
+  return os === "Android" ? "android" : os === "iOS" ? "ios" : "other";
 }
 
 // L'ordre compte : Edge, Opera, Samsung… contiennent aussi « Chrome » et « Safari »
