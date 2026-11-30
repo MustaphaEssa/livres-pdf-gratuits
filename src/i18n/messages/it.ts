@@ -123,6 +123,7 @@ export const it: DeepPartial<PublicMessages> = {
   },
   resume: { eyebrow: "In lettura", title: "Continua a leggere", resume: "Continua", resumePage: "Continua · p. {page}", pageOf: "p. {page} / {total}", page: "p. {page}", remove: "Rimuovi «{title}» dall'elenco", syncHint: "Ritrova le tue letture su tutti i dispositivi:", createAccount: "crea un account", emptyAccount: "Nessuna lettura in corso. Apri un libro nel lettore e riprendi dalla stessa pagina su tutti i dispositivi." },
   reader: {
+    flipHint: "Clicca su una pagina o usa le frecce ← → per sfogliare", flipHintTouch: "Scorri la pagina per girarla", gotIt: "Capito",
     opening: "Apertura del lettore…", loading: "Caricamento…", thumbnails: "Miniature / indice", pagesTab: "Pagine", outlineTab: "Indice",
     pageNumber: "Numero di pagina", fitPage: "Adatta alla pagina", fitWidth: "Adatta alla larghezza", zoomOut: "Riduci", zoomIn: "Ingrandisci",
     flipBook: "Modalità libro animato (Flip Book)", single: "Pagina singola", double: "Doppia pagina", textSelect: "Selezione del testo",

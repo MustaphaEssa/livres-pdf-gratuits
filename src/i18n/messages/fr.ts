@@ -136,6 +136,7 @@ export const fr: PublicMessages = {
   },
   resume: { eyebrow: "Lectures en cours", title: "Reprendre la lecture", resume: "Reprendre", resumePage: "Reprendre · p. {page}", pageOf: "p. {page} / {total}", page: "p. {page}", remove: "Retirer « {title} » de la liste", syncHint: "Retrouvez vos lectures sur tous vos appareils :", createAccount: "créez un compte", emptyAccount: "Aucune lecture en cours. Ouvrez un livre dans le lecteur : vous reprendrez à la même page sur tous vos appareils." },
   reader: {
+    flipHint: "Cliquez sur une page ou utilisez les flèches ← → pour tourner", flipHintTouch: "Balayez la page pour la tourner", gotIt: "Compris",
     opening: "Ouverture du lecteur…", loading: "Chargement…", thumbnails: "Miniatures / sommaire", pagesTab: "Pages",
     outlineTab: "Sommaire", pageNumber: "Numéro de page", fitPage: "Ajuster à la page", fitWidth: "Ajuster à la largeur",
     zoomOut: "Dézoomer", zoomIn: "Zoomer", flipBook: "Mode livre animé (Flip Book)", single: "Page simple",

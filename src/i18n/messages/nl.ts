@@ -123,6 +123,7 @@ export const nl: DeepPartial<PublicMessages> = {
   },
   resume: { eyebrow: "Bezig", title: "Verder lezen", resume: "Verder lezen", resumePage: "Verder lezen · p. {page}", pageOf: "p. {page} / {total}", page: "p. {page}", remove: "“{title}” uit de lijst verwijderen", syncHint: "Lees verder op al je apparaten:", createAccount: "maak een account aan", emptyAccount: "Geen boeken in behandeling. Open een boek in de lezer en ga op elk apparaat verder op dezelfde pagina." },
   reader: {
+    flipHint: "Klik op een pagina of gebruik de pijlen ← → om om te slaan", flipHintTouch: "Veeg over de pagina om om te slaan", gotIt: "Begrepen",
     opening: "Lezer openen…", loading: "Laden…", thumbnails: "Miniaturen / inhoud", pagesTab: "Pagina's", outlineTab: "Inhoud",
     pageNumber: "Paginanummer", fitPage: "Aanpassen aan pagina", fitWidth: "Aanpassen aan breedte", zoomOut: "Uitzoomen", zoomIn: "Inzoomen",
     flipBook: "Geanimeerde boekmodus (Flip Book)", single: "Enkele pagina", double: "Dubbele pagina", textSelect: "Tekstselectie",

@@ -123,6 +123,7 @@ export const ja: DeepPartial<PublicMessages> = {
   },
   resume: { eyebrow: "読書中", title: "続きを読む", resume: "続きを読む", resumePage: "続きを読む・{page}ページ", pageOf: "{page} / {total}ページ", page: "{page}ページ", remove: "「{title}」をリストから削除", syncHint: "どのデバイスでも続きから読めます：", createAccount: "アカウントを作成", emptyAccount: "読書中の本はありません。リーダーで本を開くと、どのデバイスでも同じページから続きを読めます。" },
   reader: {
+    flipHint: "ページをクリックするか ← → キーでめくれます", flipHintTouch: "ページをスワイプしてめくれます", gotIt: "OK",
     opening: "リーダーを開いています…", loading: "読み込み中…", thumbnails: "サムネイル / 目次", pagesTab: "ページ", outlineTab: "目次",
     pageNumber: "ページ番号", fitPage: "ページに合わせる", fitWidth: "幅に合わせる", zoomOut: "縮小", zoomIn: "拡大",
     flipBook: "ページめくりモード（Flip Book）", single: "単ページ", double: "見開き", textSelect: "テキスト選択",
