@@ -12,6 +12,7 @@ import { useRouter } from "next/navigation";
 import Link from "@/i18n/navigation";
 import { useI18n } from "@/components/i18n-provider";
 import { fetchCurrentUser, userLogout, type CurrentUser } from "@/lib/user-client";
+import { resetReadingSync } from "@/lib/reading-progress";
 
 /* -------------------------------------------------------------------------
    Popup de connexion / inscription internaute (style « étagère » bdebooks).
@@ -206,6 +207,7 @@ function AuthDialog({
                 body: JSON.stringify({ credential: resp.credential }),
               });
               if (r.ok) {
+                resetReadingSync(true);
                 onSuccess();
               } else {
                 const d = await r.json().catch(() => ({}));
@@ -264,6 +266,7 @@ function AuthDialog({
         body: JSON.stringify(body),
       });
       if (r.ok) {
+        resetReadingSync(true);
         onSuccess();
       } else {
         const d = await r.json().catch(() => ({}));

@@ -88,6 +88,7 @@ model Book {
   downloads     Download[]
   reviews       Review[]
   favorites     Favorite[]
+  readings      ReadingProgress[]
   collections   CollectionBook[]
 
   fbPostedAt    DateTime? // date de partage automatique sur Facebook
@@ -260,6 +261,7 @@ model User {
   updatedAt DateTime @updatedAt
 
   favorites   Favorite[]
+  readings    ReadingProgress[]
   downloads   Download[]
   resetTokens PasswordResetToken[]
 
@@ -277,6 +279,24 @@ model Favorite {
 
   @@unique([userId, bookId])
   @@index([userId])
+  @@index([bookId])
+}
+
+// Lecture en cours d'un utilisateur (page atteinte dans le lecteur PDF), synchronisée
+// entre ses appareils. readAt = horodatage client de la dernière lecture (le plus récent gagne).
+model ReadingProgress {
+  id        String   @id @default(cuid())
+  userId    String
+  bookId    String
+  page      Int
+  total     Int      @default(0)
+  readAt    DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  book      Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, bookId])
+  @@index([userId, readAt])
   @@index([bookId])
 }
 

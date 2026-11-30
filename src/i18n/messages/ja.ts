@@ -121,7 +121,7 @@ export const ja: DeepPartial<PublicMessages> = {
     audioUnavailable: "このオーディオブックのチャプターは現在利用できません。", chapter: "チャプター {current} / {total}",
     totalDuration: "合計再生時間：{d}",
   },
-  resume: { eyebrow: "読書中", title: "続きを読む", resume: "続きを読む", resumePage: "続きを読む・{page}ページ", pageOf: "{page} / {total}ページ", page: "{page}ページ", remove: "「{title}」をリストから削除" },
+  resume: { eyebrow: "読書中", title: "続きを読む", resume: "続きを読む", resumePage: "続きを読む・{page}ページ", pageOf: "{page} / {total}ページ", page: "{page}ページ", remove: "「{title}」をリストから削除", syncHint: "どのデバイスでも続きから読めます：", createAccount: "アカウントを作成", emptyAccount: "読書中の本はありません。リーダーで本を開くと、どのデバイスでも同じページから続きを読めます。" },
   reader: {
     opening: "リーダーを開いています…", loading: "読み込み中…", thumbnails: "サムネイル / 目次", pagesTab: "ページ", outlineTab: "目次",
     pageNumber: "ページ番号", fitPage: "ページに合わせる", fitWidth: "幅に合わせる", zoomOut: "縮小", zoomIn: "拡大",

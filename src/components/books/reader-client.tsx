@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import { useLocaleRouter as useRouter } from "@/i18n/navigation";
 import { useI18n } from "@/components/i18n-provider";
 import { Loader2 } from "lucide-react";
-import { getReading, saveReading } from "@/lib/reading-progress";
+import { getReading, saveReading, syncReading } from "@/lib/reading-progress";
 
 const PdfViewer = dynamic(
   () => import("@/components/books/pdf-viewer").then((m) => m.PdfViewer),
@@ -50,15 +50,22 @@ export function ReaderClient({
   const [initialPage, setInitialPage] = useState<number | null>(null);
 
   // Détermine la page de départ : hash d'URL prioritaire, sinon reprise locale.
+  // Connecté : on attend la position du compte (au plus 1,5 s) pour reprendre là où
+  // la lecture s'est arrêtée sur un autre appareil.
   useEffect(() => {
-    let page = 1;
+    let cancelled = false;
     const m = window.location.hash.match(/page=(\d+)/i);
     if (m) {
-      page = parseInt(m[1], 10) || 1;
-    } else {
-      page = getReading(slug)?.page ?? 1;
+      setInitialPage(parseInt(m[1], 10) || 1);
+      syncReading();
+      return;
     }
-    setInitialPage(page);
+    Promise.race([syncReading(), new Promise((r) => setTimeout(r, 1500))]).then(() => {
+      if (!cancelled) setInitialPage(getReading(slug)?.page ?? 1);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [slug]);
 
   const saveRef = useRef<ReturnType<typeof setTimeout> | null>(null);

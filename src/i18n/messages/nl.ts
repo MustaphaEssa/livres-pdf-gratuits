@@ -121,7 +121,7 @@ export const nl: DeepPartial<PublicMessages> = {
     audioUnavailable: "De hoofdstukken van dit luisterboek zijn momenteel niet beschikbaar.", chapter: "Hoofdstuk {current} / {total}",
     totalDuration: "Totale duur: {d}",
   },
-  resume: { eyebrow: "Bezig", title: "Verder lezen", resume: "Verder lezen", resumePage: "Verder lezen · p. {page}", pageOf: "p. {page} / {total}", page: "p. {page}", remove: "“{title}” uit de lijst verwijderen" },
+  resume: { eyebrow: "Bezig", title: "Verder lezen", resume: "Verder lezen", resumePage: "Verder lezen · p. {page}", pageOf: "p. {page} / {total}", page: "p. {page}", remove: "“{title}” uit de lijst verwijderen", syncHint: "Lees verder op al je apparaten:", createAccount: "maak een account aan", emptyAccount: "Geen boeken in behandeling. Open een boek in de lezer en ga op elk apparaat verder op dezelfde pagina." },
   reader: {
     opening: "Lezer openen…", loading: "Laden…", thumbnails: "Miniaturen / inhoud", pagesTab: "Pagina's", outlineTab: "Inhoud",
     pageNumber: "Paginanummer", fitPage: "Aanpassen aan pagina", fitWidth: "Aanpassen aan breedte", zoomOut: "Uitzoomen", zoomIn: "Inzoomen",

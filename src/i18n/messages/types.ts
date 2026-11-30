@@ -94,7 +94,7 @@ export interface PublicMessages {
     audioUnavailable: string; chapter: string; totalDuration: string;
   };
   /** « Reprendre la lecture » (accueil, fiche). Placeholders : {page} {total} {title}. */
-  resume: { eyebrow: string; title: string; resume: string; resumePage: string; pageOf: string; page: string; remove: string };
+  resume: { eyebrow: string; title: string; resume: string; resumePage: string; pageOf: string; page: string; remove: string; syncHint: string; createAccount: string; emptyAccount: string };
   reader: {
     opening: string; loading: string; thumbnails: string; pagesTab: string; outlineTab: string; pageNumber: string;
     fitPage: string; fitWidth: string; zoomOut: string; zoomIn: string; flipBook: string; single: string;
