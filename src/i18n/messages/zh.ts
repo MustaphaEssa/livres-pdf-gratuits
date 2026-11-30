@@ -118,6 +118,7 @@ export const zh: DeepPartial<PublicMessages> = {
   },
   resume: { eyebrow: "正在阅读", title: "继续阅读", resume: "继续阅读", resumePage: "继续阅读 · 第 {page} 页", pageOf: "第 {page} / {total} 页", page: "第 {page} 页", remove: "从列表中移除《{title}》", syncHint: "在所有设备上继续阅读：", createAccount: "创建账户", emptyAccount: "暂无正在阅读的书。在阅读器中打开一本书，即可在所有设备上从同一页继续阅读。" },
   reader: {
+    flipHint: "点击页面或使用 ← → 方向键翻页", flipHintTouch: "滑动页面即可翻页", gotIt: "知道了",
     opening: "正在打开阅读器…", loading: "加载中…", thumbnails: "缩略图 / 目录", pagesTab: "页面", outlineTab: "目录",
     pageNumber: "页码", fitPage: "适合页面", fitWidth: "适合宽度", zoomOut: "缩小", zoomIn: "放大",
     flipBook: "翻书动画模式（Flip Book）", single: "单页", double: "双页", textSelect: "选择文本", fullscreen: "全屏",

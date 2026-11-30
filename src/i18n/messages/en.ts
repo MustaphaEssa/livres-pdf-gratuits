@@ -131,6 +131,7 @@ export const en: PublicMessages = {
   },
   resume: { eyebrow: "In progress", title: "Continue reading", resume: "Continue", resumePage: "Continue · p. {page}", pageOf: "p. {page} / {total}", page: "p. {page}", remove: "Remove “{title}” from the list", syncHint: "Pick up your books on any device:", createAccount: "create an account", emptyAccount: "No books in progress. Open a book in the reader and continue at the same page on any device." },
   reader: {
+    flipHint: "Click a page or use the ← → arrows to turn", flipHintTouch: "Swipe the page to turn it", gotIt: "Got it",
     opening: "Opening the reader…", loading: "Loading…", thumbnails: "Thumbnails / contents", pagesTab: "Pages",
     outlineTab: "Contents", pageNumber: "Page number", fitPage: "Fit to page", fitWidth: "Fit to width", zoomOut: "Zoom out",
     zoomIn: "Zoom in", flipBook: "Animated book mode (Flip Book)", single: "Single page", double: "Two pages",

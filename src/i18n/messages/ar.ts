@@ -127,6 +127,7 @@ export const ar: DeepPartial<PublicMessages> = {
   },
   resume: { eyebrow: "قراءات جارية", title: "تابع القراءة", resume: "تابع", resumePage: "تابع · ص {page}", pageOf: "ص {page} / {total}", page: "ص {page}", remove: "إزالة «{title}» من القائمة", syncHint: "تابع قراءاتك على جميع أجهزتك:", createAccount: "أنشئ حسابًا", emptyAccount: "لا توجد قراءات جارية. افتح كتابًا في القارئ وتابع من الصفحة نفسها على جميع أجهزتك." },
   reader: {
+    flipHint: "انقر على صفحة أو استخدم الأسهم ← → لقلب الصفحات", flipHintTouch: "اسحب الصفحة لقلبها", gotIt: "حسنًا",
     opening: "جارٍ فتح القارئ…", loading: "جارٍ التحميل…", thumbnails: "المصغّرات / الفهرس", pagesTab: "الصفحات", outlineTab: "الفهرس",
     pageNumber: "رقم الصفحة", fitPage: "ملاءمة للصفحة", fitWidth: "ملاءمة للعرض", zoomOut: "تصغير", zoomIn: "تكبير",
     flipBook: "وضع الكتاب المتحرك (Flip Book)", single: "صفحة واحدة", double: "صفحتان", textSelect: "تحديد النص",

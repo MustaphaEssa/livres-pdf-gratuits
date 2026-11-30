@@ -100,6 +100,7 @@ export interface PublicMessages {
     fitPage: string; fitWidth: string; zoomOut: string; zoomIn: string; flipBook: string; single: string;
     double: string; textSelect: string; fullscreen: string; download: string; close: string;
     noOutline: string; cannotDisplay: string; progress: string; prevKey: string; nextKey: string;
+    flipHint: string; flipHintTouch: string; gotIt: string;
   };
   reviews: {
     title: string; yourName: string; comment: string; publish: string; sending: string;
