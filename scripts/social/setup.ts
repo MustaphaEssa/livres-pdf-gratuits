@@ -50,6 +50,50 @@ export function writeEnv(values: Record<string, string>) {
   renameSync(tmp, ENV_FILE);
 }
 
+const TRIES = 5;
+
+/** Retire ce qu'un collage ajoute parfois : marques de « collage encadré », espaces, guillemets. */
+const cleanPaste = (value: string) =>
+  value.replace(/\x1b\[20[01]~|\[20[01]~/g, "").replace(/[^\x21-\x7e]/g, "").replace(/^["']+|["']+$/g, "");
+
+const twice = (v: string) => v.length > 20 && v.length % 2 === 0 && v.slice(0, v.length / 2) === v.slice(v.length / 2);
+
+// Chaque contrôle renvoie ce qui ne va pas (null = saisie plausible). Rien du secret n'est affiché.
+export function tokenProblem(v: string): string | null {
+  if (!v) return "rien n'a été collé";
+  if (twice(v)) return "le jeton a été collé deux fois";
+  if (/^[0-9a-f]{32}$/i.test(v)) return "c'est la clé secrète : ici, il faut le jeton";
+  if (!v.startsWith("EAA")) return "un jeton commence par EAA";
+  if (!/^[A-Za-z0-9]+$/.test(v) || v.length < 80) return "jeton incomplet ou mêlé à d'autres caractères";
+  return null;
+}
+
+export function secretProblem(v: string): string | null {
+  if (!v) return "rien n'a été collé";
+  if (twice(v)) return "la clé a été collée deux fois";
+  if (v.startsWith("EAA")) return "c'est le jeton : copiez maintenant la clé secrète";
+  if (!/^[0-9a-f]{32}$/i.test(v)) return "la clé secrète fait 32 caractères (chiffres et lettres de a à f)";
+  return null;
+}
+
+/** Redemande la saisie tant qu'elle n'est pas plausible. */
+async function askSecret(
+  term: ReturnType<typeof terminal>,
+  question: string,
+  problemOf: (value: string) => string | null
+): Promise<string> {
+  for (let attempt = 0; attempt < TRIES; attempt++) {
+    const value = cleanPaste(await term.ask(question, true));
+    const problem = problemOf(value);
+    if (!problem) {
+      console.log(`   ✓ ${value.length} caractères`);
+      return value;
+    }
+    console.log(`   ⚠ ${problem} (${value.length} caractères reçus). Recommencez.`);
+  }
+  throw new Error("trop d'essais : rien n'a été modifié");
+}
+
 async function graph(pathAndQuery: string, params: Record<string, string>) {
   const url = new URL(`https://graph.facebook.com/${process.env.FACEBOOK_GRAPH_VERSION || "v21.0"}/${pathAndQuery}`);
   for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
@@ -73,17 +117,24 @@ export async function setupInstagram() {
 
   const term = terminal();
   try {
-    console.log(`Application Meta ${appId}. Les saisies restent invisibles.\n`);
-    const userToken = await term.ask("1. Jeton utilisateur copié depuis l'explorateur de l'API Graph", true);
-    const secret = await term.ask("2. Clé secrète de l'application (Paramètres > Général > Afficher)", true);
-    if (!userToken || !secret) throw new Error("saisie vide : rien n'a été modifié");
-
-    const long = await graph("oauth/access_token", {
-      grant_type: "fb_exchange_token",
-      client_id: appId,
-      client_secret: secret,
-      fb_exchange_token: userToken,
-    });
+    console.log(`Application Meta ${appId}. Les saisies restent invisibles : collez, puis Entrée.\n`);
+    let long: Record<string, any> | undefined;
+    // Un refus de Meta (jeton expiré, mauvaise clé) ne ferme pas l'assistant : on resaisit
+    for (let attempt = 1; !long; attempt++) {
+      const userToken = await askSecret(term, "1. Jeton utilisateur copié depuis l'explorateur de l'API Graph", tokenProblem);
+      const secret = await askSecret(term, "2. Clé secrète de l'application (Paramètres > Général > Afficher)", secretProblem);
+      try {
+        long = await graph("oauth/access_token", {
+          grant_type: "fb_exchange_token",
+          client_id: appId,
+          client_secret: secret,
+          fb_exchange_token: userToken,
+        });
+      } catch (e) {
+        if (attempt >= 3) throw e;
+        console.log(`\n⚠ ${(e as Error).message}\nRecommençons les deux saisies.\n`);
+      }
+    }
     const accounts = await graph("me/accounts", {
       fields: "id,name,access_token,instagram_business_account{id,username}",
       limit: "100",
