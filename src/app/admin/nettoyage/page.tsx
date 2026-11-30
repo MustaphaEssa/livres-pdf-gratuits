@@ -342,7 +342,7 @@ export default function AdminNettoyagePage() {
                               className="mt-0.5 h-4 w-4 accent-red-600"
                             />
                           </td>
-                          <td className="px-2 py-2">
+                          <td className="px-2 py-2 w-full max-w-0">
                             <div className="font-medium text-slate-800 dark:text-slate-200 line-clamp-1">
                               {b.title}
                             </div>

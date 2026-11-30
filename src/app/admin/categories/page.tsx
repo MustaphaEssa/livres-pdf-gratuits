@@ -134,7 +134,7 @@ export default function AdminCategoriesPage() {
             ) : categories.length === 0 ? (
               <div className="p-6 text-slate-500">{t.admin.noCategories}</div>
             ) : (
-              <table className="w-full text-sm">
+              <table className="table-stack w-full text-sm">
                 <thead className="bg-slate-50 dark:bg-slate-800/50 text-left text-slate-500">
                   <tr>
                     <th className="px-4 py-3">{t.admin.cName}</th>
@@ -147,21 +147,21 @@ export default function AdminCategoriesPage() {
                 <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
                   {categories.map((c) => (
                     <tr key={c.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
-                      <td className="px-4 py-3">
+                      <td className="cell-main px-4 py-3">
                         {editId === c.id ? (
                           <Input value={editName} onChange={(e) => setEditName(e.target.value)} className="h-8" />
                         ) : (
                           <span className="font-medium text-slate-900 dark:text-white">{c.name}</span>
                         )}
                       </td>
-                      <td className="px-4 py-3 text-slate-500">{c.slug}</td>
+                      <td className="cell-hide px-4 py-3 text-slate-500">{c.slug}</td>
                       <td className="px-4 py-3">
                         <span className="px-2 py-1 text-xs bg-slate-100 dark:bg-slate-700 rounded">
                           {c.type === "BLOG" ? t.admin.typeBlog : t.admin.typeBooks}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-slate-600 dark:text-slate-400">{c._count.books}</td>
-                      <td className="px-4 py-3">
+                      <td data-label={t.admin.colBooks} className="px-4 py-3 text-slate-600 dark:text-slate-400">{c._count.books}</td>
+                      <td className="cell-actions px-4 py-3">
                         <div className="flex items-center justify-end gap-1">
                           {editId === c.id ? (
                             <>

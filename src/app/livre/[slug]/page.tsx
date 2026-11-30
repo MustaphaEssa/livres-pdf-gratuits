@@ -35,6 +35,8 @@ import { SITE_URL, SITE_NAME } from "@/lib/site";
 import { headers } from "next/headers";
 import { shouldCountView } from "@/lib/view-throttle";
 import { isBot } from "@/lib/bot";
+import { deviceFromUA } from "@/lib/device";
+import { recordView } from "@/lib/stats";
 import { getServerI18n } from "@/i18n/server";
 import { localizePath } from "@/i18n/config";
 import { bookIndexLocales } from "@/i18n/seo";
@@ -129,7 +131,10 @@ export default async function BookPage({ params }: BookPageProps) {
 
   const viewerIp =
     hdrs.get("x-forwarded-for")?.split(",")[0]?.trim() || hdrs.get("x-real-ip") || "unknown";
-  if (!isBot(hdrs.get("user-agent")) && shouldCountView(book.id, viewerIp)) incrementViewCount(book.id).catch(() => {});
+  if (!isBot(hdrs.get("user-agent")) && shouldCountView(book.id, viewerIp)) {
+    incrementViewCount(book.id).catch(() => {});
+    recordView(deviceFromUA(hdrs.get("user-agent")));
+  }
 
   const isLoggedIn = !!session;
   let isFavorited = false;

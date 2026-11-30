@@ -67,12 +67,12 @@ export default function AdminReviewsPage() {
 
   return (
     <AdminShell active="avis">
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Modération des avis</h1>
       </div>
 
       {/* Filtres */}
-      <div className="flex gap-2 mb-6">
+      <div className="flex flex-wrap gap-2 mb-6">
         {filters.map((f) => (
           <button
             key={f.key}
@@ -101,9 +101,9 @@ export default function AdminReviewsPage() {
           {reviews.map((r) => (
             <Card key={r.id}>
               <CardContent className="p-4">
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-1">
+                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 sm:gap-4">
+                  <div className="flex-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2 mb-1">
                       <span className="font-medium text-slate-900 dark:text-white">
                         {r.name || "Anonyme"}
                       </span>
@@ -138,7 +138,7 @@ export default function AdminReviewsPage() {
                       {new Date(r.createdAt).toLocaleDateString("fr-FR")}
                     </p>
                   </div>
-                  <div className="flex items-center gap-1 shrink-0">
+                  <div className="flex items-center justify-end gap-1 shrink-0">
                     {r.isApproved ? (
                       <button
                         onClick={() => setApproval(r.id, false)}

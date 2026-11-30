@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Loader2, Trash2, Heart, Download, Search } from "lucide-react";
+import { Loader2, Trash2, Heart, Download, Search, BookOpen } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { AdminShell } from "@/components/admin/admin-shell";
@@ -12,7 +12,7 @@ interface User {
   email: string;
   isActive: boolean;
   createdAt: string;
-  _count: { favorites: number; downloads: number };
+  _count: { favorites: number; downloads: number; readings: number };
 }
 
 export default function AdminUsersPage() {
@@ -59,7 +59,7 @@ export default function AdminUsersPage() {
 
   return (
     <AdminShell active="utilisateurs">
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <div>
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Utilisateurs</h1>
           <p className="text-slate-600 dark:text-slate-400">{users.length} compte(s)</p>
@@ -90,7 +90,7 @@ export default function AdminUsersPage() {
             <div className="p-6 text-slate-500">Aucun utilisateur.</div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="table-stack w-full text-sm">
                 <thead className="bg-slate-50 dark:bg-slate-800/50 text-left text-slate-500">
                   <tr>
                     <th className="px-4 py-3">Nom</th>
@@ -104,19 +104,22 @@ export default function AdminUsersPage() {
                 <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
                   {filtered.map((u) => (
                     <tr key={u.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
-                      <td className="px-4 py-3 font-medium text-slate-900 dark:text-white">{u.name}</td>
-                      <td className="px-4 py-3 text-slate-600 dark:text-slate-400">{u.email}</td>
+                      <td className="cell-main px-4 py-3 font-medium text-slate-900 dark:text-white">{u.name}</td>
+                      <td className="cell-main px-4 py-3 break-all text-slate-600 dark:text-slate-400">{u.email}</td>
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-3 text-slate-500">
                           <span className="flex items-center gap-1" title="Favoris">
                             <Heart className="h-4 w-4" /> {u._count.favorites}
+                          </span>
+                          <span className="flex items-center gap-1" title="Livres lus en ligne">
+                            <BookOpen className="h-4 w-4" /> {u._count.readings}
                           </span>
                           <span className="flex items-center gap-1" title="Téléchargements">
                             <Download className="h-4 w-4" /> {u._count.downloads}
                           </span>
                         </div>
                       </td>
-                      <td className="px-4 py-3 text-slate-500">
+                      <td data-label="Inscrit le" className="px-4 py-3 text-slate-500">
                         {new Date(u.createdAt).toLocaleDateString("fr-FR")}
                       </td>
                       <td className="px-4 py-3">
@@ -132,7 +135,7 @@ export default function AdminUsersPage() {
                           {u.isActive ? "Actif" : "Désactivé"}
                         </button>
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="cell-actions px-4 py-3">
                         <div className="flex items-center justify-end">
                           <button
                             onClick={() => handleDelete(u.id, u.name)}

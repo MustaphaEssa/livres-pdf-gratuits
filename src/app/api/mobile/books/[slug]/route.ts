@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/db";
+import { deviceFromUA } from "@/lib/device";
+import { recordView } from "@/lib/stats";
 import {
   bad,
   detailSelect,
@@ -65,6 +67,7 @@ export async function GET(
 
   // Compteur de vues (best-effort, ne bloque jamais la réponse)
   prisma.book.update({ where: { id: book.id }, data: { viewCount: { increment: 1 } } }).catch(() => {});
+  if (deviceFromUA(request.headers.get("user-agent")) === "app") recordView("app");
 
   return NextResponse.json({
     book: serializeBook(book),

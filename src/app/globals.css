@@ -192,3 +192,56 @@ body {
   background-color: var(--color-accent);
   color: white;
 }
+
+/* ---------- Petits écrans ---------- */
+
+@media (max-width: 767px) {
+  /* iOS zoome sur tout champ dont le texte fait moins de 16 px */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+
+  /* Tableaux d'administration : une fiche par ligne au lieu d'un défilement horizontal */
+  .table-stack,
+  .table-stack tbody {
+    display: block;
+    width: 100%;
+  }
+  .table-stack thead {
+    display: none;
+  }
+  .table-stack tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    padding: 0.75rem 1rem;
+  }
+  .table-stack td {
+    display: block;
+    min-width: 0;
+    padding: 0;
+    text-align: left;
+  }
+  .table-stack td[data-label]::before {
+    content: attr(data-label) " : ";
+    color: #64748b;
+    font-weight: 400;
+  }
+  .table-stack td.cell-main {
+    flex: 1 1 100%;
+  }
+  .table-stack td.cell-check + td.cell-main {
+    flex: 1 1 calc(100% - 3rem);
+  }
+  .table-stack td.cell-actions {
+    margin-left: auto;
+  }
+  .table-stack td.cell-hide,
+  .table-stack td:empty {
+    display: none;
+  }
+}
+

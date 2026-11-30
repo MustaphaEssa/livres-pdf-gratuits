@@ -178,6 +178,25 @@ export async function mergeGroup(
     await tx.review.updateMany({ where: { bookId: { in: otherIds } }, data: { bookId: canonical.id } });
     await tx.download.updateMany({ where: { bookId: { in: otherIds } }, data: { bookId: canonical.id } });
 
+    // Séances de lecture : unique(livre, lecteur, jour) → en cas de conflit, la
+    // séance du doublon part avec lui
+    const sessions = await tx.readingSession.findMany({ where: { bookId: { in: otherIds } } });
+    const taken = new Set(
+      (await tx.readingSession.findMany({ where: { bookId: canonical.id }, select: { visitor: true, day: true } })).map(
+        (r) => `${r.visitor}|${r.day.getTime()}`
+      )
+    );
+    const moved = sessions.filter((r) => {
+      const key = `${r.visitor}|${r.day.getTime()}`;
+      if (taken.has(key)) return false;
+      taken.add(key);
+      return true;
+    });
+    await tx.readingSession.updateMany({
+      where: { id: { in: moved.map((r) => r.id) } },
+      data: { bookId: canonical.id },
+    });
+
     // Favoris : évite le conflit unique(userId, bookId)
     const favs = await tx.favorite.findMany({ where: { bookId: { in: otherIds } } });
     for (const f of favs) {

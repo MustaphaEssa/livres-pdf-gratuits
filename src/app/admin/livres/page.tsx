@@ -259,7 +259,7 @@ function BooksList() {
   return (
     <AdminShell active="livres">
       {/* Titre */}
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <div>
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white">{t.admin.booksTitle}</h1>
           <p className="text-slate-600 dark:text-slate-400">
@@ -476,7 +476,7 @@ function BooksList() {
             </div>
           ) : (
             <div className={`overflow-x-auto transition-opacity ${loading ? "opacity-50" : ""}`}>
-              <table className="w-full">
+              <table className="table-stack w-full">
                 <thead className="bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
                   <tr className="text-left text-sm font-medium text-slate-600 dark:text-slate-400">
                     <th className="px-4 py-3">{sortHeader(t.admin.colTitle, "title")}</th>
@@ -491,7 +491,7 @@ function BooksList() {
                 <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
                   {books.map((book) => (
                     <tr key={book.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
-                      <td className="px-4 py-3">
+                      <td className="cell-main px-4 py-3">
                         <div className="flex items-center gap-3">
                           <div className="w-10 h-14 shrink-0 bg-slate-200 dark:bg-slate-700 rounded overflow-hidden flex items-center justify-center">
                             {book.coverImage ? (
@@ -560,10 +560,10 @@ function BooksList() {
                           {t.admin.featured}
                         </button>
                       </td>
-                      <td className="px-4 py-3 text-sm text-right tabular-nums font-medium text-slate-900 dark:text-white">
+                      <td data-label={t.admin.colDownloads} className="px-4 py-3 text-sm text-right tabular-nums font-medium text-slate-900 dark:text-white">
                         {book.downloadCount.toLocaleString("fr-FR")}
                       </td>
-                      <td className="px-4 py-3 text-sm text-right tabular-nums text-slate-600 dark:text-slate-400">
+                      <td data-label="Vues" className="px-4 py-3 text-sm text-right tabular-nums text-slate-600 dark:text-slate-400">
                         {book.viewCount.toLocaleString("fr-FR")}
                       </td>
                       <td className="px-4 py-3">
@@ -574,7 +574,7 @@ function BooksList() {
                           </span>
                         </div>
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="cell-actions px-4 py-3">
                         <div className="flex items-center justify-end gap-1">
                           <Link
                             href={`/livre/${book.slug}`}
@@ -652,7 +652,7 @@ function Pagination({ page, pages, onChange }: { page: number; pages: number; on
   const idle = "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 disabled:pointer-events-none";
 
   return (
-    <nav className="flex items-center gap-1" aria-label="Pagination">
+    <nav className="flex flex-wrap items-center justify-center gap-1" aria-label="Pagination">
       <button className={`${btn} ${idle}`} onClick={() => onChange(1)} disabled={page === 1} aria-label="Première page">
         <ChevronsLeft className="h-4 w-4" />
       </button>

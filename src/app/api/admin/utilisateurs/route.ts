@@ -4,7 +4,7 @@ import prisma from "@/lib/db";
 
 export const runtime = "nodejs";
 
-// Liste des utilisateurs du site public (avec compteurs favoris/téléchargements)
+// Liste des utilisateurs du site public (avec compteurs favoris/lectures/téléchargements)
 export async function GET() {
   const session = await getSession();
   if (!session) {
@@ -19,7 +19,7 @@ export async function GET() {
       email: true,
       isActive: true,
       createdAt: true,
-      _count: { select: { favorites: true, downloads: true } },
+      _count: { select: { favorites: true, downloads: true, readings: true } },
     },
   });
 
