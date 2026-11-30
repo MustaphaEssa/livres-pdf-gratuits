@@ -28,11 +28,13 @@ import {
   Download,
   Maximize2,
   Minimize2,
+  Bookmark,
 } from "lucide-react";
 import { isSignedIn, onReadingChange } from "@/lib/reading-progress";
 import { useReaderSettings, ZOOM_STEPS, type ReaderLayout, type ReaderZoom } from "./reader/settings";
 import { SettingsPanel } from "./reader/settings-panel";
 import { Sidebar, type SidebarTab } from "./reader/sidebar";
+import { useBookmarks } from "./reader/bookmarks";
 
 // Le typage strict de react-pageflip exige toutes les props ; on l'assouplit.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -174,6 +176,7 @@ export function PdfViewer({
   pdfUrl,
   title,
   author,
+  slug,
   reportHref,
   onClose,
   initialPage = 1,
@@ -189,6 +192,7 @@ export function PdfViewer({
   const { settings, update, saveFailed, dismissSaveError } = useReaderSettings();
   const signedIn = useSyncExternalStore(onReadingChange, isSignedIn, () => null);
   const [panel, setPanel] = useState(false);
+  const { bookmarks, toggle: toggleBookmark } = useBookmarks(slug);
   const [vw, setVw] = useState(() => window.innerWidth);
   const [area, setArea] = useState({ w: 0, h: 0 });
   const [dpr, setDpr] = useState(1);
@@ -681,6 +685,8 @@ export function PdfViewer({
   const shown = flip ? (flipPair ? [pageNumber, pageNumber + 1] : [pageNumber]) : paged ? curRow : [pageNumber];
   const pageLabel = shown.length > 1 ? `${shown[0]}–${shown[shown.length - 1]}` : String(shown[0]);
   const atEnd = numPages > 0 && shown[shown.length - 1] >= numPages;
+  // Marque-page : sur la page affichée (la première d'une double page)
+  const marked = shown.some((p) => bookmarks.includes(p));
 
   const pageLoader = (
     <div className="flex items-center gap-2 py-24 text-(--rd-muted)">
@@ -810,6 +816,17 @@ export function PdfViewer({
           </button>
           <button
             type="button"
+            onClick={() => toggleBookmark(shown.find((p) => bookmarks.includes(p)) ?? shown[0])}
+            title={marked ? t.reader.removeBookmark : t.reader.addBookmark}
+            aria-label={marked ? t.reader.removeBookmark : t.reader.addBookmark}
+            aria-pressed={marked}
+            disabled={!numPages}
+            className={`${iconBtn} ${marked ? "text-[#e08a00]" : ""}`}
+          >
+            <Bookmark className={`h-5 w-5 ${marked ? "fill-[#fca311]" : ""}`} />
+          </button>
+          <button
+            type="button"
             onClick={() => setPanel(true)}
             title={t.reader.settings}
             aria-label={t.reader.settings}
@@ -890,6 +907,8 @@ export function PdfViewer({
             shown={shown}
             goTo={goTo}
             hasOutline={hasOutline}
+            bookmarks={bookmarks}
+            onRemoveBookmark={toggleBookmark}
             loader={pageLoader}
           />
         )}
