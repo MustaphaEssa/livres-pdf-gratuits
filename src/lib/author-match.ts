@@ -86,6 +86,11 @@ function titleMatches(name: string[], title: string[], full?: string[]): boolean
   return !(given[1] && second && !given.slice(1).some((g) => sameName(g, second)));
 }
 
+// Pages sur un patronyme, un prénom ou une famille : elles portent le nom sans être l'auteur
+const NAME_PAGE_TITLE = /\((sur|family |given |last )?name\)|\((nom|patronyme|pr[ée]nom|famille|family)[^)]*\)/i;
+const NAME_PAGE_LEAD =
+  /\b(is|est) (an? |une? )?([\p{L}-]+ )?(surname|family name|given name|nom de famille|patronyme|pr[ée]nom)|may refer to|peut (désigner|faire référence)|(people|persons?) with the (sur)?name/iu;
+
 const PEN_NAME = /pseudonym|pen[- ]name|nom de plume|alias|connue? sous le nom/i;
 const NOT_ONE_PERSON = /pseudonyme collectif|collective pseudonym|house name|\bs[ée]rie\b|\bseries\b/i;
 
@@ -108,6 +113,7 @@ const WRITER =
 export function matchesAuthor(rawName: string, birthYear: number | null | undefined, page: WikiCandidate): boolean {
   const extract = (page.extract ?? "").trim();
   if (page.disambiguation || !extract) return false;
+  if (NAME_PAGE_TITLE.test(page.title) || NAME_PAGE_LEAD.test(extract.slice(0, 200))) return false;
   const title = tokens(page.title.replace(/\s*\([^)]*\)\s*$/, ""));
   const variants = authorNameVariants(rawName);
   const full = variants.length > 1 ? tokens(variants[0]) : undefined;
