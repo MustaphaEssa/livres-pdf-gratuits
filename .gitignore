@@ -22,6 +22,9 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
+# Jetons des réseaux sociaux (écrits sur le serveur par scripts/social-auth.ts)
+.social-tokens.json*
+
 # Local env files
 .env
 .env*.local

@@ -91,6 +91,7 @@ model Book {
   readings      ReadingProgress[]
   readSessions  ReadingSession[]
   fileErrors    FileError[]
+  socialShares  SocialShare[]
   collections   CollectionBook[]
 
   fbPostedAt    DateTime? // date de partage automatique sur Facebook
@@ -216,6 +217,21 @@ model FileError {
 
   @@unique([bookId, kind])
   @@index([lastAt])
+}
+
+// Livre publié automatiquement sur un réseau (scripts/social-post.ts). Facebook garde
+// son propre suivi : Book.fbPostedAt.
+model SocialShare {
+  id         String   @id @default(cuid())
+  bookId     String
+  network    String // instagram | pinterest | tiktok
+  externalId String?
+  sharedAt   DateTime @default(now())
+
+  book       Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
+
+  @@unique([bookId, network])
+  @@index([network, sharedAt])
 }
 
 // Avis/Reviews

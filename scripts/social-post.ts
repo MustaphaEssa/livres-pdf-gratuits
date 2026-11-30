@@ -1,0 +1,269 @@
+/**
+ * Partage automatique de livres sur Instagram, Pinterest et TikTok, sur le principe de
+ * scripts/facebook-post.ts (qui reste inchangé).
+ *
+ * À chaque passage, au plus UN livre par réseau : le plus populaire pas encore partagé sur
+ * ce réseau, dans la langue la moins servie du jour. Les publications sont espacées pour
+ * répartir le quota quotidien sur 24 h. Un réseau sans identifiants est simplement ignoré.
+ *
+ * Cron conseillé (toutes les 2 h, décalé de Facebook) :
+ *   30 0-22/2 * * * cd /chemin/du/site && ./node_modules/.bin/tsx scripts/social-post.ts
+ *
+ * Variables : voir .env.example et docs/partage-social.md.
+ * Mode test, sans identifiants ni publication : SOCIAL_DRY_RUN=1
+ */
+import { PrismaClient } from "@prisma/client";
+import { formatAuthorName } from "../src/lib/utils";
+import { localizePath } from "../src/i18n/config";
+import { accessToken, hasTokens, OAUTH_VARS } from "./social/oauth";
+
+const prisma = new PrismaClient();
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://livrespdfgratuits.com";
+const SITE_NAME = new URL(SITE_URL).host;
+const DRY_RUN = process.env.SOCIAL_DRY_RUN === "1";
+const HOUR = 60 * 60 * 1000;
+
+type Network = "instagram" | "pinterest" | "tiktok";
+
+// Une langue absente d'ici est ignorée
+const TEXT = {
+  fr: {
+    pitch: (author: string) => `par ${author} — à lire en ligne et à télécharger gratuitement en PDF.`,
+    bio: `🔗 Lien dans la bio : ${SITE_NAME}`,
+    tags: "#livresgratuits #lecture #livres #classiques #domainepublic",
+  },
+  en: {
+    pitch: (author: string) => `by ${author} — free to read online and download as PDF.`,
+    bio: `🔗 Link in bio: ${SITE_NAME}`,
+    tags: "#freebooks #ebooks #classicbooks #publicdomain #reading",
+  },
+} as const;
+type Lang = keyof typeof TEXT;
+
+interface Item {
+  title: string;
+  author: string;
+  lang: Lang;
+  link: string; // fiche du livre dans sa langue
+  image: string; // JPEG au format du réseau
+}
+
+const cut = (text: string, max: number) => (text.length <= max ? text : `${text.slice(0, max - 1).trimEnd()}…`);
+
+const caption = (item: Item) =>
+  `📖 ${item.title}\n\n${TEXT[item.lang].pitch(item.author)}\n${TEXT[item.lang].bio}\n\n${TEXT[item.lang].tags}`;
+
+async function jsonOf(res: Response): Promise<Record<string, any>> {
+  const text = await res.text();
+  try {
+    return JSON.parse(text);
+  } catch {
+    return { message: text.slice(0, 200) };
+  }
+}
+
+// ---------------------------------------------------------------- Instagram
+// Deux temps : création d'un « conteneur » à partir de l'image, puis publication.
+async function publishInstagram(item: Item): Promise<string> {
+  const graph = `https://graph.facebook.com/${process.env.FACEBOOK_GRAPH_VERSION || "v21.0"}`;
+  const token = (process.env.INSTAGRAM_TOKEN || process.env.FACEBOOK_PAGE_TOKEN) as string;
+  const user = process.env.INSTAGRAM_USER_ID as string;
+  const call = async (url: string, params?: Record<string, string>) => {
+    const res = await fetch(
+      params ? url : `${url}&access_token=${encodeURIComponent(token)}`,
+      params ? { method: "POST", body: new URLSearchParams({ ...params, access_token: token }) } : undefined
+    );
+    const data = await jsonOf(res);
+    if (!res.ok || data.error) throw new Error(JSON.stringify(data.error ?? data));
+    return data;
+  };
+
+  const container = await call(`${graph}/${user}/media`, { image_url: item.image, caption: cut(caption(item), 2200) });
+  for (let attempt = 0; ; attempt++) {
+    const { status_code: status } = await call(`${graph}/${container.id}?fields=status_code`);
+    if (status === "FINISHED") break;
+    if (status !== "IN_PROGRESS" || attempt >= 11) throw new Error(`image non prête (${status})`);
+    await new Promise((r) => setTimeout(r, Number(process.env.SOCIAL_POLL_MS) || 5000));
+  }
+  return (await call(`${graph}/${user}/media_publish`, { creation_id: container.id })).id;
+}
+
+// ---------------------------------------------------------------- Pinterest
+async function publishPinterest(item: Item): Promise<string> {
+  const api = process.env.PINTEREST_API_URL || "https://api.pinterest.com/v5";
+  const res = await fetch(`${api}/pins`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${await accessToken("pinterest")}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      board_id: process.env.PINTEREST_BOARD_ID,
+      title: cut(item.title, 100),
+      description: cut(`${TEXT[item.lang].pitch(item.author)} ${TEXT[item.lang].tags}`, 500),
+      alt_text: cut(`${item.title} — ${item.author}`, 500),
+      link: item.link,
+      media_source: { source_type: "image_url", url: item.image },
+    }),
+  });
+  const data = await jsonOf(res);
+  if (!res.ok || !data.id) throw new Error(`${res.status} ${data.message ?? JSON.stringify(data)}`);
+  return data.id;
+}
+
+// ---------------------------------------------------------------- TikTok
+// Envoi en brouillon (MEDIA_UPLOAD) : TikTok notifie le compte, la publication se termine
+// dans l'application. La publication directe exige un audit de l'application par TikTok.
+async function publishTikTok(item: Item): Promise<string> {
+  const res = await fetch("https://open.tiktokapis.com/v2/post/publish/content/init/", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${await accessToken("tiktok")}`,
+      "Content-Type": "application/json; charset=UTF-8",
+    },
+    body: JSON.stringify({
+      post_info: { title: cut(item.title, 90), description: cut(caption(item), 4000) },
+      source_info: { source: "PULL_FROM_URL", photo_cover_index: 0, photo_images: [item.image] },
+      post_mode: "MEDIA_UPLOAD",
+      media_type: "PHOTO",
+    }),
+  });
+  const data = await jsonOf(res);
+  if (!res.ok || data.error?.code !== "ok") {
+    throw new Error(`${res.status} ${data.error?.code ?? ""} ${data.error?.message ?? data.message ?? ""}`);
+  }
+  return data.data.publish_id;
+}
+
+const NETWORKS: Record<
+  Network,
+  { perDay: number; langs: string; missing: () => string[]; publish: (item: Item) => Promise<string> }
+> = {
+  instagram: {
+    perDay: 2,
+    langs: "en",
+    missing: () => [
+      ...(process.env.INSTAGRAM_USER_ID ? [] : ["INSTAGRAM_USER_ID"]),
+      ...(process.env.INSTAGRAM_TOKEN || process.env.FACEBOOK_PAGE_TOKEN ? [] : ["INSTAGRAM_TOKEN"]),
+    ],
+    publish: publishInstagram,
+  },
+  pinterest: {
+    perDay: 6,
+    langs: "en,fr",
+    missing: () => [
+      ...[...OAUTH_VARS.pinterest, "PINTEREST_BOARD_ID"].filter((v) => !process.env[v]),
+      ...(hasTokens("pinterest") ? [] : ["connexion (social-auth.ts pinterest)"]),
+    ],
+    publish: publishPinterest,
+  },
+  tiktok: {
+    perDay: 2, // TikTok limite les brouillons en attente à 5 par 24 h
+    langs: "en",
+    missing: () => [
+      ...OAUTH_VARS.tiktok.filter((v) => !process.env[v]),
+      ...(hasTokens("tiktok") ? [] : ["connexion (social-auth.ts tiktok)"]),
+    ],
+    publish: publishTikTok,
+  },
+};
+
+// Quelques fiches sont étiquetées « fr » ou « en » avec un titre en cyrillique, arabe… :
+// on ne les publie pas sous un texte français ou anglais.
+function latinTitle(title: string) {
+  const letters = title.match(/\p{L}/gu) ?? [];
+  const latin = title.match(/\p{Script=Latin}/gu) ?? [];
+  return letters.length > 0 && latin.length / letters.length >= 0.8;
+}
+
+async function reachable(url: string) {
+  try {
+    const res = await fetch(url, { signal: AbortSignal.timeout(30_000) });
+    return res.ok && (res.headers.get("content-type") ?? "").startsWith("image/");
+  } catch {
+    return false;
+  }
+}
+
+async function shareOn(network: Network) {
+  const def = NETWORKS[network];
+  const prefix = network.toUpperCase();
+  const perDay = Math.max(0, Number(process.env[`${prefix}_PER_DAY`] ?? def.perDay) || 0);
+  const langs = (process.env[`${prefix}_LANGS`] || def.langs)
+    .split(",")
+    .map((l) => l.trim().toLowerCase())
+    .filter((l): l is Lang => l in TEXT);
+  if (!perDay || !langs.length) return console.log(`[${network}] désactivé.`);
+
+  if (!DRY_RUN) {
+    const missing = def.missing();
+    if (missing.length) return console.log(`[${network}] non configuré (${missing.join(", ")}).`);
+  }
+
+  const startOfDay = new Date();
+  startOfDay.setHours(0, 0, 0, 0);
+  const today = await prisma.socialShare.findMany({
+    where: { network, sharedAt: { gte: startOfDay } },
+    select: { book: { select: { language: true } } },
+  });
+  if (today.length >= perDay) return console.log(`[${network}] quota du jour atteint (${today.length}/${perDay}).`);
+  const last = await prisma.socialShare.findFirst({ where: { network }, orderBy: { sharedAt: "desc" } });
+  if (last && Date.now() - last.sharedAt.getTime() < (24 / perDay) * HOUR - HOUR / 2) {
+    return console.log(`[${network}] trop tôt depuis la dernière publication.`);
+  }
+
+  const served = (lang: Lang) => today.filter((s) => s.book.language === lang).length;
+  for (const lang of [...langs].sort((a, b) => served(a) - served(b))) {
+    const candidates = await prisma.book.findMany({
+      where: { isPublished: true, language: lang, coverImage: { not: null }, socialShares: { none: { network } } },
+      orderBy: [{ popularity: "desc" }, { downloadCount: "desc" }, { createdAt: "asc" }],
+      take: 40,
+      select: { id: true, slug: true, title: true, author: true },
+    });
+    for (const book of candidates.filter((b) => latinTitle(b.title))) {
+      const item: Item = {
+        title: book.title,
+        author: formatAuthorName(book.author),
+        lang,
+        link: `${SITE_URL}${localizePath(lang, `/livre/${book.slug}`)}`,
+        image: `${SITE_URL}/social/${network}/${book.slug}.jpg`,
+      };
+      if (DRY_RUN) {
+        console.log(`--- [test ${network}] ---\n${caption(item)}\n\nlien : ${item.link}\nimage : ${item.image}`);
+        return;
+      }
+      // Couverture absente ou illisible : livre suivant, sans bloquer les prochains passages
+      if (!(await reachable(item.image))) {
+        console.warn(`[${network}] image indisponible, livre ignoré : ${book.slug}`);
+        continue;
+      }
+      const externalId = await def.publish(item);
+      await prisma.socialShare.create({ data: { bookId: book.id, network, externalId } });
+      console.log(
+        `✅ [${network}/${lang}] ${network === "tiktok" ? "Brouillon envoyé" : "Livre publié"} ` +
+          `(${today.length + 1}/${perDay} aujourd'hui) : « ${book.title} » (${externalId})`
+      );
+      return;
+    }
+  }
+  console.log(`[${network}] rien de nouveau à partager.`);
+}
+
+async function main() {
+  const wanted = (process.env.SOCIAL_NETWORKS || "instagram,pinterest,tiktok")
+    .split(",")
+    .map((n) => n.trim().toLowerCase())
+    .filter((n): n is Network => n in NETWORKS);
+  for (const network of wanted) {
+    try {
+      await shareOn(network); // l'échec d'un réseau n'empêche pas les autres
+    } catch (e) {
+      process.exitCode = 1;
+      console.error(`❌ [${network}] échec :`, e instanceof Error ? e.message : e);
+    }
+  }
+}
+
+main()
+  .catch((e) => {
+    console.error("Échec du partage :", e instanceof Error ? e.message : e);
+    process.exitCode = 1;
+  })
+  .finally(() => prisma.$disconnect());

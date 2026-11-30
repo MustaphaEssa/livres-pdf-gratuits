@@ -1,0 +1,77 @@
+# Partage automatique sur Instagram, Pinterest et TikTok
+
+`scripts/social-post.ts` publie au plus un livre par réseau à chaque passage.
+`scripts/facebook-post.ts` (Facebook) reste inchangé. Un réseau sans identifiants est ignoré.
+
+Les identifiants et jetons se saisissent **sur le serveur, par vous** : ne les envoyez ni
+dans une conversation ni dans git.
+
+## Essayer sans rien publier
+
+```bash
+SOCIAL_DRY_RUN=1 ./node_modules/.bin/tsx scripts/social-post.ts
+```
+
+L'image publiée se voit à l'adresse `/social/<réseau>/<slug-du-livre>.jpg`.
+
+## Instagram (le plus simple : même application que Facebook)
+
+1. Le compte `free_pdf_ebooks` doit être un compte **professionnel**, relié à la page Facebook.
+2. Dans l'application Meta, ajoutez les autorisations `instagram_basic`,
+   `instagram_content_publish` et `pages_read_engagement`, puis régénérez le jeton de page
+   permanent.
+3. Relevez l'identifiant du compte Instagram (Graph API Explorer :
+   `<ID_PAGE>?fields=instagram_business_account`).
+4. `.env` : `INSTAGRAM_USER_ID=…` (et `INSTAGRAM_TOKEN=…` seulement si le jeton diffère de
+   `FACEBOOK_PAGE_TOKEN`).
+
+Les liens ne sont pas cliquables dans les légendes : le texte renvoie au lien de la bio.
+
+## Pinterest
+
+1. Créez une application sur <https://developers.pinterest.com> avec le compte professionnel.
+   Adresse de retour : `https://livrespdfgratuits.com/api/social/callback`.
+2. `.env` : `PINTEREST_APP_ID=…`, `PINTEREST_APP_SECRET=…`.
+3. `./node_modules/.bin/tsx scripts/social-auth.ts pinterest url`, autorisez, puis
+   `… pinterest code <code>`.
+4. `… pinterest boards`, puis `.env` : `PINTEREST_BOARD_ID=…`.
+
+**Accès « Trial » : les épingles ne sont visibles que par vous.** Pour qu'elles soient
+publiques, demandez l'accès « Standard » (vidéo de démonstration montrant la connexion et la
+création d'une épingle). Le jeton se renouvelle tout seul si le script tourne au moins tous
+les 60 jours.
+
+## TikTok
+
+Le script envoie des **brouillons** : TikTok vous notifie et vous publiez depuis
+l'application. La publication directe et publique exige un audit par TikTok.
+
+1. Créez une application sur <https://developers.tiktok.com> avec « Content Posting API » et
+   les autorisations `user.info.basic` et `video.upload` (le mode « Sandbox » permet
+   d'essayer avec votre compte).
+2. Vérifiez la propriété de l'adresse `https://livrespdfgratuits.com/social/` (rubrique
+   « URL properties ») : sans cela TikTok refuse les images.
+3. Adresse de retour : `https://livrespdfgratuits.com/api/social/callback`.
+4. `.env` : `TIKTOK_CLIENT_KEY=…`, `TIKTOK_CLIENT_SECRET=…`.
+5. `./node_modules/.bin/tsx scripts/social-auth.ts tiktok url`, puis `… tiktok code <code>`.
+
+## Cron
+
+À ajouter une fois les essais concluants (ligne séparée de celle de Facebook) :
+
+```cron
+30 */2 * * * cd /home/vcp/livrespdfgratuits && ./node_modules/.bin/tsx scripts/social-post.ts >> /home/vcp/social-post.log 2>&1
+```
+
+## Réglages
+
+| Variable | Défaut |
+|---|---|
+| `SOCIAL_NETWORKS` | `instagram,pinterest,tiktok` |
+| `INSTAGRAM_PER_DAY` / `PINTEREST_PER_DAY` / `TIKTOK_PER_DAY` | 2 / 6 / 2 (0 = désactivé) |
+| `INSTAGRAM_LANGS` / `PINTEREST_LANGS` / `TIKTOK_LANGS` | `en` / `en,fr` / `en` (fr et en disponibles) |
+| `SOCIAL_REDIRECT_URI` | `<site>/api/social/callback` |
+| `PINTEREST_API_URL` | `https://api.pinterest.com/v5` |
+
+Les livres déjà publiés sont notés dans la table `SocialShare` (un par réseau). Les
+publications faites à la main avant ce script n'y figurent pas.
