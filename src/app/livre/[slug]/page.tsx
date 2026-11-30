@@ -40,7 +40,7 @@ import { localizePath } from "@/i18n/config";
 import { bookIndexLocales } from "@/i18n/seo";
 import { isLowValueBook } from "@/lib/book-quality";
 import { categoryLabel, fmt, formatNumber, authorLabel } from "@/i18n/format";
-import { isUsefulDescription, autoDescription, truncateText } from "@/lib/book-description";
+import { pageDescription, autoDescription, truncateText } from "@/lib/book-description";
 import { pageMetadata, descriptionWithCta, clip, absoluteUrl } from "@/lib/seo";
 import { seoMessages } from "@/i18n/seo-messages";
 import { seoContent, fill } from "@/i18n/seo-content";
@@ -59,14 +59,11 @@ export async function generateMetadata({ params }: BookPageProps): Promise<Metad
   // Description : texte de la source s'il est utile, sinon description générée
   // (les notes techniques d'Internet Archive font de mauvais extraits Google).
   const metaGenre = book.categories[0]?.category;
-  // Le texte de la source est dans la langue du livre (ou en français pour les
-  // fiches générées à l'import) : ailleurs, on donne une description dans la
-  // langue de la page (une meta unique par version linguistique).
-  const sourceFits = locale === "fr" || locale === book.language;
+  // Texte enregistré seulement s'il est dans la langue de la page ; sinon description
+  // générée dans cette langue (une meta unique par version linguistique).
   const baseDesc =
-    sourceFits && isUsefulDescription(book.description)
-      ? book.description
-      : autoDescription(t, locale, { ...book, hasAudio: !!book.audioTracks }, metaGenre ? categoryLabel(t, metaGenre) : null);
+    pageDescription(locale, book) ??
+    autoDescription(t, locale, { ...book, hasAudio: !!book.audioTracks }, metaGenre ? categoryLabel(t, metaGenre) : null);
   const metaDesc = descriptionWithCta(baseDesc, isAudio ? seo.audioCta : seo.bookCta);
   const title = bookSeoTitle(book.title, book.author, isAudio ? seo.audioSuffix : seo.bookSuffix);
   return pageMetadata({
@@ -155,8 +152,9 @@ export default async function BookPage({ params }: BookPageProps) {
     fmt(t.book.reportSubject, { title: book.title })
   )}&body=${encodeURIComponent(fmt(t.book.reportBody, { title: book.title, url: bookUrl }))}`;
   const primaryCategoryLabel = primaryCategory ? categoryLabel(t, primaryCategory) : "";
-  // Texte « À propos » : description de la source si utile, sinon générée
-  const usefulDesc = isUsefulDescription(book.description) ? book.description : null;
+  // Texte « À propos » : description enregistrée si elle est dans la langue de la
+  // page, sinon générée
+  const usefulDesc = pageDescription(locale, book);
   const aboutText =
     usefulDesc ?? autoDescription(t, locale, { ...book, hasAudio }, primaryCategoryLabel || null);
   const fmtDuration = (sec?: number | null) => {
@@ -177,12 +175,7 @@ export default async function BookPage({ params }: BookPageProps) {
     },
     inLanguage: book.language,
     url: bookUrl,
-    description: truncateText(
-      locale === "fr" || locale === book.language
-        ? aboutText
-        : autoDescription(t, locale, { ...book, hasAudio }, primaryCategoryLabel || null),
-      300
-    ),
+    description: truncateText(aboutText, 300),
     ...(book.pageCount ? { numberOfPages: book.pageCount } : {}),
     ...(book.publishedYear ? { datePublished: String(book.publishedYear) } : {}),
     ...(book.isbn ? { isbn: book.isbn } : {}),

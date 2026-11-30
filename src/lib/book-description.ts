@@ -10,6 +10,7 @@
 import type { Locale } from "@/i18n/config";
 import { fmt, intlLocale } from "@/i18n/format";
 import { formatAuthorName } from "@/lib/utils";
+import { detectLanguage } from "@/lib/text-language";
 
 // « victor hugo » → « Victor Hugo » (noms saisis tout en minuscules à l'import)
 function displayAuthor(raw: string): string {
@@ -21,7 +22,13 @@ function displayAuthor(raw: string): string {
     .replace(/(?<=\s)(De|Du|Des|Da|Di|Van|Von|Der|Den)(?=\s)/g, (p) => p.toLowerCase());
 }
 
+// Phrase modèle autrefois enregistrée à l'import, en français quelle que soit la langue
+// du livre : elle ne compte pas comme une description (autoDescription fait mieux, dans
+// la langue de la page).
+const GENERATED = /^«[\s\S]*»\s+est un ouvrage de [\s\S]*Ce livre du domaine public/;
+
 const JUNK = [
+  GENERATED,
   /digiti[sz]ed\s+by/i,
   /uploaded\s+by/i,
   /scanned\s+(by|in|from)/i,
@@ -47,6 +54,33 @@ export function isUsefulDescription(desc: string | null | undefined): desc is st
   const d = (desc ?? "").trim();
   if (d.length < 60) return false;
   return !JUNK.some((re) => re.test(d));
+}
+
+interface StoredDescription {
+  description?: string | null;
+  descriptionSource?: string | null;
+  language?: string | null;
+}
+
+/**
+ * Langue d'une description enregistrée : celle de l'article Wikipédia cité, celle du
+ * livre pour nos textes éditoriaux, sinon d'après le texte (à défaut celle du livre).
+ */
+function descriptionLanguage(text: string, book: StoredDescription): string | null {
+  const source = book.descriptionSource ?? "";
+  const wiki = source.match(/^https?:\/\/([a-z]{2})\.(?:m\.)?wikipedia\.org\//)?.[1];
+  if (wiki) return wiki;
+  if (source.startsWith("editorial")) return book.language ?? null;
+  return detectLanguage(text) ?? book.language ?? null;
+}
+
+/**
+ * Description enregistrée à afficher sur une page : seulement si c'est un vrai texte
+ * ET dans la langue de la page ; sinon null (la page utilise autoDescription).
+ */
+export function pageDescription(locale: Locale, book: StoredDescription): string | null {
+  const text = book.description;
+  return isUsefulDescription(text) && descriptionLanguage(text, book) === locale ? text : null;
 }
 
 /** Coupe proprement un texte à ~max caractères (meta description). */

@@ -343,14 +343,6 @@ function detectCategorySlugs(row: GutenbergRow): string[] {
   return Array.from(slugs);
 }
 
-function composeDescription(title: string, authorName: string, year: number | null): string {
-  let s = `« ${title} » est un ouvrage de ${authorName}`;
-  if (year) s += `, publié en ${year}`;
-  s += ".";
-  s += " Ce livre du domaine public est disponible gratuitement en téléchargement PDF et EPUB, et en lecture en ligne.";
-  return s;
-}
-
 // ---------------------------------------------------------------- texte → PDF
 
 // Nettoie un texte Gutenberg : retire l'en-tête/pied de licence et découpe en
@@ -601,7 +593,6 @@ export async function importGutenbergBook(
       title,
       author: authorName,
       authorSlug,
-      description: composeDescription(title, authorName, year),
       pdfUrl: `/uploads/books/${slug}.pdf`,
       pdfSize: files.pdfSize,
       epubUrl: files.epubUrl,

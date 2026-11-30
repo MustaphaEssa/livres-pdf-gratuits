@@ -59,22 +59,6 @@ function cleanDescription(raw: unknown): string | null {
   return s.slice(0, 1500);
 }
 
-// Génère une description propre et lisible à partir des métadonnées réelles
-function composeDescription(
-  title: string,
-  authorName: string,
-  year: number | null,
-  publisher: string | null,
-  pageCount: number | null
-): string {
-  let s = `« ${title} » est un ouvrage de ${authorName}`;
-  if (year) s += `, publié en ${year}`;
-  if (publisher) s += ` aux éditions ${publisher}`;
-  s += ".";
-  s += ` Ce livre du domaine public${pageCount ? ` (${pageCount} pages)` : ""} est disponible gratuitement en téléchargement PDF et en lecture en ligne.`;
-  return s;
-}
-
 export function formatAuthorName(raw: string): string {
   const s = raw
     .replace(/\[.*?\]/g, "")
@@ -346,10 +330,9 @@ export async function importBook(
   const year = parseYear(md);
   const publisher = fixEncoding(one(md.publisher))?.slice(0, 200) ?? null;
 
-  // Description : la vraie si elle est exploitable, sinon on en génère une propre
-  const description =
-    cleanDescription(md.description) ??
-    composeDescription(cleanTitle, authorName, year, publisher, pageCount);
+  // Sans texte exploitable de la source : rien n'est enregistré, la fiche génère sa
+  // description dans la langue de la page
+  const description = cleanDescription(md.description);
 
   // Catégories détectées automatiquement (celles qui existent en base)
   const catIds = detectCategorySlugs(md)
@@ -698,9 +681,8 @@ export async function importAudiobook(
   const year = parseYear(md);
   const language = mapLanguage(md);
 
-  const description =
-    cleanDescription(md.description) ??
-    composeDescription(title, authorName, year, null, null);
+  // Sans texte de la source : la fiche génère sa description dans la langue de la page
+  const description = cleanDescription(md.description);
 
   const catIds = detectCategorySlugs(md)
     .map((s) => categoryMap[s])
