@@ -6,6 +6,7 @@ import { useLocaleRouter as useRouter } from "@/i18n/navigation";
 import { useI18n } from "@/components/i18n-provider";
 import { Loader2 } from "lucide-react";
 import { getReading, saveReading, syncReading } from "@/lib/reading-progress";
+import { useReadingBeacon } from "@/lib/reading-beacon";
 
 const PdfViewer = dynamic(
   () => import("@/components/books/pdf-viewer").then((m) => m.PdfViewer),
@@ -70,9 +71,13 @@ export function ReaderClient({
     };
   }, [slug]);
 
+  const { locale } = useI18n();
+  const track = useReadingBeacon(slug, locale); // statistiques de lecture
+
   const saveRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const onPageChange = useCallback(
     (page: number, total: number) => {
+      track(page, total);
       // Lien partageable sans empiler l'historique
       try {
         history.replaceState(null, "", `#page=${page}`);
@@ -84,7 +89,7 @@ export function ReaderClient({
         saveReading({ slug, title, author, coverImage, language, page, total });
       }, 400);
     },
-    [slug, title, author, coverImage, language]
+    [slug, title, author, coverImage, language, track]
   );
 
   const onClose = useCallback(() => {

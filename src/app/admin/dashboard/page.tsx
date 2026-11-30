@@ -1,330 +1,230 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useI18n } from "@/components/i18n-provider";
-import {
-  BookOpen,
-  Users,
-  Download,
-  FileText,
-  Plus,
-  Eye,
-  Star,
-  TrendingUp,
-  TrendingDown,
-  Globe,
-  Smartphone,
-} from "lucide-react";
+import { BookOpen, BookOpenText, Download, Eye, FileText, Plus, Star, UserPlus, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { AdminShell } from "@/components/admin/admin-shell";
-import { DownloadsChart, type SeriesPoint } from "@/components/admin/downloads-chart";
+import { StatsChart } from "@/components/admin/stats-chart";
+import { BarList, DeviceBreakdown, PeriodPicker, Segmented, StatTile, languageName, num } from "@/components/admin/stats-ui";
+import { usePeriodStats } from "@/components/admin/use-period-stats";
+import type { DashboardStats } from "@/lib/stats-types";
 import { formatAuthorName } from "@/lib/utils";
 
-interface Book {
-  id: string;
-  slug: string;
-  title: string;
-  author: string;
-  isPublished: boolean;
-}
+const METRICS = [
+  { value: "views", label: "Vues", unit: "vues" },
+  { value: "reads", label: "Lectures", unit: "lectures" },
+  { value: "downloads", label: "Téléch.", unit: "téléchargements" },
+] as const;
 
-interface TopBook {
-  id: string;
-  slug: string;
-  title: string;
-  author: string;
-  count: number;
-}
+type MetricKey = (typeof METRICS)[number]["value"];
 
-interface RecentReview {
-  id: string;
-  bookTitle: string;
-  bookSlug: string;
-  name: string;
-  rating: number;
-  comment: string;
-  isApproved: boolean;
-  createdAt: string;
-}
+const day = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("fr-FR", { timeZone: "UTC" });
 
-interface Stats {
-  books: number;
-  users: number;
-  posts: number;
-  downloadsTotal: number;
-  pendingReviews: number;
-  recentReviews: RecentReview[];
-  recentBooks: Book[];
-  days: number;
-  downloadsSeries: SeriesPoint[];
-  period: { total: number; web: number; app: number; previousTotal: number };
-  topBooks: TopBook[];
-}
-
-const PERIODS = [
-  { days: 7, label: "7 j" },
-  { days: 30, label: "30 j" },
-  { days: 90, label: "90 j" },
-  { days: 365, label: "1 an" },
-];
+const HEAD = "p-4 sm:p-6";
+const BODY = "p-4 pt-0 sm:p-6 sm:pt-0";
 
 export default function AdminDashboard() {
   const { t } = useI18n();
-  const [stats, setStats] = useState<Stats | null>(null);
-  const [days, setDays] = useState(30);
-  const [refreshing, setRefreshing] = useState(false);
-
-  useEffect(() => {
-    let cancelled = false;
-    setRefreshing(true);
-    fetch(`/api/admin/stats?days=${days}`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
-        if (!cancelled && data) setStats(data);
-      })
-      .catch((error) => console.error("Erreur de chargement du dashboard :", error))
-      .finally(() => {
-        if (!cancelled) setRefreshing(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [days]);
+  const { stats, days, setDays, loading, error } = usePeriodStats<DashboardStats>("/api/admin/stats");
+  const [metric, setMetric] = useState<MetricKey>("downloads");
 
   const books = stats?.recentBooks ?? [];
   const p = stats?.period;
-  const change =
-    p && p.previousTotal > 0 ? Math.round(((p.total - p.previousTotal) / p.previousTotal) * 100) : null;
-  const appShare = p && p.total > 0 ? Math.round((p.app / p.total) * 100) : 0;
+  const value = (n?: number) => (n === undefined ? "…" : num(n));
+  const current = METRICS.find((m) => m.value === metric)!;
+  const since = metric === "downloads" ? null : stats?.trackedSince[metric];
+  const waiting = <div className="py-8 text-center text-slate-500">{t.admin.loading}</div>;
 
   return (
     <AdminShell active="dashboard">
       {/* Titre */}
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-            {t.admin.dashboard}
-          </h1>
-          <p className="text-slate-600 dark:text-slate-400">
-            Bienvenue dans votre espace d&apos;administration
-          </p>
+          <h1 className="text-2xl font-bold text-slate-900">{t.admin.dashboard}</h1>
+          <p className="text-slate-600">Audience du site et de l&apos;application</p>
         </div>
-        <Link href="/admin/livres/ajouter">
-          <Button className="bg-amber-500 hover:bg-amber-600">
-            <Plus className="h-4 w-4 mr-2" />
-            Ajouter un livre
-          </Button>
-        </Link>
+        <PeriodPicker days={days} onChange={setDays} />
       </div>
 
-      {/* Cartes de statistiques */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
-        <Card>
-          <CardContent className="p-6">
-            <div className="p-3 bg-amber-100 dark:bg-amber-900/20 rounded-lg w-fit mb-4">
-              <BookOpen className="h-6 w-6 text-amber-500" />
-            </div>
-            <div className="text-2xl font-bold text-slate-900 dark:text-white mb-1">
-              {stats ? stats.books.toLocaleString() : "..."}
-            </div>
-            <div className="text-sm text-slate-500">{t.admin.totalBooks}</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-6">
-            <div className="p-3 bg-[#e8ebf3] dark:bg-[#14213d]/20 rounded-lg w-fit mb-4">
-              <Download className="h-6 w-6 text-[#14213d] dark:text-sky-300" />
-            </div>
-            <div className="text-2xl font-bold text-slate-900 dark:text-white mb-1">
-              {stats ? stats.downloadsTotal.toLocaleString() : "..."}
-            </div>
-            <div className="text-sm text-slate-500">{t.admin.downloads}</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-6">
-            <div className="p-3 bg-green-100 dark:bg-green-900/20 rounded-lg w-fit mb-4">
-              <Users className="h-6 w-6 text-green-500" />
-            </div>
-            <div className="text-2xl font-bold text-slate-900 dark:text-white mb-1">
-              {stats ? stats.users.toLocaleString() : "..."}
-            </div>
-            <div className="text-sm text-slate-500">{t.admin.users}</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-6">
-            <div className="p-3 bg-purple-100 dark:bg-purple-900/20 rounded-lg w-fit mb-4">
-              <FileText className="h-6 w-6 text-purple-500" />
-            </div>
-            <div className="text-2xl font-bold text-slate-900 dark:text-white mb-1">
-              {stats ? stats.posts.toLocaleString() : "..."}
-            </div>
-            <div className="text-sm text-slate-500">{t.admin.blogPosts}</div>
-          </CardContent>
-        </Card>
-      </div>
+      {error && (
+        <p role="alert" className="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+          Impossible de charger les statistiques. Rechargez la page.
+        </p>
+      )}
 
-      {/* Graphique des téléchargements + top de la période */}
-      <div className="grid lg:grid-cols-3 gap-6 mb-6">
-        <Card className="lg:col-span-2">
-          <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3">
-            <div>
-              <CardTitle>Téléchargements</CardTitle>
-              {p && (
-                <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                  <span className="text-3xl font-bold text-slate-900 dark:text-white">
-                    {p.total.toLocaleString("fr-FR")}
-                  </span>
-                  {change !== null && (
-                    <span
-                      className={`inline-flex items-center gap-1 text-sm font-medium ${
-                        change >= 0 ? "text-green-600" : "text-red-500"
-                      }`}
-                      title={`Période précédente : ${p.previousTotal.toLocaleString("fr-FR")}`}
-                    >
-                      {change >= 0 ? <TrendingUp className="h-4 w-4" /> : <TrendingDown className="h-4 w-4" />}
-                      {change >= 0 ? "+" : ""}
-                      {change} % vs période précédente
-                    </span>
-                  )}
-                </div>
+      <div className={`transition-opacity ${loading && stats ? "opacity-60" : ""}`}>
+        {/* Chiffres de la période */}
+        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-4 mb-4 [&>:last-child]:col-span-2 md:[&>:last-child]:col-span-1">
+          <StatTile label="Vues de fiches" icon={<Eye className="h-4 w-4" />} value={value(p?.views.total)} metric={p?.views} />
+          <StatTile label="Lectures en ligne" icon={<BookOpenText className="h-4 w-4" />} value={value(p?.reads.total)} metric={p?.reads} />
+          <StatTile label="Lecteurs" icon={<Users className="h-4 w-4" />} value={value(p?.readers.total)} metric={p?.readers} hint="uniques par jour" />
+          <StatTile label={t.admin.downloads} icon={<Download className="h-4 w-4" />} value={value(p?.downloads.total)} metric={p?.downloads} />
+          <StatTile label="Nouveaux comptes" icon={<UserPlus className="h-4 w-4" />} value={value(p?.newUsers.total)} metric={p?.newUsers} />
+        </div>
+
+        {/* Totaux depuis l'origine */}
+        <dl className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-6 rounded-xl bg-white border border-slate-200 p-4">
+          {[
+            { label: t.admin.totalBooks, n: stats?.books, href: "/admin/livres" },
+            { label: t.admin.users, n: stats?.users, href: "/admin/utilisateurs" },
+            { label: t.admin.blogPosts, n: stats?.posts, href: "/admin/blog" },
+            { label: "Vues au total", n: stats?.viewsTotal, href: "/admin/livres?sort=views" },
+            { label: "Téléch. au total", n: stats?.downloadsTotal, href: "/admin/livres?sort=downloads" },
+          ].map((item) => (
+            <div key={item.label}>
+              <dt className="text-xs text-slate-500">{item.label}</dt>
+              <dd className="text-lg font-semibold text-slate-900">
+                <Link href={item.href} className="block py-0.5 hover:underline">
+                  {value(item.n)}
+                </Link>
+              </dd>
+            </div>
+          ))}
+        </dl>
+
+        {/* Évolution par appareil */}
+        <Card className="mb-6">
+          <CardHeader className={`${HEAD} flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 space-y-0`}>
+            <CardTitle>Évolution par appareil</CardTitle>
+            <Segmented label="Mesure" value={metric} onChange={setMetric} options={[...METRICS]} />
+          </CardHeader>
+          <CardContent className={BODY}>
+            {!stats ? waiting : <StatsChart series={stats.series[metric]} unit={current.unit} />}
+            {stats && metric !== "downloads" && (
+              <p className="mt-3 text-xs text-slate-500">
+                {since
+                  ? `Mesuré depuis le ${day(since)}.`
+                  : "La mesure commence avec cette mise à jour : les chiffres apparaîtront au fil des visites."}
+              </p>
+            )}
+          </CardContent>
+        </Card>
+
+        <div className="grid lg:grid-cols-2 gap-6 mb-6">
+          <Card className="min-w-0">
+            <CardHeader className={HEAD}>
+              <CardTitle>Application, mobile, tablette, ordinateur</CardTitle>
+            </CardHeader>
+            <CardContent className={BODY}>
+              {!stats ? (
+                waiting
+              ) : (
+                <>
+                  <DeviceBreakdown
+                    rows={[
+                      { label: "Vues", series: stats.series.views },
+                      { label: "Lectures", series: stats.series.reads },
+                      { label: "Téléch.", series: stats.series.downloads },
+                    ]}
+                  />
+                  <p className="mt-4 text-xs text-slate-500">
+                    L&apos;application ne signale pas encore les lectures. Un iPad récent peut être compté comme
+                    ordinateur (vues et téléchargements).
+                  </p>
+                </>
               )}
-            </div>
-            <div className="flex rounded-lg bg-slate-100 dark:bg-slate-800 p-1" role="group" aria-label="Période">
-              {PERIODS.map((opt) => (
-                <button
-                  key={opt.days}
-                  onClick={() => setDays(opt.days)}
-                  aria-pressed={days === opt.days}
-                  className={`px-3 py-1 text-sm rounded-md transition-colors ${
-                    days === opt.days
-                      ? "bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm font-medium"
-                      : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-          </CardHeader>
-          <CardContent className={`transition-opacity ${refreshing && stats ? "opacity-60" : ""}`}>
-            {!stats ? (
-              <div className="text-center py-20 text-slate-500">{t.admin.loading}</div>
-            ) : (
-              <>
-                <DownloadsChart series={stats.downloadsSeries} />
-                <div className="grid grid-cols-2 gap-3 mt-5">
-                  <div className="flex items-center gap-3 rounded-lg bg-slate-50 dark:bg-slate-800 p-3">
-                    <Globe className="h-5 w-5 text-[#14213d] dark:text-sky-300" />
-                    <div>
-                      <div className="font-semibold text-slate-900 dark:text-white">
-                        {stats.period.web.toLocaleString("fr-FR")}
-                      </div>
-                      <div className="text-xs text-slate-500">
-                        Site web{stats.period.total > 0 ? ` · ${100 - appShare} %` : ""}
-                      </div>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-3 rounded-lg bg-slate-50 dark:bg-slate-800 p-3">
-                    <Smartphone className="h-5 w-5 text-amber-500" />
-                    <div>
-                      <div className="font-semibold text-slate-900 dark:text-white">
-                        {stats.period.app.toLocaleString("fr-FR")}
-                      </div>
-                      <div className="text-xs text-slate-500">
-                        App Android{stats.period.total > 0 ? ` · ${appShare} %` : ""}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </>
-            )}
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Les plus téléchargés</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {!stats ? (
-              <div className="text-center py-8 text-slate-500">{t.admin.loading}</div>
-            ) : stats.topBooks.length === 0 ? (
-              <div className="text-center py-8 text-slate-500">Aucun téléchargement sur cette période</div>
-            ) : (
-              <ol className="space-y-3">
-                {stats.topBooks.map((b, i) => (
-                  <li key={b.id}>
-                    <div className="flex items-baseline gap-2 text-sm">
-                      <span className="w-4 text-slate-400 tabular-nums">{i + 1}</span>
-                      <Link
-                        href={`/livre/${b.slug}`}
-                        className="flex-1 min-w-0 truncate font-medium text-slate-900 dark:text-white hover:underline"
-                        title={`${b.title} — ${formatAuthorName(b.author)}`}
-                      >
-                        {b.title}
-                      </Link>
-                      <span className="tabular-nums text-slate-600 dark:text-slate-300">
-                        {b.count.toLocaleString("fr-FR")}
-                      </span>
-                    </div>
-                    <div className="ml-6 mt-1 h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
-                      <div
-                        className="h-full rounded-full bg-amber-500"
-                        style={{ width: `${(b.count / stats.topBooks[0].count) * 100}%` }}
-                      />
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            )}
-          </CardContent>
-        </Card>
+          <Card className="min-w-0">
+            <CardHeader className={HEAD}>
+              <CardTitle>Les plus téléchargés</CardTitle>
+            </CardHeader>
+            <CardContent className={BODY}>
+              {!stats ? (
+                waiting
+              ) : stats.topBooks.length === 0 ? (
+                <div className="text-center py-8 text-slate-500">Aucun téléchargement sur cette période</div>
+              ) : (
+                <ol className="space-y-3">
+                  {stats.topBooks.map((b, i) => (
+                    <li key={b.id}>
+                      <div className="flex items-baseline gap-2 text-sm">
+                        <span className="w-4 text-slate-400 tabular-nums">{i + 1}</span>
+                        <Link
+                          href={`/livre/${b.slug}`}
+                          className="flex-1 min-w-0 truncate py-0.5 font-medium text-slate-900 hover:underline"
+                          title={`${b.title} — ${formatAuthorName(b.author)}`}
+                        >
+                          {b.title}
+                        </Link>
+                        <span className="tabular-nums text-slate-600">{num(b.count)}</span>
+                      </div>
+                      <div className="ml-6 mt-1 h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-[#2a4d8f]"
+                          style={{ width: `${(b.count / stats.topBooks[0].count) * 100}%` }}
+                        />
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Profil des téléchargements */}
+        <div className="grid md:grid-cols-3 gap-6 mb-6">
+          {[
+            { title: "Systèmes", items: stats?.systems },
+            { title: "Navigateurs", items: stats?.browsers },
+            { title: "Langues des livres", items: stats?.languages.map((l) => ({ ...l, name: languageName(l.name) })) },
+          ].map((block) => (
+            <Card key={block.title} className="min-w-0">
+              <CardHeader className={HEAD}>
+                <CardTitle>{block.title}</CardTitle>
+                <p className="text-xs text-slate-500">Téléchargements de la période</p>
+              </CardHeader>
+              <CardContent className={BODY}>{block.items ? <BarList items={block.items} /> : waiting}</CardContent>
+            </Card>
+          ))}
+        </div>
       </div>
 
       {/* Livres récents & avis récents */}
       <div className="grid lg:grid-cols-2 gap-6 mb-6">
-        {/* Livres récents */}
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
+        <Card className="min-w-0">
+          <CardHeader className={`${HEAD} flex flex-row items-center justify-between space-y-0`}>
             <CardTitle>{t.admin.recentBooks}</CardTitle>
-            <Link href="/admin/livres">
-              <Button variant="ghost" size="sm">{t.admin.seeAll}</Button>
-            </Link>
+            <Button asChild variant="ghost" size="sm">
+              <Link href="/admin/livres">{t.admin.seeAll}</Link>
+            </Button>
           </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
+          <CardContent className={BODY}>
+            <div className="space-y-3">
               {!stats ? (
-                <div className="text-center py-4 text-slate-500">{t.admin.loading}</div>
+                waiting
               ) : books.length === 0 ? (
                 <div className="text-center py-4 text-slate-500">{t.admin.noBooks}</div>
               ) : (
                 books.map((book) => (
-                  <div key={book.id} className="flex items-center justify-between p-3 bg-slate-50 dark:bg-slate-800 rounded-lg">
+                  <div key={book.id} className="flex items-center justify-between gap-3 p-3 bg-slate-50 rounded-lg">
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-10 h-10 shrink-0 bg-slate-200 dark:bg-slate-700 rounded flex items-center justify-center">
+                      <div className="hidden sm:flex w-10 h-10 shrink-0 bg-slate-200 rounded items-center justify-center">
                         <BookOpen className="h-5 w-5 text-slate-400" />
                       </div>
                       <div className="min-w-0">
-                        <h4 className="font-medium text-slate-900 dark:text-white truncate">{book.title}</h4>
+                        <h4 className="font-medium text-slate-900 truncate">{book.title}</h4>
                         <p className="text-sm text-slate-500 truncate">{formatAuthorName(book.author)}</p>
                       </div>
                     </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <span className={`px-2 py-1 text-xs rounded ${
-                        book.isPublished
-                          ? "bg-green-100 text-green-700 dark:bg-green-900/20 dark:text-green-400"
-                          : "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/20 dark:text-yellow-400"
-                      }`}>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <span
+                        className={`px-2 py-1 text-xs rounded ${
+                          book.isPublished ? "bg-green-100 text-green-700" : "bg-yellow-100 text-yellow-700"
+                        }`}
+                      >
                         {book.isPublished ? t.admin.published : t.admin.draft}
                       </span>
                       <Link
                         href={`/livre/${book.slug}`}
-                        className="p-1 hover:bg-slate-200 dark:hover:bg-slate-700 rounded"
+                        className="p-2 hover:bg-slate-200 rounded"
                         title={t.admin.view}
+                        aria-label={`${t.admin.view} : ${book.title}`}
                       >
                         <Eye className="h-4 w-4 text-slate-400" />
                       </Link>
@@ -336,45 +236,45 @@ export default function AdminDashboard() {
           </CardContent>
         </Card>
 
-        {/* Avis récents (réels) */}
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle>Avis récents</CardTitle>
-            <Link href="/admin/avis">
-              <Button variant="ghost" size="sm">{t.admin.seeAll}</Button>
-            </Link>
+        <Card className="min-w-0">
+          <CardHeader className={`${HEAD} flex flex-row items-center justify-between space-y-0`}>
+            <CardTitle>
+              Avis récents
+              {stats && stats.pendingReviews > 0 && (
+                <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">
+                  {num(stats.pendingReviews)} à modérer
+                </span>
+              )}
+            </CardTitle>
+            <Button asChild variant="ghost" size="sm">
+              <Link href="/admin/avis">{t.admin.seeAll}</Link>
+            </Button>
           </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
+          <CardContent className={BODY}>
+            <div className="space-y-3">
               {!stats ? (
-                <div className="text-center py-4 text-slate-500">{t.admin.loading}</div>
+                waiting
               ) : stats.recentReviews.length === 0 ? (
                 <div className="text-center py-4 text-slate-500">Aucun avis pour le moment</div>
               ) : (
                 stats.recentReviews.map((review) => (
-                  <div key={review.id} className="p-3 bg-slate-50 dark:bg-slate-800 rounded-lg">
-                    <div className="flex items-center justify-between mb-2">
-                      <div>
-                        <h4 className="font-medium text-slate-900 dark:text-white">{review.bookTitle}</h4>
+                  <div key={review.id} className="p-3 bg-slate-50 rounded-lg">
+                    <div className="flex items-start justify-between gap-3 mb-2">
+                      <div className="min-w-0">
+                        <h4 className="font-medium text-slate-900 line-clamp-2">{review.bookTitle}</h4>
                         <p className="text-sm text-slate-500">{review.name}</p>
                       </div>
-                      <div className="flex items-center gap-1">
+                      <div className="flex shrink-0 items-center gap-0.5" aria-label={`${review.rating} sur 5`} role="img">
                         {[1, 2, 3, 4, 5].map((star) => (
                           <Star
                             key={star}
-                            className={`h-4 w-4 ${
-                              star <= review.rating ? "fill-amber-500 text-amber-500" : "text-slate-300"
-                            }`}
+                            className={`h-4 w-4 ${star <= review.rating ? "fill-amber-500 text-amber-500" : "text-slate-300"}`}
                           />
                         ))}
                       </div>
                     </div>
-                    {review.comment && (
-                      <p className="text-sm text-slate-600 dark:text-slate-400 line-clamp-2">{review.comment}</p>
-                    )}
-                    <p className="text-xs text-slate-400 mt-2">
-                      {new Date(review.createdAt).toLocaleDateString("fr-FR")}
-                    </p>
+                    {review.comment && <p className="text-sm text-slate-600 line-clamp-2">{review.comment}</p>}
+                    <p className="text-xs text-slate-400 mt-2">{new Date(review.createdAt).toLocaleDateString("fr-FR")}</p>
                   </div>
                 ))
               )}
@@ -385,35 +285,24 @@ export default function AdminDashboard() {
 
       {/* Actions rapides */}
       <Card>
-        <CardHeader>
+        <CardHeader className={HEAD}>
           <CardTitle>Actions rapides</CardTitle>
         </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <Link href="/admin/livres/ajouter">
-              <Button variant="outline" className="w-full h-20 flex flex-col gap-2">
-                <Plus className="h-5 w-5" />
-                <span className="text-sm">Ajouter un livre</span>
+        <CardContent className={BODY}>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+            {[
+              { href: "/admin/livres/ajouter", label: "Ajouter un livre", Icon: Plus },
+              { href: "/admin/blog/nouveau", label: "Nouvel article", Icon: FileText },
+              { href: "/admin/categories", label: "Catégories", Icon: BookOpen },
+              { href: "/admin/parametres", label: "Paramètres", Icon: Star },
+            ].map(({ href, label, Icon }) => (
+              <Button key={href} asChild variant="outline" className="w-full h-20 flex flex-col gap-2">
+                <Link href={href}>
+                  <Icon className="h-5 w-5" />
+                  <span className="text-sm">{label}</span>
+                </Link>
               </Button>
-            </Link>
-            <Link href="/admin/blog/nouveau">
-              <Button variant="outline" className="w-full h-20 flex flex-col gap-2">
-                <FileText className="h-5 w-5" />
-                <span className="text-sm">Nouvel article</span>
-              </Button>
-            </Link>
-            <Link href="/admin/categories">
-              <Button variant="outline" className="w-full h-20 flex flex-col gap-2">
-                <BookOpen className="h-5 w-5" />
-                <span className="text-sm">Catégories</span>
-              </Button>
-            </Link>
-            <Link href="/admin/parametres">
-              <Button variant="outline" className="w-full h-20 flex flex-col gap-2">
-                <Star className="h-5 w-5" />
-                <span className="text-sm">Paramètres</span>
-              </Button>
-            </Link>
+            ))}
           </div>
         </CardContent>
       </Card>

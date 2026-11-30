@@ -1,14 +1,11 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth-server";
 import prisma from "@/lib/db";
+import { browserFromUA, deviceFromUA, osFromUA } from "@/lib/device";
+import { buildSeries, isoDay, periodFrom, seriesTotal, toShares } from "@/lib/stats";
+import type { DashboardStats, Metric } from "@/lib/stats-types";
 
 export const runtime = "nodejs";
-
-const DAY = 24 * 60 * 60 * 1000;
-const PERIODS = [7, 14, 30, 90, 365];
-
-// L'app Android (Flutter, package http) envoie un User-Agent « Dart/x.y (dart:io) ».
-const APP_UA = "Dart/%";
 
 export async function GET(request: Request) {
   const session = await getSession();
@@ -16,54 +13,54 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
   }
 
-  const daysParam = Number(new URL(request.url).searchParams.get("days"));
-  const days = PERIODS.includes(daysParam) ? daysParam : 30;
-
-  // Début de la période (minuit UTC, jour courant inclus) et de la période précédente
-  const today = new Date();
-  today.setUTCHours(0, 0, 0, 0);
-  const from = new Date(today.getTime() - (days - 1) * DAY);
-  const prevFrom = new Date(from.getTime() - days * DAY);
+  const { days, from, prevFrom } = periodFrom(request);
+  const previous = { gte: prevFrom, lt: from };
 
   const [
     books,
     users,
     posts,
-    categories,
     agg,
     pendingReviews,
     recentReviewsRaw,
     recentBooks,
-    daily,
-    prevTotal,
+    downloadRows,
+    prevDownloads,
     topRaw,
+    languageRows,
+    viewRows,
+    firstView,
+    readRows,
+    firstRead,
+    prevReads,
+    readers,
+    newUsers,
+    prevUsers,
   ] = await Promise.all([
     prisma.book.count(),
     prisma.user.count(),
     prisma.post.count(),
-    prisma.category.count(),
     prisma.book.aggregate({ _sum: { downloadCount: true, viewCount: true } }),
     prisma.review.count({ where: { isApproved: false } }),
     prisma.review.findMany({
       orderBy: { createdAt: "desc" },
       take: 5,
-      include: { book: { select: { title: true, slug: true } } },
+      include: { book: { select: { title: true } } },
     }),
     prisma.book.findMany({
       orderBy: { createdAt: "desc" },
       take: 5,
       select: { id: true, slug: true, title: true, author: true, isPublished: true },
     }),
-    // Téléchargements par jour, séparés site web / application Android
+    // Téléchargements par jour et par navigateur : l'appareil, le système et le
+    // navigateur se déduisent du User-Agent (y compris pour l'historique).
     // ("createdAt" est stocké en UTC sans fuseau : to_char évite tout décalage)
-    prisma.$queryRaw<{ day: string; web: bigint; app: bigint }[]>`
-      SELECT to_char("createdAt", 'YYYY-MM-DD') AS day,
-             COUNT(*) FILTER (WHERE "userAgent" IS NULL OR "userAgent" NOT LIKE ${APP_UA}) AS web,
-             COUNT(*) FILTER (WHERE "userAgent" LIKE ${APP_UA}) AS app
+    prisma.$queryRaw<{ day: string; ua: string | null; count: number }[]>`
+      SELECT to_char("createdAt", 'YYYY-MM-DD') AS day, "userAgent" AS ua, COUNT(*)::int AS count
       FROM "Download"
       WHERE "createdAt" >= ${from}
-      GROUP BY 1`,
-    prisma.download.count({ where: { createdAt: { gte: prevFrom, lt: from } } }),
+      GROUP BY 1, 2`,
+    prisma.download.count({ where: { createdAt: previous } }),
     prisma.download.groupBy({
       by: ["bookId"],
       where: { createdAt: { gte: from } },
@@ -71,63 +68,90 @@ export async function GET(request: Request) {
       orderBy: { _count: { bookId: "desc" } },
       take: 8,
     }),
+    prisma.$queryRaw<{ name: string; count: number }[]>`
+      SELECT b."language" AS name, COUNT(*)::int AS count
+      FROM "Download" d JOIN "Book" b ON b.id = d."bookId"
+      WHERE d."createdAt" >= ${from}
+      GROUP BY 1`,
+    prisma.dailyStat.findMany({ where: { metric: "view", day: { gte: prevFrom } } }),
+    prisma.dailyStat.aggregate({ where: { metric: "view" }, _min: { day: true } }),
+    prisma.readingSession.groupBy({
+      by: ["day", "device"],
+      where: { day: { gte: from } },
+      _count: { _all: true },
+    }),
+    prisma.readingSession.aggregate({ _min: { day: true } }),
+    prisma.readingSession.count({ where: { day: previous } }),
+    // Lecteurs différents par jour (l'empreinte change chaque jour)
+    prisma.$queryRaw<{ current: number; previous: number }[]>`
+      SELECT COUNT(DISTINCT visitor) FILTER (WHERE "day" >= ${from})::int AS current,
+             COUNT(DISTINCT visitor) FILTER (WHERE "day" < ${from})::int AS previous
+      FROM "ReadingSession"
+      WHERE "day" >= ${prevFrom}`,
+    prisma.user.count({ where: { createdAt: { gte: from } } }),
+    prisma.user.count({ where: { createdAt: previous } }),
   ]);
 
-  // Série complète (jours sans téléchargement = 0)
-  const byDay = new Map<string, { web: number; app: number }>();
-  for (const r of daily) {
-    byDay.set(r.day, {
-      web: Number(r.web),
-      app: Number(r.app),
-    });
-  }
-  const series: { date: string; web: number; app: number; count: number }[] = [];
-  for (let i = 0; i < days; i++) {
-    const date = new Date(from.getTime() + i * DAY).toISOString().slice(0, 10);
-    const v = byDay.get(date) ?? { web: 0, app: 0 };
-    series.push({ date, ...v, count: v.web + v.app });
-  }
-  const periodWeb = series.reduce((s, d) => s + d.web, 0);
-  const periodApp = series.reduce((s, d) => s + d.app, 0);
+  const downloads = downloadRows.map((r) => ({ ...r, device: deviceFromUA(r.ua) }));
+  const downloadSeries = buildSeries(from, days, downloads);
+  const views = viewRows.map((r) => ({ day: isoDay(r.day), device: r.device, count: r.count }));
+  const viewSeries = buildSeries(from, days, views.filter((v) => v.day >= isoDay(from)));
+  const readSeries = buildSeries(
+    from,
+    days,
+    readRows.map((r) => ({ day: isoDay(r.day), device: r.device, count: r._count._all }))
+  );
 
-  const topBooksInfo = await prisma.book.findMany({
+  // Une comparaison n'a de sens que si la mesure couvrait toute la période précédente
+  const comparable = (first: Date | null) => !!first && first <= prevFrom;
+  const metric = (total: number, prev: number, ok = true): Metric => ({ total, previous: ok ? prev : null });
+  const viewsOk = comparable(firstView._min.day);
+  const readsOk = comparable(firstRead._min.day);
+  const prevViews = views.filter((v) => v.day < isoDay(from)).reduce((s, v) => s + v.count, 0);
+
+  const topInfo = await prisma.book.findMany({
     where: { id: { in: topRaw.map((t) => t.bookId) } },
     select: { id: true, slug: true, title: true, author: true },
   });
-  const infoById = new Map(topBooksInfo.map((b) => [b.id, b]));
-  const topBooks = topRaw
-    .map((t) => ({ ...infoById.get(t.bookId), count: t._count._all }))
-    .filter((b) => b.id);
+  const infoById = new Map(topInfo.map((b) => [b.id, b]));
 
-  const recentReviews = recentReviewsRaw.map((r) => ({
-    id: r.id,
-    bookTitle: r.book.title,
-    bookSlug: r.book.slug,
-    name: r.name ?? "Anonyme",
-    rating: r.rating,
-    comment: r.comment ?? "",
-    isApproved: r.isApproved,
-    createdAt: r.createdAt,
-  }));
-
-  return NextResponse.json({
+  const stats: DashboardStats = {
     books,
     users,
     posts,
-    categories,
     downloadsTotal: agg._sum.downloadCount ?? 0,
     viewsTotal: agg._sum.viewCount ?? 0,
     pendingReviews,
-    recentReviews,
     recentBooks,
+    recentReviews: recentReviewsRaw.map((r) => ({
+      id: r.id,
+      bookTitle: r.book.title,
+      name: r.name ?? "Anonyme",
+      rating: r.rating,
+      comment: r.comment ?? "",
+      createdAt: r.createdAt.toISOString(),
+    })),
     days,
-    downloadsSeries: series,
     period: {
-      total: periodWeb + periodApp,
-      web: periodWeb,
-      app: periodApp,
-      previousTotal: prevTotal,
+      views: metric(seriesTotal(viewSeries), prevViews, viewsOk),
+      reads: metric(seriesTotal(readSeries), prevReads, readsOk),
+      readers: metric(readers[0]?.current ?? 0, readers[0]?.previous ?? 0, readsOk),
+      downloads: metric(seriesTotal(downloadSeries), prevDownloads),
+      newUsers: metric(newUsers, prevUsers),
     },
-    topBooks,
-  });
+    series: { views: viewSeries, reads: readSeries, downloads: downloadSeries },
+    trackedSince: {
+      views: firstView._min.day ? isoDay(firstView._min.day) : null,
+      reads: firstRead._min.day ? isoDay(firstRead._min.day) : null,
+    },
+    systems: toShares(downloads.map((d) => ({ name: osFromUA(d.ua), count: d.count }))),
+    browsers: toShares(downloads.map((d) => ({ name: browserFromUA(d.ua), count: d.count }))),
+    languages: toShares(languageRows),
+    topBooks: topRaw.flatMap((t) => {
+      const info = infoById.get(t.bookId);
+      return info ? [{ ...info, count: t._count._all }] : [];
+    }),
+  };
+
+  return NextResponse.json(stats);
 }

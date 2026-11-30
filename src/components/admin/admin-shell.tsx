@@ -8,6 +8,7 @@ import { useI18n } from "@/components/i18n-provider";
 import {
   BarChart3,
   BookOpen,
+  BookOpenText,
   Filter,
   MessageSquare,
   Users,
@@ -26,6 +27,7 @@ import { Button } from "@/components/ui/button";
 // Clé identifiant la page active dans la navigation
 export type AdminNavKey =
   | "dashboard"
+  | "lecteurs"
   | "livres"
   | "import"
   | "nettoyage"
@@ -59,6 +61,7 @@ export function AdminShell({ active, children }: AdminShellProps) {
 
   const navItems: { key: AdminNavKey; href: string; label: string; Icon: typeof BookOpen }[] = [
     { key: "dashboard", href: "/admin/dashboard", label: t.admin.dashboard, Icon: BarChart3 },
+    { key: "lecteurs", href: "/admin/lecteurs", label: "Lecteurs", Icon: BookOpenText },
     { key: "livres", href: "/admin/livres", label: t.admin.books, Icon: BookOpen },
     { key: "import", href: "/admin/import", label: "Import", Icon: Download },
     { key: "nettoyage", href: "/admin/nettoyage", label: "Nettoyage", Icon: Trash2 },
@@ -73,11 +76,13 @@ export function AdminShell({ active, children }: AdminShellProps) {
   ];
 
   const nav = (
-    <nav className="space-y-2">
+    <nav className="space-y-1 lg:space-y-2">
       {navItems.map(({ key, href, label, Icon }) => (
         <Link
           key={key}
           href={href}
+          onClick={() => setSidebarOpen(false)}
+          aria-current={key === active ? "page" : undefined}
           className={`flex items-center gap-3 px-4 py-3 rounded-lg ${
             key === active
               ? "bg-[#fca311] text-[#14213D] font-semibold"
@@ -97,13 +102,13 @@ export function AdminShell({ active, children }: AdminShellProps) {
       {sidebarOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div className="fixed inset-0 bg-black/50" onClick={() => setSidebarOpen(false)} />
-          <aside className="fixed left-0 top-0 bottom-0 w-64 bg-[#14213D] text-white p-4 overflow-y-auto">
+          <aside className="fixed left-0 top-0 bottom-0 w-64 max-w-[85vw] bg-[#14213D] text-white p-4 overflow-y-auto">
             <div className="flex items-center justify-between mb-8">
               <Link href="/admin/dashboard" className="flex items-center gap-2">
                 <BookOpen className="h-8 w-8 text-[#fca311]" />
                 <span className="text-xl font-bold">Admin</span>
               </Link>
-              <button onClick={() => setSidebarOpen(false)}>
+              <button onClick={() => setSidebarOpen(false)} className="p-2 -mr-2" aria-label="Fermer le menu">
                 <X className="h-6 w-6" />
               </button>
             </div>
@@ -121,18 +126,20 @@ export function AdminShell({ active, children }: AdminShellProps) {
         {nav}
       </aside>
 
-      <div className="lg:ml-64">
+      <div className="lg:ml-64 min-w-0">
         {/* En-tête */}
-        <header className="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-4 py-3">
+        <header className="sticky top-0 z-40 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-4 py-3">
           <div className="flex items-center justify-between">
             <button
               onClick={() => setSidebarOpen(true)}
               className="lg:hidden p-2 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg"
+              aria-label="Ouvrir le menu"
+              aria-expanded={sidebarOpen}
             >
               <Menu className="h-6 w-6" />
             </button>
             <div className="flex items-center gap-4 ml-auto">
-              <Link href="/" className="text-sm text-slate-600 dark:text-slate-400 hover:text-[#fca311]">
+              <Link href="/" className="py-2 text-sm text-slate-600 dark:text-slate-400 hover:text-[#fca311]">
                 {t.admin.viewSite}
               </Link>
               <Button
@@ -148,7 +155,7 @@ export function AdminShell({ active, children }: AdminShellProps) {
           </div>
         </header>
 
-        <main className="p-6">{children}</main>
+        <main className="p-4 sm:p-6">{children}</main>
       </div>
     </div>
   );

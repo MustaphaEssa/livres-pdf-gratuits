@@ -57,7 +57,7 @@ export default function AdminBlogPage() {
 
   return (
     <AdminShell active="blog">
-          <div className="flex items-center justify-between mb-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
             <h1 className="text-2xl font-bold text-slate-900 dark:text-white">{t.admin.articlesTitle}</h1>
             <Link href="/admin/blog/nouveau">
               <Button className="bg-amber-500 hover:bg-amber-600">
@@ -80,7 +80,7 @@ export default function AdminBlogPage() {
                   </Link>
                 </div>
               ) : (
-                <table className="w-full text-sm">
+                <table className="table-stack w-full text-sm">
                   <thead className="bg-slate-50 dark:bg-slate-800/50 text-left text-slate-500">
                     <tr>
                       <th className="px-4 py-3">{t.admin.colTitle}</th>
@@ -92,7 +92,7 @@ export default function AdminBlogPage() {
                   <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
                     {posts.map((p) => (
                       <tr key={p.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50">
-                        <td className="px-4 py-3">
+                        <td className="cell-main px-4 py-3">
                           <div className="font-medium text-slate-900 dark:text-white">{p.title}</div>
                           <div className="text-xs text-slate-500">{p.author}</div>
                         </td>
@@ -120,7 +120,7 @@ export default function AdminBlogPage() {
                             </span>
                           )}
                         </td>
-                        <td className="px-4 py-3">
+                        <td className="cell-actions px-4 py-3">
                           <div className="flex items-center justify-end gap-1">
                             <Link href={`/blog/${p.slug}`} title="Voir">
                               <button className="p-2 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg">

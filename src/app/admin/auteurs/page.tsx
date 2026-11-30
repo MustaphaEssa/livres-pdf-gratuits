@@ -101,7 +101,7 @@ export default function AdminAuthorsPage() {
 
   return (
     <AdminShell active="auteurs">
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <div>
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Auteurs</h1>
           <p className="text-slate-600 dark:text-slate-400">
@@ -163,7 +163,7 @@ export default function AdminAuthorsPage() {
           ) : filtered.length === 0 ? (
             <div className="p-6 text-slate-500">Aucun auteur.</div>
           ) : (
-            <table className="w-full text-sm">
+            <table className="table-stack w-full text-sm">
               <thead className="bg-slate-50 dark:bg-slate-800/50 text-left text-slate-500">
                 <tr>
                   <th className="px-4 py-3 w-10"></th>
@@ -178,23 +178,24 @@ export default function AdminAuthorsPage() {
                     key={a.slug}
                     className={`hover:bg-slate-50 dark:hover:bg-slate-800/50 ${selected.includes(a.slug) ? "bg-amber-50/50 dark:bg-amber-900/10" : ""}`}
                   >
-                    <td className="px-4 py-3">
+                    <td className="cell-check px-4 py-3">
                       <input
                         type="checkbox"
                         checked={selected.includes(a.slug)}
                         onChange={() => toggle(a.slug)}
-                        className="rounded border-slate-300"
+                        className="h-5 w-5 md:h-4 md:w-4 rounded border-slate-300"
+                        aria-label={`Sélectionner ${a.name}`}
                       />
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="cell-main px-4 py-3">
                       <div className="flex items-center gap-2">
                         <Users className="h-4 w-4 text-slate-400" />
                         <span className="font-medium text-slate-900 dark:text-white">{a.name}</span>
-                        <span className="text-xs text-slate-400">/{a.slug}</span>
+                        <span className="hidden sm:inline text-xs text-slate-400">/{a.slug}</span>
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-slate-600 dark:text-slate-400">{a.count}</td>
-                    <td className="px-4 py-3">
+                    <td data-label="Livres" className="px-4 py-3 text-slate-600 dark:text-slate-400">{a.count}</td>
+                    <td data-label="Photo" className="px-4 py-3">
                       {a.hasImage ? (
                         <span className="text-green-600 text-xs">📷 oui</span>
                       ) : (

@@ -89,6 +89,7 @@ model Book {
   reviews       Review[]
   favorites     Favorite[]
   readings      ReadingProgress[]
+  readSessions  ReadingSession[]
   collections   CollectionBook[]
 
   fbPostedAt    DateTime? // date de partage automatique sur Facebook
@@ -156,6 +157,44 @@ model Download {
   @@index([bookId])
   @@index([userId])
   @@index([createdAt])
+}
+
+// Compteurs quotidiens (UTC) par type d'appareil. metric = "view" (fiche livre
+// consultée) ; device = desktop | mobile | tablet | app | other (voir lib/device.ts).
+model DailyStat {
+  day    DateTime @db.Date
+  metric String
+  device String
+  count  Int      @default(0)
+
+  @@id([day, metric, device])
+}
+
+// Séance de lecture en ligne : un lecteur, un livre, un jour. « visitor » est une
+// empreinte anonyme qui change chaque jour (aucune adresse IP conservée ici).
+model ReadingSession {
+  id         String   @id @default(cuid())
+  bookId     String
+  userId     String?
+  visitor    String
+  day        DateTime @db.Date
+  device     String
+  os         String?
+  language   String? // langue de l'interface
+  pagesRead  Int      @default(0)
+  maxPage    Int      @default(1)
+  total      Int      @default(0)
+  seconds    Int      @default(0) // temps de lecture actif
+  startedAt  DateTime @default(now())
+  lastSeenAt DateTime @default(now())
+
+  book       Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@unique([bookId, visitor, day])
+  @@index([day])
+  @@index([lastSeenAt])
+  @@index([userId])
 }
 
 // Avis/Reviews
@@ -262,6 +301,7 @@ model User {
 
   favorites   Favorite[]
   readings    ReadingProgress[]
+  readSessions ReadingSession[]
   downloads   Download[]
   resetTokens PasswordResetToken[]
 
