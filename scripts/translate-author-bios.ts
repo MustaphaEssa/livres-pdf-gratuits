@@ -7,7 +7,8 @@
  * Options : --all       retraite aussi les auteurs déjà traduits
  *           --limit=50  ne traite que N auteurs
  *
- * Ne traite que les auteurs ayant déjà une bio FR (bonne personne trouvée).
+ * Ne traite que les auteurs ayant déjà une bio FR. Seul un article qui parle bien
+ * de l'auteur sert de source (cf. src/lib/author-match.ts).
  * Relançable : par défaut, ne traite que les auteurs sans bioI18n.
  */
 import { PrismaClient, Prisma } from "@prisma/client";
@@ -22,10 +23,9 @@ const GENERIC = /^(auteur inconnu|inconnu|anonyme|anonymous|unknown|various|dive
 
 async function main() {
   const authors = await prisma.author.findMany({
-    // Seulement les auteurs qui ont déjà une bio FR : la même recherche Wikipédia
-    // a donc trouvé la bonne personne (évite les homonymes).
+    // Seulement les auteurs qui ont déjà une bio FR (personnes connues de Wikipédia).
     where: { bio: { not: null }, ...(ALL ? {} : { bioI18n: { equals: Prisma.DbNull } }) },
-    select: { id: true, name: true },
+    select: { id: true, name: true, birthYear: true },
     orderBy: { name: "asc" },
     take: LIMIT,
   });
@@ -39,7 +39,7 @@ async function main() {
     for (let a = queue.shift(); a; a = queue.shift()) {
       let bios;
       try {
-        bios = await fetchBioTranslations(a.name);
+        bios = await fetchBioTranslations(a.name, a.birthYear);
       } catch (e) {
         // Wikipédia n'a pas répondu : on n'enregistre rien, l'auteur sera repris au prochain passage
         done++;

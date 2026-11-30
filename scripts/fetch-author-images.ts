@@ -1,18 +1,26 @@
 /**
- * Cherche la photo + la bio de chaque auteur sur Wikipédia (FR), télécharge
- * l'image dans public/uploads/authors/, et remplit la table Author.
+ * Cherche la photo + la bio de chaque auteur sur Wikipédia, télécharge l'image
+ * dans public/uploads/authors/, et remplit la table Author.
  *
- * Lancer : ./node_modules/.bin/tsx scripts/fetch-author-images.ts
+ * Seul un article qui parle bien de l'auteur est retenu (cf. src/lib/author-match.ts).
+ * Si aucun article sûr n'est trouvé, la fiche existante n'est pas modifiée.
  *
- * Relançable : ne réécrase pas une image existante si Wikipédia ne répond pas.
+ * Lancer :  ./node_modules/.bin/tsx scripts/fetch-author-images.ts
+ * Options : --dry-run          affiche les articles retenus, n'écrit rien
+ *           --slugs=a,b,c      ne traite que ces auteurs
+ *
+ * Relançable.
  */
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient, Prisma } from "@prisma/client";
 import { writeFile, mkdir } from "fs/promises";
 import path from "path";
+import { fetchAuthorProfile, fetchBioTranslations } from "../src/lib/author-bios";
 
 const prisma = new PrismaClient();
 const DIR = path.join(process.cwd(), "public", "uploads", "authors");
 const UA = "livrespdfgratuits.com (contact@livrespdfgratuits.com)";
+const DRY = process.argv.includes("--dry-run");
+const SLUGS = process.argv.find((a) => a.startsWith("--slugs="))?.slice("--slugs=".length).split(",").filter(Boolean);
 
 function formatAuthorName(raw: string): string {
   // Retire dates et annotations de catalogue, puis reformate "Nom, Prénom"
@@ -33,34 +41,6 @@ function parseDates(raw: string): { birthYear: number | null; deathYear: number 
   return { birthYear: Number(m[1]), deathYear: m[2] ? Number(m[2]) : null };
 }
 
-async function wikiLang(name: string, lang: string): Promise<{ image: string | null; bio: string | null }> {
-  try {
-    const url =
-      `https://${lang}.wikipedia.org/w/api.php?action=query&format=json&redirects=1` +
-      `&prop=pageimages|extracts&piprop=thumbnail&pithumbsize=500&exintro=1&explaintext=1` +
-      `&generator=search&gsrsearch=${encodeURIComponent(name)}&gsrlimit=1`;
-    const res = await fetch(url, { headers: { "User-Agent": UA } });
-    if (!res.ok) return { image: null, bio: null };
-    const d = (await res.json()) as {
-      query?: { pages?: Record<string, { thumbnail?: { source?: string }; extract?: string }> };
-    };
-    const pages = d?.query?.pages;
-    if (!pages) return { image: null, bio: null };
-    const p = Object.values(pages)[0];
-    return { image: p?.thumbnail?.source ?? null, bio: p?.extract ? p.extract.slice(0, 1200) : null };
-  } catch {
-    return { image: null, bio: null };
-  }
-}
-
-// FR d'abord (bio française), repli EN pour la photo
-async function wiki(name: string): Promise<{ image: string | null; bio: string | null }> {
-  const fr = await wikiLang(name, "fr");
-  if (fr.image) return fr;
-  const en = await wikiLang(name, "en");
-  return { image: en.image, bio: fr.bio ?? en.bio };
-}
-
 async function download(url: string, slug: string): Promise<string | null> {
   try {
     const res = await fetch(url, { headers: { "User-Agent": UA } });
@@ -71,7 +51,8 @@ async function download(url: string, slug: string): Promise<string | null> {
       .toLowerCase()
       .replace("jpeg", "jpg");
     await mkdir(DIR, { recursive: true });
-    const file = `${slug}.${ext}`;
+    // « -v2 » : nouveau nom, les navigateurs gardent l'ancien portrait 7 jours
+    const file = `${slug}-v2.${ext}`;
     await writeFile(path.join(DIR, file), buf);
     return `/uploads/authors/${file}`;
   } catch {
@@ -82,33 +63,52 @@ async function download(url: string, slug: string): Promise<string | null> {
 async function main() {
   const rows = await prisma.book.groupBy({
     by: ["authorSlug", "author"],
-    where: { authorSlug: { not: null } },
+    where: { authorSlug: SLUGS ? { in: SLUGS } : { not: null } },
   });
   const bySlug = new Map<string, string>();
   for (const r of rows) {
     if (r.authorSlug && !bySlug.has(r.authorSlug)) bySlug.set(r.authorSlug, r.author);
   }
 
-  console.log(`${bySlug.size} auteurs à traiter\n`);
+  console.log(`${bySlug.size} auteurs à traiter${DRY ? " (simulation : rien n'est écrit)" : ""}\n`);
+  let found = 0;
   let withImg = 0;
   for (const [slug, raw] of bySlug) {
     const name = formatAuthorName(raw);
     const { birthYear, deathYear } = parseDates(raw);
-    const info = await wiki(name);
-    let image: string | null = null;
-    if (info.image) {
-      image = await download(info.image, slug);
-      if (image) withImg++;
+    const existing = await prisma.author.findUnique({ where: { slug }, select: { birthYear: true } });
+    const knownBirth = birthYear ?? existing?.birthYear ?? null;
+    await new Promise((r) => setTimeout(r, 300)); // politesse envers Wikipédia
+
+    let profile;
+    try {
+      profile = await fetchAuthorProfile(name, knownBirth);
+    } catch (e) {
+      console.warn(`!! ${name} — ignoré (${e instanceof Error ? e.message : e})`);
+      continue;
     }
+    const source = profile.source;
+    if (source) found++;
+    console.log(`${source ? "✓ " : "— "}${name}${source ? ` → ${source.lang}:${source.title}` : " : aucun article sûr"}`);
+    if (DRY) continue;
+
+    const image = profile.imageUrl ? await download(profile.imageUrl, slug) : null;
+    if (image) withImg++;
+    const bioI18n = source ? await fetchBioTranslations(name, knownBirth, source).catch(() => null) : null;
+    const data = {
+      ...(profile.bio ? { bio: profile.bio } : {}),
+      ...(bioI18n ? { bioI18n } : profile.bio ? { bioI18n: Prisma.DbNull } : {}),
+      ...(image ? { image } : {}),
+      ...(birthYear ? { birthYear } : {}),
+      ...(deathYear ? { deathYear } : {}),
+    };
     await prisma.author.upsert({
       where: { slug },
-      update: { name, bio: info.bio, birthYear, deathYear, ...(image ? { image } : {}) },
-      create: { slug, name, image, bio: info.bio, birthYear, deathYear },
+      update: { name, ...data },
+      create: { slug, name, ...data },
     });
-    console.log(`${image ? "📷" : "  "} ${name}${birthYear ? ` (${birthYear}-${deathYear ?? ""})` : ""}`);
-    await new Promise((r) => setTimeout(r, 300)); // politesse envers Wikipédia
   }
-  console.log(`\n✅ Terminé. ${bySlug.size} auteurs, ${withImg} avec photo.`);
+  console.log(`\n✅ Terminé. ${bySlug.size} auteurs, ${found} avec un article sûr, ${withImg} photos enregistrées.`);
 }
 
 main()

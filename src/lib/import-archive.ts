@@ -1,5 +1,6 @@
 import "server-only";
-import { fetchBioTranslations } from "@/lib/author-bios";
+import { Prisma } from "@prisma/client";
+import { fetchAuthorProfile, fetchBioTranslations } from "@/lib/author-bios";
 import { writeFile, mkdir, statfs } from "fs/promises";
 import path from "path";
 import prisma from "@/lib/db";
@@ -397,50 +398,19 @@ export async function importBook(
   return { status: "ok", title: cleanTitle, authorSlug, authorRaw: authorName };
 }
 
-// Recherche un auteur sur Wikipédia (API de recherche, tolérante aux variantes
-// de nom) et renvoie la photo + l'intro. `lang` = "fr" ou "en".
-async function wikipediaLookup(
-  name: string,
-  lang: string
-): Promise<{ image: string | null; bio: string | null }> {
-  try {
-    const url =
-      `https://${lang}.wikipedia.org/w/api.php?action=query&format=json&redirects=1` +
-      `&prop=pageimages|extracts&piprop=thumbnail&pithumbsize=500&exintro=1&explaintext=1` +
-      `&generator=search&gsrsearch=${encodeURIComponent(name)}&gsrlimit=1`;
-    const res = await fetch(url, { headers: { "User-Agent": UA } });
-    if (!res.ok) return { image: null, bio: null };
-    const d = (await res.json()) as {
-      query?: { pages?: Record<string, { thumbnail?: { source?: string }; extract?: string }> };
-    };
-    const pages = d?.query?.pages;
-    if (!pages) return { image: null, bio: null };
-    const page = Object.values(pages)[0];
-    return {
-      image: page?.thumbnail?.source ?? null,
-      bio: page?.extract ? page.extract.slice(0, 1200) : null,
-    };
-  } catch {
-    return { image: null, bio: null };
-  }
-}
-
-// Crée/complète la fiche auteur (photo + bio Wikipédia FR, repli EN pour la photo)
+// Crée/complète la fiche auteur (photo + bio Wikipédia FR, repli EN pour la photo).
+// Seul un article qui parle bien de l'auteur est retenu ; sinon la fiche existante
+// n'est pas modifiée (rien n'est effacé ni remplacé par un texte douteux).
 export async function upsertAuthorProfile(authorSlug: string, rawName: string): Promise<boolean> {
   const name = formatAuthorName(rawName);
   const { birthYear, deathYear } = parseDates(rawName);
+  const existing = await prisma.author.findUnique({ where: { slug: authorSlug }, select: { birthYear: true } });
+  const knownBirth = birthYear ?? existing?.birthYear ?? null;
 
-  // FR d'abord (bio en français), puis EN en secours pour la photo
-  const fr = await wikipediaLookup(name, "fr");
-  let imgUrl = fr.image;
-  let bio = fr.bio;
-  if (!imgUrl) {
-    const en = await wikipediaLookup(name, "en");
-    imgUrl = en.image;
-    if (!bio) bio = en.bio; // bio EN seulement si aucune bio FR
-  }
+  const profile = await fetchAuthorProfile(name, knownBirth).catch(() => null);
 
   let image: string | null = null;
+  const imgUrl = profile?.imageUrl;
   if (imgUrl) {
     try {
       const buf = await fetchBuffer(imgUrl, 30000);
@@ -449,8 +419,9 @@ export async function upsertAuthorProfile(authorSlug: string, rawName: string): 
           .toLowerCase()
           .replace("jpeg", "jpg");
         await mkdir(AUTHORS_DIR, { recursive: true });
-        await writeFile(path.join(AUTHORS_DIR, `${authorSlug}.${ext}`), buf);
-        image = `/uploads/authors/${authorSlug}.${ext}`;
+        // « -v2 » : nouveau nom, les navigateurs gardent l'ancien portrait 7 jours
+        await writeFile(path.join(AUTHORS_DIR, `${authorSlug}-v2.${ext}`), buf);
+        image = `/uploads/authors/${authorSlug}-v2.${ext}`;
       }
     } catch {
       /* image optionnelle */
@@ -458,12 +429,23 @@ export async function upsertAuthorProfile(authorSlug: string, rawName: string): 
   }
 
   // Bios dans les autres langues du site (articles Wikipédia de chaque langue)
-  const bioI18n = bio ? await fetchBioTranslations(name).catch(() => ({})) : {};
+  const bioI18n = profile?.source
+    ? await fetchBioTranslations(name, knownBirth, profile.source).catch(() => null)
+    : null;
 
+  const found = {
+    ...(profile?.bio ? { bio: profile.bio } : {}),
+    // Nouvelle bio sans traductions (Wikipédia indisponible) : les anciennes sont
+    // effacées, scripts/translate-author-bios.ts les reprendra.
+    ...(bioI18n ? { bioI18n } : profile?.bio ? { bioI18n: Prisma.DbNull } : {}),
+    ...(image ? { image } : {}),
+    ...(birthYear ? { birthYear } : {}),
+    ...(deathYear ? { deathYear } : {}),
+  };
   await prisma.author.upsert({
     where: { slug: authorSlug },
-    update: { name, bio, bioI18n, birthYear, deathYear, ...(image ? { image } : {}) },
-    create: { slug: authorSlug, name, image, bio, bioI18n, birthYear, deathYear },
+    update: { name, ...found },
+    create: { slug: authorSlug, name, ...found },
   });
   return !!image;
 }
