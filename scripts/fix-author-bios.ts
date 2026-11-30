@@ -24,7 +24,8 @@ import { bioMentionsAuthor } from "../src/lib/author-match";
 import { fetchAuthorProfile } from "../src/lib/author-bios";
 
 // Contrôlés à la main le 2026-11-30 : bio correcte (vrai nom / graphie) malgré le test.
-const CORRECT = ["teixeira-de-pascoais", "henriette-roland-holst-van-der-schalk"];
+// (corrado-barbagallo : l'article français écrit « Barbaglio » dès sa première ligne.)
+const CORRECT = ["teixeira-de-pascoais", "henriette-roland-holst-van-der-schalk", "corrado-barbagallo"];
 // Contrôlés à la main : à vérifier avant d'agir (autre membre de la même famille ?).
 const DOUBTFUL = ["montesquiou-fezensac"];
 
