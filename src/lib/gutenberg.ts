@@ -418,9 +418,14 @@ async function generatePdf(
       pageCount = range.count;
       for (let i = 1; i < range.count; i++) {
         doc.switchToPage(i);
+        // Le numéro s'écrit sous la marge basse : sans la neutraliser, pdfkit
+        // ouvre une nouvelle page (vide) à la fin du fichier pour chaque numéro.
+        const { bottom } = doc.page.margins;
+        doc.page.margins.bottom = 0;
         doc.font("Times-Roman").fontSize(9).fillColor("#888");
         doc.text(String(i), 0, doc.page.height - 40, { align: "center", width: doc.page.width });
         doc.fillColor("#000");
+        doc.page.margins.bottom = bottom;
       }
 
       doc.end();
