@@ -1,6 +1,8 @@
 import { Prisma } from "@prisma/client";
 import prisma from "@/lib/db";
 import { slugify } from "@/lib/utils";
+import { isLowValueBook } from "@/lib/book-quality";
+import { isGenericAuthor } from "@/i18n/format";
 
 // Cache mémoire court pour les agrégats recalculés à chaque visite (accueil,
 // catalogue, auteurs) : groupBy sur ~10 000 livres. Le process PM2 est long,
@@ -176,55 +178,80 @@ export async function searchBooks(
   };
 }
 
-// Livres similaires : même(s) catégorie(s), hors livre courant.
-// Complète avec les plus téléchargés si le nombre est insuffisant.
-export async function getRelatedBooks(
-  bookId: string,
-  categoryIds: string[],
-  limit = 4
-): Promise<BookWithCategories[]> {
-  const related = categoryIds.length
-    ? await prisma.book.findMany({
-        where: {
-          isPublished: true,
-          mediaType: "PDF",
-          id: { not: bookId },
-          categories: { some: { categoryId: { in: categoryIds } } },
-        },
-        include: bookWithCategories.include,
-        orderBy: { downloadCount: "desc" },
-        take: limit,
-      })
-    : [];
-
-  if (related.length >= limit) return related;
-
-  // Complète avec d'autres livres populaires (sans doublons)
-  const excludeIds = [bookId, ...related.map((b) => b.id)];
-  const fill = await prisma.book.findMany({
-    where: { isPublished: true, mediaType: "PDF", id: { notIn: excludeIds } },
-    include: bookWithCategories.include,
-    orderBy: { downloadCount: "desc" },
-    take: limit - related.length,
-  });
-
-  return [...related, ...fill];
+export interface BookSuggestions {
+  sameAuthor: BookWithCategories[];
+  genre: BookWithCategories[];
+  similar: BookWithCategories[];
 }
 
-// Autres livres du même auteur (hors livre courant)
-export async function getSameAuthorBooks(
-  bookId: string,
-  authorSlug: string | null,
-  limit = 6,
-  mediaType: "PDF" | "AUDIO" = "PDF"
-): Promise<BookWithCategories[]> {
-  if (!authorSlug) return [];
-  return prisma.book.findMany({
-    where: { isPublished: true, mediaType, authorSlug, id: { not: bookId } },
-    include: bookWithCategories.include,
-    orderBy: { downloadCount: "desc" },
-    take: limit,
-  });
+/**
+ * Suggestions de la fiche livre, sans doublon d'une section à l'autre.
+ * - Même auteur : la langue du livre d'abord, puis ses autres langues.
+ * - Même genre et « comme celui-ci » : uniquement la langue du livre (le lecteur doit
+ *   pouvoir les lire), les plus populaires d'abord, un par auteur, sans les revues,
+ *   bulletins ni catalogues. Une section trop pauvre reste courte plutôt que de se
+ *   remplir de livres dans une autre langue.
+ */
+export async function getBookSuggestions(
+  book: {
+    id: string;
+    author: string;
+    authorSlug: string | null;
+    language: string;
+    mediaType: string;
+    categories: { categoryId: string }[];
+  },
+  limit = 4
+): Promise<BookSuggestions> {
+  const mediaType = book.mediaType === "AUDIO" ? "AUDIO" : "PDF";
+  const { language } = book;
+  const base: Prisma.BookWhereInput = { isPublished: true, mediaType, id: { not: book.id } };
+  const find = (where: Prisma.BookWhereInput, take: number) =>
+    prisma.book.findMany({
+      where: { ...base, ...where },
+      include: bookWithCategories.include,
+      orderBy: BY_POPULARITY,
+      take,
+    });
+  // Large réserve : les doublons d'auteur et les revues sont écartés ensuite
+  const pool = limit * 10;
+  const inCategories = (ids: string[]) =>
+    ids.length ? find({ language, categories: { some: { categoryId: { in: ids } } } }, pool) : Promise.resolve([]);
+
+  // « Auteur inconnu » et assimilés ne désignent pas un même auteur
+  const authorSlug = book.authorSlug && !isGenericAuthor(book.author) ? book.authorSlug : null;
+  const categoryIds = book.categories.map((c) => c.categoryId);
+
+  const [authorSameLang, authorOtherLang, genrePool, categoryPool, languagePool] = await Promise.all([
+    authorSlug ? find({ authorSlug, language }, limit) : Promise.resolve([]),
+    authorSlug ? find({ authorSlug, language: { not: language } }, limit) : Promise.resolve([]),
+    inCategories(categoryIds.slice(0, 1)),
+    inCategories(categoryIds),
+    find({ language }, pool),
+  ]);
+
+  const sameAuthor = [...authorSameLang, ...authorOtherLang].slice(0, limit);
+
+  const usedIds = new Set(sameAuthor.map((b) => b.id));
+  const usedAuthors = new Set([book.author, ...sameAuthor.map((b) => b.author)]);
+  const pick = (candidates: BookWithCategories[]) => {
+    const picked: BookWithCategories[] = [];
+    for (const b of candidates) {
+      if (picked.length >= limit) break;
+      if (usedIds.has(b.id) || isLowValueBook(b)) continue;
+      if (!isGenericAuthor(b.author) && usedAuthors.has(b.author)) continue;
+      picked.push(b);
+      usedIds.add(b.id);
+      usedAuthors.add(b.author);
+    }
+    return picked;
+  };
+
+  const genre = pick(genrePool);
+  // Complète avec les livres populaires de la même langue, tous genres
+  const similar = pick([...categoryPool, ...languagePool]);
+
+  return { sameAuthor, genre, similar };
 }
 
 // Fiche auteur (bio, photo, dates) depuis la table Author
@@ -233,27 +260,6 @@ export async function getAuthorProfile(authorSlug: string | null) {
   return prisma.author.findUnique({
     where: { slug: authorSlug },
     select: { slug: true, name: true, image: true, bio: true, bioI18n: true, birthYear: true, deathYear: true },
-  });
-}
-
-// Autres livres du même genre/catégorie (hors livre courant)
-export async function getBooksByGenre(
-  categorySlug: string | undefined,
-  excludeBookId: string,
-  limit = 6,
-  mediaType: "PDF" | "AUDIO" = "PDF"
-): Promise<BookWithCategories[]> {
-  if (!categorySlug) return [];
-  return prisma.book.findMany({
-    where: {
-      isPublished: true,
-      mediaType,
-      id: { not: excludeBookId },
-      categories: { some: { category: { slug: categorySlug } } },
-    },
-    include: bookWithCategories.include,
-    orderBy: { downloadCount: "desc" },
-    take: limit,
   });
 }
 

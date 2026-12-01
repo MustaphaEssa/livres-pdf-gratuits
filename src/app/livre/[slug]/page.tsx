@@ -21,9 +21,7 @@ import { formatFileSize, formatAuthorName } from "@/lib/utils";
 import { localizedBio } from "@/lib/author-bios";
 import {
   getBookBySlug,
-  getRelatedBooks,
-  getSameAuthorBooks,
-  getBooksByGenre,
+  getBookSuggestions,
   getAuthorProfile,
   incrementViewCount,
   parseAudioTracks,
@@ -113,18 +111,17 @@ export default async function BookPage({ params }: BookPageProps) {
   if (!book) notFound();
 
   const bookMediaType = book.mediaType === "AUDIO" ? "AUDIO" : "PDF";
-  const genreSlug = book.categories[0]?.category.slug;
-  const [hdrs, { locale, t }, relatedBooks, sameAuthorBooks, genreBooks, rawAuthorProfile, settings, session] =
+  const [hdrs, { locale, t }, suggestions, rawAuthorProfile, settings, session] =
     await Promise.all([
       headers(),
       getServerI18n(),
-      getRelatedBooks(book.id, book.categories.map((c) => c.categoryId), 4),
-      getSameAuthorBooks(book.id, book.authorSlug, 4, bookMediaType),
-      getBooksByGenre(genreSlug, book.id, 4, bookMediaType),
+      getBookSuggestions(book),
       getAuthorProfile(book.authorSlug),
       getSiteSettings(),
       getUserSession(),
     ]);
+
+  const { sameAuthor: sameAuthorBooks, genre: genreBooks, similar: relatedBooks } = suggestions;
 
   // Bio de l'auteur dans la langue de la page (vide si Wikipédia n'a pas d'article dans cette langue)
   const authorProfile = rawAuthorProfile && { ...rawAuthorProfile, bio: localizedBio(locale, rawAuthorProfile) };
@@ -318,19 +315,20 @@ export default async function BookPage({ params }: BookPageProps) {
                   <dd>{formatNumber(locale, book.downloadCount)}</dd>
                 </div>
               </dl>
+              {/* La lecture en ligne passe avant le téléchargement */}
               <div className="actions">
                 {hasPdf && (
-                  <a className="btn btn-primary btn-lg" href={downloadHref} data-download={book.slug} data-rate-trigger>
-                    <Icon d={I.download} /> {t.book.downloadPdf}
-                  </a>
-                )}
-                {hasPdf && (
-                  <Link className="btn btn-outline btn-lg" href={readerHref}>
+                  <Link className="btn btn-primary btn-lg" href={readerHref}>
                     <Icon d={I.book} /> <ResumeLabel slug={book.slug} fallback={t.book.readOnline} />
                   </Link>
                 )}
+                {hasPdf && (
+                  <a className="btn btn-outline btn-lg" href={downloadHref} data-download={book.slug} data-rate-trigger>
+                    <Icon d={I.download} /> {t.book.downloadPdf}
+                  </a>
+                )}
                 {hasAudio && (
-                  <a className="btn btn-outline btn-lg" href="#ecouter">
+                  <a className={`btn ${hasPdf ? "btn-outline" : "btn-primary"} btn-lg`} href="#ecouter">
                     <Icon d={I.headphones} /> {t.book.listen}
                   </a>
                 )}
@@ -456,12 +454,12 @@ export default async function BookPage({ params }: BookPageProps) {
                 </div>
 
                 {hasPdf && (
-                  <Link className="btn btn-ink btn-xl" href={readerHref}>
+                  <Link className="btn btn-primary btn-xl" href={readerHref}>
                     <Icon d={I.book} /> <ResumeLabel slug={book.slug} fallback={t.book.openReader} />
                   </Link>
                 )}
                 {hasAudio && (
-                  <a className="btn btn-ink btn-xl" href="#ecouter">
+                  <a className={`btn ${hasPdf ? "btn-outline" : "btn-primary"} btn-xl`} href="#ecouter">
                     <Icon d={I.headphones} /> {t.book.listenOnline}
                   </a>
                 )}
@@ -475,7 +473,7 @@ export default async function BookPage({ params }: BookPageProps) {
                         <span>{book.pdfSize ? formatFileSize(book.pdfSize) : ""}</span>
                       </div>
                       <p>{t.book.pdfOffline}</p>
-                      <a className="btn btn-primary btn-xl" href={downloadHref} data-download={book.slug} data-rate-trigger>
+                      <a className="btn btn-outline btn-xl" href={downloadHref} data-download={book.slug} data-rate-trigger>
                         <Icon d={I.download} /> {t.book.downloadPdf}
                       </a>
                     </div>

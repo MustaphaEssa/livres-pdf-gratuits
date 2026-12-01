@@ -2,15 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { stripLocale } from "@/i18n/config";
 import { measure } from "@/lib/measure";
+import { bannerAllowedOn } from "@/lib/bottom-banners";
 
 // Écran d'accueil : compte les ouvertures depuis l'icône et, sur iPhone / iPad (Safari
 // n'a pas de bouton d'installation), explique comment ajouter le site. Le conseil
-// n'apparaît qu'à partir de la deuxième page de la visite, jamais dans le lecteur ni
-// dans l'admin, et pas avant 30 jours après avoir été fermé.
+// n'apparaît que sur les pages permises (lib/bottom-banners : à partir de la deuxième
+// page, hors fiche, lecteur et admin) et pas avant 30 jours après avoir été fermé.
 const DISMISSED = "ios-home-banner-dismissed";
-const PAGES = "ios-home-pages";
 const SHOWN = "ios-home-banner-shown";
 const OPENED = "home-screen-open";
 const SNOOZE_MS = 30 * 24 * 60 * 60 * 1000;
@@ -53,7 +52,7 @@ function isIosSafari() {
 export default function HomeScreen({ locale }: { locale: string }) {
   const pathname = usePathname() ?? "/";
   const [show, setShow] = useState(false);
-  const allowed = !pathname.startsWith("/admin") && !stripLocale(pathname).endsWith("/lire");
+  const [allowedPath, setAllowedPath] = useState<string | null>(null);
 
   // Ouverture depuis l'icône : une fois par visite
   useEffect(() => {
@@ -66,19 +65,17 @@ export default function HomeScreen({ locale }: { locale: string }) {
   }, []);
 
   useEffect(() => {
+    setAllowedPath(bannerAllowedOn(pathname) ? pathname : null);
     if (!isIosSafari() || isStandalone()) return;
     try {
       const at = Number(localStorage.getItem(DISMISSED) || 0);
-      if (at && Date.now() - at < SNOOZE_MS) return setShow(false);
-      const pages = Number(sessionStorage.getItem(PAGES) || 0) + 1;
-      sessionStorage.setItem(PAGES, String(pages));
-      if (pages >= 2) setShow(true);
+      setShow(!(at && Date.now() - at < SNOOZE_MS));
     } catch {
       /* stockage désactivé : pas de conseil, il reviendrait à chaque page */
     }
   }, [pathname]);
 
-  const visible = show && allowed;
+  const visible = show && allowedPath === pathname;
 
   useEffect(() => {
     if (!visible) return;

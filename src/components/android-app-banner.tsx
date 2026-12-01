@@ -3,11 +3,12 @@
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { measure } from "@/lib/measure";
+import { bannerAllowedOn } from "@/lib/bottom-banners";
 
 // Invite les visiteurs Android à installer l'application (lecture hors-ligne).
 // N'apparaît que si NEXT_PUBLIC_ANDROID_APP_LIVE=1 (à activer une fois l'app publiée
-// sur Google Play), sur Android, hors admin, hors application, et jamais plus d'une
-// fois tous les 14 jours après fermeture.
+// sur Google Play), sur Android, hors application, jamais plus d'une fois tous les
+// 14 jours après fermeture, et seulement sur les pages permises (lib/bottom-banners).
 const PLAY_URL =
   "https://play.google.com/store/apps/details?id=com.livrespdfgratuits.livres&referrer=utm_source%3Dwebsite%26utm_medium%3Dbanner";
 const KEY = "android-app-banner-dismissed";
@@ -33,6 +34,13 @@ const COPY: Record<string, Copy> = {
 export default function AndroidAppBanner({ locale }: { locale: string }) {
   const pathname = usePathname();
   const [show, setShow] = useState(false);
+  // Page sur laquelle le bandeau est permis (la comparer au chemin courant évite qu'il
+  // apparaisse un instant sur une fiche avant d'être retiré)
+  const [allowedPath, setAllowedPath] = useState<string | null>(null);
+
+  useEffect(() => {
+    setAllowedPath(pathname && bannerAllowedOn(pathname) ? pathname : null);
+  }, [pathname]);
 
   useEffect(() => {
     if (process.env.NEXT_PUBLIC_ANDROID_APP_LIVE !== "1") return;
@@ -46,7 +54,7 @@ export default function AndroidAppBanner({ locale }: { locale: string }) {
     setShow(true);
   }, []);
 
-  const visible = show && !pathname?.startsWith("/admin");
+  const visible = show && allowedPath !== null && allowedPath === pathname;
 
   // Un affichage par visite (et non par page rechargée)
   useEffect(() => {

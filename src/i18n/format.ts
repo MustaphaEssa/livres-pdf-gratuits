@@ -50,8 +50,11 @@ const GENERIC_AUTHOR = /^(auteur inconnu|inconnu|anonyme|anonymous|unknown|unkno
 
 /** Nom d'auteur affichable : « Hugo, Victor » → « Victor Hugo », générique → libellé traduit. */
 export function authorLabel(t: { common: { unknownAuthor: string } }, raw: string): string {
-  const name = formatAuthorName(raw);
-  return GENERIC_AUTHOR.test(name.trim()) ? t.common.unknownAuthor : name;
+  return isGenericAuthor(raw) ? t.common.unknownAuthor : formatAuthorName(raw);
+}
+
+export function isGenericAuthor(raw: string): boolean {
+  return GENERIC_AUTHOR.test(formatAuthorName(raw).trim());
 }
 
 /** Note de collection affichable : remplissage générique traduit, sinon texte réel s'il est exploitable. */
