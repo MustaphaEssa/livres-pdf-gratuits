@@ -31,10 +31,12 @@ import {
   Bookmark,
   Volume2,
   VolumeX,
+  Type,
 } from "lucide-react";
 import { isSignedIn, onReadingChange } from "@/lib/reading-progress";
-import { useReaderSettings, ZOOM_STEPS, type ReaderLayout, type ReaderZoom } from "./reader/settings";
+import { useReaderSettings, ZOOM_STEPS, TEXT_SIZES, type ReaderLayout, type ReaderZoom } from "./reader/settings";
 import { SettingsPanel } from "./reader/settings-panel";
+import { TextView, isGeneratedPdf, lastTextPage, hasUsableText, type PdfTextInfo } from "./reader/text-view";
 import { Sidebar, type SidebarTab } from "./reader/sidebar";
 import { useBookmarks } from "./reader/bookmarks";
 import { playPageSound, unlockPageSound } from "./reader/page-sound";
@@ -229,9 +231,23 @@ export function PdfViewer({
 
   const mobile = vw < 640; // barre d'outils réduite, réglages en panneau du bas
   const narrow = vw < 768; // pas de double page : une seule page à la fois
+  // ---------- Mode texte ----------
+  const [textInfo, setTextInfo] = useState<PdfTextInfo | null>(null);
+  // Téléphone, tenu droit ou couché (décidé à l'ouverture : tourner l'écran ne change rien)
+  const [phone] = useState(
+    () => window.innerWidth < 640 || (window.innerHeight < 500 && window.matchMedia("(pointer: coarse)").matches)
+  );
+  // Sans choix du lecteur : sur téléphone, pour les livres au texte fiable
+  const textOn = !!textInfo?.hasText && (settings.textMode ?? (phone && textInfo.clean));
+  const textPending = !textInfo && settings.textMode === true;
+  const [textJump, setTextJump] = useState(0); // nouveau saut : le texte repart de la page voulue
   // Deux pages côte à côte demandent de la place : une seule sur petit écran
-  const layout: ReaderLayout = settings.layout === "double" && narrow ? "single" : settings.layout;
-  const flip = settings.flip;
+  const layout: ReaderLayout = textOn
+    ? "scroll"
+    : settings.layout === "double" && narrow
+      ? "single"
+      : settings.layout;
+  const flip = !textOn && settings.flip;
   const paged = layout !== "scroll";
   // Livre en arabe, hébreu, persan, ourdou : on lit de droite à gauche
   const rtl = !!language && RTL_LANGS.has(language.toLowerCase().slice(0, 2));
@@ -549,12 +565,19 @@ export function PdfViewer({
   const zoomPct = Math.round((curPageW / (natW * PT_TO_PX)) * 100);
   const zoomStep = useCallback(
     (dir: 1 | -1) => {
+      // Mode texte : le zoom change la taille des caractères
+      if (textOn) {
+        const sizes = TEXT_SIZES as readonly number[];
+        const i = sizes.indexOf(settings.textSize) + dir;
+        update({ textSize: sizes[Math.max(0, Math.min(sizes.length - 1, i))] });
+        return;
+      }
       const steps = ZOOM_STEPS as readonly number[];
       const next =
         dir > 0 ? steps.find((s) => s > zoomPct + 1) : [...steps].reverse().find((s) => s < zoomPct - 1);
       update({ zoom: (next ?? (dir > 0 ? steps[steps.length - 1] : steps[0])) as ReaderZoom });
     },
-    [zoomPct, update]
+    [zoomPct, update, textOn, settings.textSize]
   );
   const zoomLabel = typeof zoom === "number" ? `${zoom} %` : zoom === "width" ? t.reader.fitWidth : t.reader.fitPage;
 
@@ -581,12 +604,17 @@ export function PdfViewer({
         pump();
         return;
       }
+      if (textOn) {
+        syncPage(target);
+        setTextJump((k) => k + 1);
+        return;
+      }
       const r = rowOf(target);
       syncPage(rows[r]?.[0] ?? target);
       if (paged) areaRef.current?.scrollTo({ top: 0, left: 0 });
       else areaRef.current?.scrollTo({ top: rowTop(r) - 8 });
     },
-    [numPages, flip, paged, rows, rowOf, rowTop, syncPage, pump, slotOf]
+    [numPages, flip, textOn, paged, rows, rowOf, rowTop, syncPage, pump, slotOf]
   );
 
   const curRow = rows.length ? rows[Math.min(rows.length - 1, rowOf(pageNumber))] : [pageNumber];
@@ -626,11 +654,11 @@ export function PdfViewer({
   // taille des pages change ; puis recalcule les rangées visibles.
   useEffect(() => {
     const el = areaRef.current;
-    if (flip || paged || !el || !rows.length || area.w === 0) return;
+    if (textOn || flip || paged || !el || !rows.length || area.w === 0) return;
     el.scrollTop = rowTop(rowOf(pageNumberRef.current)) - 8;
     measure();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [flip, paged, rows, rowH, area.w > 0]);
+  }, [textOn, flip, paged, rows, rowH, area.w > 0]);
 
   // Une / deux pages : la page de gauche d'une double page devient la page courante
   useEffect(() => {
@@ -780,7 +808,9 @@ export function PdfViewer({
         <ZoomOut className="h-4 w-4" />
       </button>
       {compact ? (
-        <span className="w-12 text-center text-xs tabular-nums text-(--rd-muted)">{zoomPct} %</span>
+        <span className="w-12 text-center text-xs tabular-nums text-(--rd-muted)">
+          {textOn ? `${settings.textSize} px` : `${zoomPct} %`}
+        </span>
       ) : (
         <select
           value={typeof zoom === "number" ? String(zoom) : zoom}
@@ -850,7 +880,12 @@ export function PdfViewer({
               inputMode="numeric"
               value={pageInput}
               onChange={(e) => setPageInput(e.target.value.replace(/[^\d]/g, ""))}
-              onBlur={() => goTo(Number(pageInput) || pageNumber)}
+              onBlur={() => {
+                // Sans changement, on ne déplace pas la lecture
+                const n = Number(pageInput);
+                if (n && n !== pageNumber) goTo(n);
+                else setPageInput(String(pageNumber));
+              }}
               onKeyDown={(e) => {
                 if (e.key === "Enter") {
                   goTo(Number(pageInput) || pageNumber);
@@ -864,15 +899,31 @@ export function PdfViewer({
           </div>
 
           {/* Zoom (dans le panneau de réglages sur mobile) */}
-          <div className="hidden items-center gap-1 md:flex">{zoomControls(false)}</div>
+          <div className="hidden items-center gap-1 md:flex">{zoomControls(textOn)}</div>
+
+          {textInfo?.hasText && (
+            <button
+              type="button"
+              onClick={() => update({ textMode: !textOn })}
+              title={t.reader.textModeDesc}
+              aria-label={t.reader.textMode}
+              aria-pressed={textOn}
+              className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border px-2 text-sm font-medium transition-colors sm:px-2.5 ${
+                textOn ? "border-(--rd-accent) bg-(--rd-accent-soft) text-(--rd-accent)" : "border-(--rd-border) hover:bg-(--rd-hover)"
+              }`}
+            >
+              <Type className="h-4 w-4" />
+              <span className="hidden lg:inline">{t.reader.textMode}</span>
+            </button>
+          )}
 
           <button
             type="button"
-            onClick={() => setFlip(!flip)}
+            onClick={() => (textOn ? (update({ textMode: false }), setFlip(true)) : setFlip(!flip))}
             title={t.reader.flipDesc}
             aria-label={t.reader.flip}
             aria-pressed={flip}
-            className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border px-2 text-sm font-medium transition-colors sm:px-2.5 ${
+            className={`${textInfo?.hasText ? "hidden md:inline-flex" : "inline-flex"} h-9 shrink-0 items-center gap-1.5 rounded-lg border px-2 text-sm font-medium transition-colors sm:px-2.5 ${
               flip ? "border-(--rd-accent) bg-(--rd-accent-soft) text-(--rd-accent)" : "border-(--rd-border) hover:bg-(--rd-hover)"
             }`}
           >
@@ -948,17 +999,26 @@ export function PdfViewer({
       <Document
         file={pdfUrl}
         options={PDF_OPTIONS}
-        onLoadSuccess={(pdf) => {
+        onLoadSuccess={async (pdf) => {
           pdfDocRef.current = pdf;
-          setNumPages(pdf.numPages);
           setError(null);
-          const start = Math.min(pageNumberRef.current, pdf.numPages);
+          const generated = await isGeneratedPdf(pdf);
+          // PDF générés : les pages vides de la fin ne comptent pas
+          const total = generated ? await lastTextPage(pdf) : pdf.numPages;
+          if (pdfDocRef.current !== pdf) return;
+          if (generated) setTextInfo({ hasText: true, clean: true });
+          else
+            hasUsableText(pdf)
+              .catch(() => false)
+              .then((hasText) => setTextInfo({ hasText, clean: false }));
+          setNumPages(total);
+          const start = Math.min(pageNumberRef.current, total);
           if (start !== pageNumberRef.current) {
             setPageNumber(start);
             setPageInput(String(start));
           }
           // Livre ouvert : mémorise la position de départ avec le nombre total de pages
-          onPageChangeRef.current?.(start, pdf.numPages);
+          onPageChangeRef.current?.(start, total);
           pdf.getOutline?.().then((o) => setHasOutline(!!o && o.length > 0)).catch(() => {});
           pdf
             .getPage(1)
@@ -1010,7 +1070,7 @@ export function PdfViewer({
           ref={setAreaNode}
           tabIndex={0}
           aria-label={title}
-          onScroll={flip || paged ? undefined : onScroll}
+          onScroll={textOn || flip || paged ? undefined : onScroll}
           onTouchStart={onTouchStart}
           onTouchEnd={onTouchEnd}
           className="relative min-h-0 flex-1 overflow-auto p-3 outline-none sm:p-6"
@@ -1020,6 +1080,28 @@ export function PdfViewer({
               <p className="mb-2">{t.reader.cannotDisplay}</p>
               <p className="text-sm">{error}</p>
             </div>
+          ) : textPending ? (
+            <div className="flex justify-center">{pageLoader}</div>
+          ) : textOn && pdfDocRef.current && numPages > 0 ? (
+            <TextView
+              key={textJump}
+              pdf={pdfDocRef.current}
+              numPages={numPages}
+              startPage={pageNumber}
+              scroller={areaRef}
+              fontSize={settings.textSize}
+              clean={!!textInfo?.clean}
+              rtl={rtl}
+              language={language}
+              aspect={aspect}
+              onPage={syncPage}
+              labels={{
+                previous: t.reader.prevPages,
+                loading: t.reader.loading,
+                scanNote: t.reader.scanNote,
+                page: (n) => fmt(t.common.page, { n }),
+              }}
+            />
           ) : flip && area.w > 0 && numPages > 0 ? (
             <div className="flex min-h-full min-w-full">
               <div className="m-auto">
@@ -1074,6 +1156,30 @@ export function PdfViewer({
             <div className="flex justify-center">{pageLoader}</div>
           )}
         </div>
+
+        {/* Téléphone en mode page : le mode texte est proposé tant qu'aucun choix n'est fait */}
+        {phone && textInfo?.hasText && !textOn && settings.textMode === null && !(flip && hint) && (
+          <div className="pointer-events-none absolute inset-x-0 bottom-4 z-10 flex justify-center px-4">
+            <p className="pointer-events-auto flex items-center gap-2 rounded-full bg-[#14213d] py-1.5 ps-4 pe-1.5 text-sm text-white shadow-xl">
+              <span>{t.reader.textHint}</span>
+              <button
+                type="button"
+                onClick={() => update({ textMode: true })}
+                className="rounded-full bg-[#fca311] px-3 py-1.5 font-semibold text-[#14213d]"
+              >
+                {t.reader.textMode}
+              </button>
+              <button
+                type="button"
+                onClick={() => update({ textMode: false })}
+                aria-label={t.reader.closePanel}
+                className="rounded-full p-1.5 hover:bg-white/10"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </p>
+          </div>
+        )}
 
         {/* Astuce à la première ouverture du mode Feuilleter */}
         {flip && hint && (
@@ -1148,6 +1254,7 @@ export function PdfViewer({
         onFlip={setFlip}
         signedIn={!!signedIn}
         reportHref={reportHref}
+        text={textInfo?.hasText ? { on: textOn, toggle: (on) => update({ textMode: on }) } : undefined}
         mobileTools={
           narrow
             ? { zoomLabel, zoomIn: () => zoomStep(1), zoomOut: () => zoomStep(-1), downloadHref: pdfUrl }
