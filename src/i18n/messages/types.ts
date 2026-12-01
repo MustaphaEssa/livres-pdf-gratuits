@@ -96,6 +96,7 @@ export interface PublicMessages {
   /** « Reprendre la lecture » (accueil, fiche). Placeholders : {page} {total} {title}. */
   resume: { eyebrow: string; title: string; resume: string; resumePage: string; pageOf: string; page: string; remove: string; syncHint: string; createAccount: string; emptyAccount: string };
   reader: {
+    textMode: string; textModeDesc: string; textSize: string; textSmaller: string; textLarger: string; textHint: string; prevPages: string; scanNote: string;
     opening: string; loading: string; thumbnails: string; pagesTab: string; outlineTab: string; pageNumber: string;
     fitPage: string; fitWidth: string; zoomOut: string; zoomIn: string; flipBook: string; single: string;
     double: string; textSelect: string; fullscreen: string; download: string; close: string;

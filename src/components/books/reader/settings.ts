@@ -21,9 +21,14 @@ export interface ReaderSettings {
   wakeLock: boolean;
   theme: ReaderTheme;
   zoom: ReaderZoom;
+  /** Mode texte ; null = automatique (sur téléphone, pour les livres au texte fiable) */
+  textMode: boolean | null;
+  /** Taille du texte en mode texte (px) */
+  textSize: number;
 }
 
 export const ZOOM_STEPS = [50, 75, 100, 125, 150, 175, 200] as const;
+export const TEXT_SIZES = [16, 18, 20, 22, 25, 28] as const;
 
 export const DEFAULT_SETTINGS: ReaderSettings = {
   layout: "scroll",
@@ -32,6 +37,8 @@ export const DEFAULT_SETTINGS: ReaderSettings = {
   wakeLock: false,
   theme: "light",
   zoom: "page",
+  textMode: null,
+  textSize: 18,
 };
 
 const KEY = "reader:settings:v1";
@@ -50,6 +57,8 @@ function sanitize(raw: unknown): ReaderSettings {
     wakeLock: r.wakeLock === true,
     theme: pick<ReaderTheme>(r.theme, ["light", "sepia", "dark"], DEFAULT_SETTINGS.theme),
     zoom,
+    textMode: typeof r.textMode === "boolean" ? r.textMode : null,
+    textSize: pick<number>(r.textSize, TEXT_SIZES, DEFAULT_SETTINGS.textSize),
   };
 }
 

@@ -18,8 +18,9 @@ import {
   ZoomIn,
   ZoomOut,
   Download,
+  Type,
 } from "lucide-react";
-import type { ReaderLayout, ReaderSettings, ReaderTheme } from "./settings";
+import { TEXT_SIZES, type ReaderLayout, type ReaderSettings, type ReaderTheme } from "./settings";
 import { useDialog } from "./use-dialog";
 
 interface Props {
@@ -37,6 +38,8 @@ interface Props {
   reportHref?: string;
   /** Mobile : zoom et téléchargement, absents de la barre d'outils */
   mobileTools?: { zoomLabel: string; zoomIn: () => void; zoomOut: () => void; downloadHref: string };
+  /** Mode texte, proposé si le fichier contient du texte */
+  text?: { on: boolean; toggle: (on: boolean) => void };
 }
 
 export function SettingsPanel({
@@ -51,6 +54,7 @@ export function SettingsPanel({
   signedIn,
   reportHref,
   mobileTools,
+  text,
 }: Props) {
   const { t } = useI18n();
   const r = t.reader;
@@ -58,6 +62,10 @@ export function SettingsPanel({
   const titleId = useId();
   useDialog(open, onClose, ref);
   if (!open) return null;
+
+  // En mode texte, disposition, zoom et animation des pages sont sans objet
+  const textOn = !!text?.on;
+  const sizeIndex = TEXT_SIZES.indexOf(settings.textSize as (typeof TEXT_SIZES)[number]);
 
   const themes: { id: ReaderTheme; label: string; bg: string; fg: string }[] = [
     { id: "light", label: r.themeLight, bg: "#ffffff", fg: "#1c1b19" },
@@ -98,7 +106,47 @@ export function SettingsPanel({
         </div>
 
         <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-5 pb-6">
-          {mobileTools && (
+          {text && (
+            <Toggle
+              icon={<Type className="h-5 w-5" />}
+              label={r.textMode}
+              desc={r.textModeDesc}
+              checked={text.on}
+              onChange={text.toggle}
+            />
+          )}
+
+          {textOn && (
+            <Section title={r.textSize}>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => update({ textSize: TEXT_SIZES[Math.max(0, sizeIndex - 1)] })}
+                  disabled={sizeIndex <= 0}
+                  aria-label={r.textSmaller}
+                  className={sizeBtn}
+                  style={{ fontSize: 14 }}
+                >
+                  A−
+                </button>
+                <span className="flex-1 truncate text-center" style={{ fontFamily: "var(--ma-serif)", fontSize: settings.textSize }}>
+                  Aa
+                </span>
+                <button
+                  type="button"
+                  onClick={() => update({ textSize: TEXT_SIZES[Math.min(TEXT_SIZES.length - 1, sizeIndex + 1)] })}
+                  disabled={sizeIndex >= TEXT_SIZES.length - 1}
+                  aria-label={r.textLarger}
+                  className={sizeBtn}
+                  style={{ fontSize: 20 }}
+                >
+                  A+
+                </button>
+              </div>
+            </Section>
+          )}
+
+          {mobileTools && !textOn && (
             <Section title={r.zoomLevel}>
               <div className="flex items-center gap-2">
                 <button type="button" onClick={mobileTools.zoomOut} aria-label={r.zoomOut} className={smallBtn}>
@@ -112,7 +160,7 @@ export function SettingsPanel({
             </Section>
           )}
 
-          {available.layout && (
+          {available.layout && !textOn && (
             <Section title={r.layout}>
               <Segmented
                 label={r.layout}
@@ -129,7 +177,7 @@ export function SettingsPanel({
 
           {(available.flip || available.sound || available.wakeLock) && (
             <div className="space-y-1">
-              {available.flip && (
+              {available.flip && !textOn && (
                 <Toggle
                   icon={<BookOpen className="h-5 w-5" />}
                   label={r.flip}
@@ -138,7 +186,7 @@ export function SettingsPanel({
                   onChange={onFlip}
                 />
               )}
-              {available.sound && (
+              {available.sound && !textOn && (
                 <Toggle
                   icon={<Volume2 className="h-5 w-5" />}
                   label={r.sound}
@@ -188,20 +236,22 @@ export function SettingsPanel({
             </div>
           </Section>
 
-          <Section title={r.size}>
-            <Segmented
-              label={r.size}
-              value={typeof settings.zoom === "number" ? null : settings.zoom}
-              onChange={(z) => update({ zoom: z })}
-              options={[
-                { id: "width", label: r.fitWidth, icon: <MoveHorizontal className="h-4 w-4" /> },
-                { id: "page", label: r.fitPage, icon: <Maximize className="h-4 w-4" /> },
-              ]}
-            />
-            {typeof settings.zoom === "number" && (
-              <p className="mt-2 text-xs text-(--rd-muted)">{fmt(r.zoomValue, { n: settings.zoom })}</p>
-            )}
-          </Section>
+          {!textOn && (
+            <Section title={r.size}>
+              <Segmented
+                label={r.size}
+                value={typeof settings.zoom === "number" ? null : settings.zoom}
+                onChange={(z) => update({ zoom: z })}
+                options={[
+                  { id: "width", label: r.fitWidth, icon: <MoveHorizontal className="h-4 w-4" /> },
+                  { id: "page", label: r.fitPage, icon: <Maximize className="h-4 w-4" /> },
+                ]}
+              />
+              {typeof settings.zoom === "number" && (
+                <p className="mt-2 text-xs text-(--rd-muted)">{fmt(r.zoomValue, { n: settings.zoom })}</p>
+              )}
+            </Section>
+          )}
 
           {mobileTools && (
             <a
@@ -233,6 +283,9 @@ export function SettingsPanel({
 
 const smallBtn =
   "inline-flex h-9 w-9 items-center justify-center rounded-lg border border-(--rd-border) hover:bg-(--rd-hover)";
+
+const sizeBtn =
+  "inline-flex h-11 w-14 items-center justify-center rounded-lg border border-(--rd-border) font-semibold hover:bg-(--rd-hover) disabled:opacity-30";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
