@@ -54,7 +54,7 @@ export default function BookActionBar({
         </a>
       ) : null}
       {downloadHref && (
-        <a className="btn btn-outline" href={downloadHref} tabIndex={visible ? 0 : -1} aria-label={t.book.downloadPdf} data-rate-trigger>
+        <a className="btn btn-outline" href={downloadHref} tabIndex={visible ? 0 : -1} aria-label={t.book.downloadPdf} data-download={slug} data-rate-trigger>
           <Icon d={I.download} size={18} /> PDF
         </a>
       )}

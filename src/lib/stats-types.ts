@@ -47,20 +47,11 @@ export interface DashboardStats {
   downloadsTotal: number;
   viewsTotal: number;
   pendingReviews: number;
-  recentBooks: { id: string; slug: string; title: string; author: string; isPublished: boolean }[];
-  recentReviews: {
-    id: string;
-    bookTitle: string;
-    name: string;
-    rating: number;
-    comment: string;
-    createdAt: string;
-  }[];
   days: number;
   period: { views: Metric; reads: Metric; readers: Metric; downloads: Metric; newUsers: Metric };
   series: { views: SeriesPoint[]; reads: SeriesPoint[]; downloads: SeriesPoint[] };
   /** Premier jour mesuré (null = aucune donnée encore) */
-  trackedSince: { views: string | null; reads: string | null };
+  trackedSince: { views: string | null; reads: string | null; downloads: string | null };
   /** Android et iOS ; `viewsSince` = premier jour où les vues sont détaillées par système */
   mobile: { rows: MobileRow[]; viewsSince: string | null };
   /** Bandeau « Installer l'app Android » ; `enabled` = affiché sur le site */
@@ -73,6 +64,8 @@ export interface DashboardStats {
     hintShown: number;
     hintDismissed: number;
   };
+  /** Filtre anti-robots : premier jour où il a écarté une demande, et nombre écarté sur la période */
+  downloadFilter: { since: string | null; ignored: number };
   /** Fichiers en échec (les plus récents) et nombre total */
   fileErrors: { total: number; rows: FileErrorRow[] };
   systems: Share[];

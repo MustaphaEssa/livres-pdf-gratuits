@@ -113,7 +113,7 @@ export default function HeroArch({ books }: { books: ArchBook[] }) {
               <Link className="btn btn-gold" href={`/livre/${book.slug}/lire`}>
                 <Icon d={I.book} size={18} /> {t.arch.read}
               </Link>
-              <a className="btn btn-ghost-light" href={`/livre/${book.slug}/telecharger`}>
+              <a className="btn btn-ghost-light" href={`/livre/${book.slug}/telecharger`} data-download={book.slug}>
                 <Icon d={I.download} size={18} /> PDF
               </a>
             </>

@@ -7,6 +7,9 @@ import { getUserSession } from "@/lib/user-server";
 import { slugify } from "@/lib/utils";
 import { isBot } from "@/lib/bot";
 import { shouldCountDownload } from "@/lib/view-throttle";
+import { hasDownloadClick } from "@/lib/download-click";
+import { countToday } from "@/lib/stats";
+import { deviceFromUA } from "@/lib/device";
 
 // Les requêtes HEAD (aperçus de liens, gestionnaires de téléchargement) ne
 // doivent ni servir le fichier ni compter un téléchargement.
@@ -50,30 +53,36 @@ export async function GET(
   }
 
   // Comptabilise le téléchargement (compteur + journal), uniquement pour un
-  // humain : pas les robots, pas les requêtes partielles (Range) envoyées par
-  // les gestionnaires de téléchargement, et une seule fois par livre/IP/24 h.
+  // humain : pas les robots déclarés, pas les requêtes partielles (Range) envoyées
+  // par les gestionnaires de téléchargement, seulement après un clic sur une page du
+  // site (les robots déguisés appellent l'adresse directement), et une seule fois
+  // par livre/IP/24 h. Le fichier est servi dans tous les cas.
   const ipAddress =
     h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || null;
   const userAgent = h.get("user-agent");
   const range = h.get("range");
   const isPartial = !!range && !/^bytes=0-/.test(range);
-  if (
-    !isBot(userAgent) &&
-    !isPartial &&
-    // IP + navigateur : deux personnes derrière la même IP (réseau mobile,
-    // wifi public) restent comptées séparément si leurs appareils diffèrent.
-    shouldCountDownload(book.id, `${ipAddress ?? "unknown"}|${userAgent ?? ""}`)
-  ) {
-    const session = await getUserSession();
-    try {
-      await registerDownload(book.id, {
-        ipAddress,
-        userAgent,
-        userId: session?.sub ?? null,
-      });
-    } catch (e) {
-      // On ne bloque pas le téléchargement si le comptage échoue
-      console.error("registerDownload error:", e);
+  // IP + navigateur : deux personnes derrière la même IP (réseau mobile,
+  // wifi public) restent comptées séparément si leurs appareils diffèrent.
+  const visitor = `${ipAddress ?? "unknown"}|${userAgent ?? ""}`;
+  if (!isBot(userAgent) && !isPartial) {
+    if (!hasDownloadClick(h.get("cookie"), book.slug)) {
+      // Compteur séparé des demandes écartées, pour suivre l'effet du filtre
+      if (shouldCountDownload(book.id, `ignored|${visitor}`)) {
+        await countToday("dl:ignored", deviceFromUA(userAgent));
+      }
+    } else if (shouldCountDownload(book.id, visitor)) {
+      const session = await getUserSession();
+      try {
+        await registerDownload(book.id, {
+          ipAddress,
+          userAgent,
+          userId: session?.sub ?? null,
+        });
+      } catch (e) {
+        // On ne bloque pas le téléchargement si le comptage échoue
+        console.error("registerDownload error:", e);
+      }
     }
   }
 
