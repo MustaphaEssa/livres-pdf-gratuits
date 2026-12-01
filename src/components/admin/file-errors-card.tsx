@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { TriangleAlert } from "lucide-react";
+import { ChevronDown, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { num } from "@/components/admin/stats-ui";
 import type { DashboardStats, FileErrorRow } from "@/lib/stats-types";
@@ -29,17 +29,23 @@ export function FileErrorsCard({ errors }: { errors: DashboardStats["fileErrors"
   };
 
   return (
-    <section className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4" aria-labelledby="file-errors">
-      <h2 id="file-errors" className="flex items-center gap-2 font-semibold text-red-800">
+    <details className="group rounded-xl border border-red-200 bg-red-50">
+      <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 px-4 py-3 text-sm font-semibold text-red-800 [&::-webkit-details-marker]:hidden">
         <TriangleAlert className="h-5 w-5 shrink-0" aria-hidden="true" />
-        {num(total)} fichier(s) en échec
-      </h2>
+        {num(total)} {total > 1 ? "fichiers" : "fichier"} en échec
+        <span className="ml-auto flex items-center gap-1 font-medium">
+          <span className="group-open:hidden">Voir</span>
+          <span className="hidden group-open:inline">Fermer</span>
+          <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" aria-hidden="true" />
+        </span>
+      </summary>
+      <div className="px-4 pb-4">
       {failed && (
         <p role="alert" className="mt-2 text-sm text-red-700">
           Le signalement n&apos;a pas pu être retiré. Réessayez.
         </p>
       )}
-      <ul className="mt-3 divide-y divide-red-100 rounded-lg bg-white">
+      <ul className="divide-y divide-red-100 rounded-lg bg-white">
         {rows.map((r) => (
           <li key={r.id} className="flex flex-col gap-2 p-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0">
@@ -65,6 +71,7 @@ export function FileErrorsCard({ errors }: { errors: DashboardStats["fileErrors"
       {total > rows.length && (
         <p className="mt-2 text-xs text-red-700">Les {num(rows.length)} plus récents sont affichés.</p>
       )}
-    </section>
+      </div>
+    </details>
   );
 }

@@ -48,8 +48,11 @@ function bucket(series: SeriesPoint[], weekly: boolean): Bar[] {
   return out;
 }
 
-/** Barres empilées par appareil, jour par jour (ou semaine par semaine). */
-export function StatsChart({ series, unit }: { series: SeriesPoint[]; unit: string }) {
+/**
+ * Barres jour par jour (ou semaine par semaine) : empilées par appareil, ou d'une seule
+ * couleur avec le seul total quand `single` est vrai.
+ */
+export function StatsChart({ series, unit, single }: { series: SeriesPoint[]; unit: string; single?: boolean }) {
   const [active, setActive] = useState<number | null>(null);
   const [width, setWidth] = useState(600);
   const plotRef = useRef<HTMLDivElement>(null);
@@ -114,10 +117,14 @@ export function StatsChart({ series, unit }: { series: SeriesPoint[]; unit: stri
                       opacity: active === null || active === i ? 1 : 0.45,
                     }}
                   >
-                    {shown.map((d) =>
-                      p[d] > 0 ? (
-                        <div key={d} className="min-h-0" style={{ flex: `${p[d]} 1 0%`, background: DEVICE_COLORS[d] }} />
-                      ) : null
+                    {single ? (
+                      <div className="flex-1" style={{ background: DEVICE_COLORS.desktop }} />
+                    ) : (
+                      shown.map((d) =>
+                        p[d] > 0 ? (
+                          <div key={d} className="min-h-0" style={{ flex: `${p[d]} 1 0%`, background: DEVICE_COLORS[d] }} />
+                        ) : null
+                      )
                     )}
                   </div>
                 </button>
@@ -139,16 +146,22 @@ export function StatsChart({ series, unit }: { series: SeriesPoint[]; unit: stri
                   ? `${fmtDay(current.date, { day: "numeric", month: "short" })} – ${fmtDay(current.end, { day: "numeric", month: "short", year: "numeric" })}`
                   : fmtDay(current.date, { weekday: "short", day: "numeric", month: "short", year: "numeric" })}
               </div>
-              {shown.map((d) => (
+              {!single && shown.map((d) => (
                 <div key={d} className="flex items-center gap-2 text-slate-600">
                   <span className="w-2 h-2 rounded-sm shrink-0" style={{ background: DEVICE_COLORS[d] }} />
                   {DEVICE_LABELS[d]}
                   <span className="ml-auto font-medium tabular-nums">{num(current[d])}</span>
                 </div>
               ))}
-              <div className="flex justify-between border-t border-slate-200 mt-1 pt-1 font-medium text-slate-900">
-                Total <span className="tabular-nums">{num(pointTotal(current))}</span>
-              </div>
+              {single ? (
+                <div className="text-slate-900">
+                  <span className="font-semibold tabular-nums">{num(pointTotal(current))}</span> {unit}
+                </div>
+              ) : (
+                <div className="flex justify-between border-t border-slate-200 mt-1 pt-1 font-medium text-slate-900">
+                  Total <span className="tabular-nums">{num(pointTotal(current))}</span>
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -177,7 +190,7 @@ export function StatsChart({ series, unit }: { series: SeriesPoint[]; unit: stri
 
       {/* Légende */}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-3 text-xs text-slate-600">
-        {shown.map((d) => (
+        {!single && shown.map((d) => (
           <span key={d} className="flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-sm" style={{ background: DEVICE_COLORS[d] }} /> {DEVICE_LABELS[d]}
           </span>

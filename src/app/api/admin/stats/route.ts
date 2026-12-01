@@ -23,8 +23,6 @@ export async function GET(request: Request) {
     posts,
     agg,
     pendingReviews,
-    recentReviewsRaw,
-    recentBooks,
     downloadRows,
     prevDownloads,
     topRaw,
@@ -45,22 +43,15 @@ export async function GET(request: Request) {
     firstPwa,
     errorRows,
     errorTotal,
+    firstDownload,
+    ignoredDownloads,
+    firstIgnored,
   ] = await Promise.all([
     prisma.book.count(),
     prisma.user.count(),
     prisma.post.count(),
     prisma.book.aggregate({ _sum: { downloadCount: true, viewCount: true } }),
     prisma.review.count({ where: { isApproved: false } }),
-    prisma.review.findMany({
-      orderBy: { createdAt: "desc" },
-      take: 5,
-      include: { book: { select: { title: true } } },
-    }),
-    prisma.book.findMany({
-      orderBy: { createdAt: "desc" },
-      take: 5,
-      select: { id: true, slug: true, title: true, author: true, isPublished: true },
-    }),
     // Téléchargements par jour et par navigateur : l'appareil, le système et le
     // navigateur se déduisent du User-Agent (y compris pour l'historique).
     // ("createdAt" est stocké en UTC sans fuseau : to_char évite tout décalage)
@@ -127,6 +118,10 @@ export async function GET(request: Request) {
       include: { book: { select: { title: true, slug: true } } },
     }),
     prisma.fileError.count(),
+    prisma.download.aggregate({ _min: { createdAt: true } }),
+    // Filtre anti-robots : demandes écartées, et premier jour où il a agi
+    prisma.dailyStat.aggregate({ where: { metric: "dl:ignored", day: { gte: from } }, _sum: { count: true } }),
+    prisma.dailyStat.aggregate({ where: { metric: "dl:ignored" }, _min: { day: true } }),
   ]);
 
   const downloads = downloadRows.map((r) => ({ ...r, device: deviceFromUA(r.ua) }));
@@ -182,27 +177,24 @@ export async function GET(request: Request) {
     downloadsTotal: agg._sum.downloadCount ?? 0,
     viewsTotal: agg._sum.viewCount ?? 0,
     pendingReviews,
-    recentBooks,
-    recentReviews: recentReviewsRaw.map((r) => ({
-      id: r.id,
-      bookTitle: r.book.title,
-      name: r.name ?? "Anonyme",
-      rating: r.rating,
-      comment: r.comment ?? "",
-      createdAt: r.createdAt.toISOString(),
-    })),
     days,
     period: {
       views: metric(seriesTotal(viewSeries), prevViews, viewsOk),
       reads: metric(seriesTotal(readSeries), prevReads, readsOk),
       readers: metric(readers[0]?.current ?? 0, readers[0]?.previous ?? 0, readsOk),
-      downloads: metric(seriesTotal(downloadSeries), prevDownloads),
+      // Pas de comparaison avec une période d'avant le filtre : elle compte des robots
+      downloads: metric(
+        seriesTotal(downloadSeries),
+        prevDownloads,
+        comparable(firstDownload._min.createdAt) && (!firstIgnored._min.day || firstIgnored._min.day <= prevFrom)
+      ),
       newUsers: metric(newUsers, prevUsers),
     },
     series: { views: viewSeries, reads: readSeries, downloads: downloadSeries },
     trackedSince: {
       views: firstView._min.day ? isoDay(firstView._min.day) : null,
       reads: firstRead._min.day ? isoDay(firstRead._min.day) : null,
+      downloads: firstDownload._min.createdAt ? isoDay(firstDownload._min.createdAt) : null,
     },
     mobile: {
       rows: mobileBreakdown(mobileEntries),
@@ -221,6 +213,10 @@ export async function GET(request: Request) {
       androidOpens: measured("pwa:android"),
       hintShown: measured("ios-banner:shown"),
       hintDismissed: measured("ios-banner:dismiss"),
+    },
+    downloadFilter: {
+      since: firstIgnored._min.day ? isoDay(firstIgnored._min.day) : null,
+      ignored: ignoredDownloads._sum.count ?? 0,
     },
     fileErrors: {
       total: errorTotal,

@@ -7,6 +7,7 @@ import { AuthProvider } from "@/components/auth/auth-modal";
 import { Analytics } from "@/components/analytics";
 import AndroidAppBanner from "@/components/android-app-banner";
 import HomeScreen from "@/components/home-screen";
+import { DownloadClickMarker } from "@/components/download-click-marker";
 import { getLocale, getServerI18n } from "@/i18n/server";
 import { brandName } from "@/i18n/format";
 import { getSiteSettings } from "@/lib/settings";
@@ -123,6 +124,7 @@ export default async function RootLayout({
 
         <AndroidAppBanner locale={locale} />
         <HomeScreen locale={locale} />
+        <DownloadClickMarker />
 
         {/* Google Analytics (si configuré) — exclu des pages /admin */}
         <Analytics gaId={settings.googleAnalyticsId} />

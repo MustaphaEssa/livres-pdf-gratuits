@@ -4,8 +4,8 @@ import { Fragment, type ReactNode } from "react";
 import { TrendingDown, TrendingUp } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { DEVICE_LABELS } from "@/lib/device";
-import type { Metric, MobileRow, MobileSystem, SeriesPoint, Share } from "@/lib/stats-types";
-import { DEVICE_COLORS, STACK } from "@/components/admin/stats-chart";
+import type { Metric, MobileRow, MobileSystem, Share } from "@/lib/stats-types";
+import { DEVICE_COLORS } from "@/components/admin/stats-chart";
 
 export const num = (n: number) => n.toLocaleString("fr-FR");
 
@@ -224,18 +224,6 @@ function Breakdown({
       </div>
     </div>
   );
-}
-
-/** Répartition par appareil de plusieurs mesures. */
-export function DeviceBreakdown({ rows }: { rows: { label: string; series: SeriesPoint[] }[] }) {
-  const segments: Segment[] = STACK.map((d) => ({
-    key: d,
-    label: DEVICE_LABELS[d],
-    color: DEVICE_COLORS[d],
-    values: rows.map(({ series }) => series.reduce((s, p) => s + p[d], 0)),
-  })).filter((s) => s.key !== "other" || s.values.some((v) => v));
-
-  return <Breakdown head="Appareil" columns={rows.map((r) => r.label)} bars={segments} rows={segments} />;
 }
 
 // Couleur fixe par système (jeu vérifié pour les daltoniens) ; l'application garde la sienne

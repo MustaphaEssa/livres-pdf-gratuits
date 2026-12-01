@@ -320,7 +320,7 @@ export default async function BookPage({ params }: BookPageProps) {
               </dl>
               <div className="actions">
                 {hasPdf && (
-                  <a className="btn btn-primary btn-lg" href={downloadHref} data-rate-trigger>
+                  <a className="btn btn-primary btn-lg" href={downloadHref} data-download={book.slug} data-rate-trigger>
                     <Icon d={I.download} /> {t.book.downloadPdf}
                   </a>
                 )}
@@ -475,7 +475,7 @@ export default async function BookPage({ params }: BookPageProps) {
                         <span>{book.pdfSize ? formatFileSize(book.pdfSize) : ""}</span>
                       </div>
                       <p>{t.book.pdfOffline}</p>
-                      <a className="btn btn-primary btn-xl" href={downloadHref} data-rate-trigger>
+                      <a className="btn btn-primary btn-xl" href={downloadHref} data-download={book.slug} data-rate-trigger>
                         <Icon d={I.download} /> {t.book.downloadPdf}
                       </a>
                     </div>
