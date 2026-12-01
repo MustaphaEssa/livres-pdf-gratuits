@@ -1011,6 +1011,8 @@
     .book-hero { gap: 20px; padding-top: 24px; }
     .book-hero-cover { width: 46%; max-width: 150px; }
     .arch-door { inset: -12px -10px -10px; }
+    /* « Lire en ligne » dès le premier écran : les chiffres passent sous les boutons */
+    .book-hero .tile-list { order: 1; }
   }
   @media (prefers-reduced-motion: reduce) {
     .book-action-bar { transition: none; }
