@@ -174,7 +174,7 @@ function Comparison({ stats }: { stats: DashboardStats }) {
           const since = stats.trackedSince[m.key];
           return `${m.label.toLowerCase()} ${since ? shortDay(since) : "aucune donnée"}`;
         }).join(" · ")}
-        . Les jours sont comptés en heure UTC.
+        {" — "}jours comptés en heure UTC.
       </p>
     </section>
   );
