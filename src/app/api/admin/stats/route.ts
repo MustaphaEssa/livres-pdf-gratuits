@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth-server";
 import prisma from "@/lib/db";
 import { browserFromUA, deviceFromUA, mobileOsFromUA, osFromUA, type MobileOs } from "@/lib/device";
-import { buildSeries, isoDay, mobileBreakdown, periodFrom, seriesTotal, toShares, type MobileEntry } from "@/lib/stats";
+import { buildSeries, isoDay, mobileBreakdown, periodFrom, periodTotals, seriesTotal, toShares, type MobileEntry } from "@/lib/stats";
 import type { DashboardStats, FileErrorRow, Metric } from "@/lib/stats-types";
 import type { MeasureEvent } from "@/lib/measure-events";
 
@@ -46,6 +46,9 @@ export async function GET(request: Request) {
     firstDownload,
     ignoredDownloads,
     firstIgnored,
+    viewDays,
+    readDays,
+    downloadDays,
   ] = await Promise.all([
     prisma.book.count(),
     prisma.user.count(),
@@ -122,6 +125,13 @@ export async function GET(request: Request) {
     // Filtre anti-robots : demandes écartées, et premier jour où il a agi
     prisma.dailyStat.aggregate({ where: { metric: "dl:ignored", day: { gte: from } }, _sum: { count: true } }),
     prisma.dailyStat.aggregate({ where: { metric: "dl:ignored" }, _min: { day: true } }),
+    // Totaux par jour depuis le début : tableau de comparaison des périodes
+    prisma.dailyStat.groupBy({ by: ["day"], where: { metric: "view" }, _sum: { count: true } }),
+    prisma.readingSession.groupBy({ by: ["day"], _count: { _all: true } }),
+    prisma.$queryRaw<{ day: string; count: number }[]>`
+      SELECT to_char("createdAt", 'YYYY-MM-DD') AS day, COUNT(*)::int AS count
+      FROM "Download"
+      GROUP BY 1`,
   ]);
 
   const downloads = downloadRows.map((r) => ({ ...r, device: deviceFromUA(r.ua) }));
@@ -191,6 +201,11 @@ export async function GET(request: Request) {
       newUsers: metric(newUsers, prevUsers),
     },
     series: { views: viewSeries, reads: readSeries, downloads: downloadSeries },
+    comparison: {
+      views: periodTotals(viewDays.map((r) => ({ day: isoDay(r.day), count: r._sum.count ?? 0 }))),
+      reads: periodTotals(readDays.map((r) => ({ day: isoDay(r.day), count: r._count._all }))),
+      downloads: periodTotals(downloadDays),
+    },
     trackedSince: {
       views: firstView._min.day ? isoDay(firstView._min.day) : null,
       reads: firstRead._min.day ? isoDay(firstRead._min.day) : null,

@@ -5,7 +5,7 @@ import { BookOpenText, CheckCircle2, Clock, FileText, Radio, Users } from "lucid
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { StatsChart } from "@/components/admin/stats-chart";
-import { BarList, PeriodPicker, StatTile, duration, languageName, num } from "@/components/admin/stats-ui";
+import { BarList, PeriodPicker, StatTile, duration, languageName, num, periodRange } from "@/components/admin/stats-ui";
 import { usePeriodStats } from "@/components/admin/use-period-stats";
 import { DEVICE_LABELS } from "@/lib/device";
 import type { ReaderStats } from "@/lib/stats-types";
@@ -36,7 +36,8 @@ export default function AdminReadersPage() {
           <h1 className="text-2xl font-bold text-slate-900">Lecteurs</h1>
           <p className="text-slate-600">
             Lecture en ligne
-            {stats?.trackedSince ? `, mesurée depuis le ${day(stats.trackedSince)}` : ""}
+            {stats && `, ${periodRange(stats.series)}`}
+            {stats?.trackedSince ? ` (mesurée depuis le ${day(stats.trackedSince)})` : ""}
           </p>
         </div>
         <PeriodPicker days={days} onChange={setDays} />
@@ -185,14 +186,14 @@ export default function AdminReadersPage() {
         <CardHeader className={HEAD}>
           <CardTitle>Lecteurs avec un compte</CardTitle>
           <p className="text-xs text-slate-500">
-            Les 50 derniers actifs, toutes périodes (lectures enregistrées dans leur compte)
+            Actifs sur la période, 50 au plus (lectures enregistrées dans leur compte)
           </p>
         </CardHeader>
         <CardContent className={BODY}>
           {!stats ? (
             waiting
           ) : stats.accounts.length === 0 ? (
-            <p className="py-4 text-center text-sm text-slate-500">Aucun compte n&apos;a encore de lecture enregistrée</p>
+            <p className="py-4 text-center text-sm text-slate-500">Aucun compte n&apos;a lu sur cette période</p>
           ) : (
             <ul className="divide-y divide-slate-100">
               {stats.accounts.map((a) => (

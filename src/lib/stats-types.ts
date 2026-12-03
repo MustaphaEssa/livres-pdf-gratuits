@@ -40,6 +40,16 @@ export interface FileErrorRow {
   lastAt: string;
 }
 
+/** Totaux d'une même mesure pour chaque période, afin de les comparer d'un coup d'œil */
+export interface PeriodTotals {
+  today: number;
+  d7: number;
+  d30: number;
+  d90: number;
+  d365: number;
+  all: number;
+}
+
 export interface DashboardStats {
   books: number;
   users: number;
@@ -50,6 +60,7 @@ export interface DashboardStats {
   days: number;
   period: { views: Metric; reads: Metric; readers: Metric; downloads: Metric; newUsers: Metric };
   series: { views: SeriesPoint[]; reads: SeriesPoint[]; downloads: SeriesPoint[] };
+  comparison: { views: PeriodTotals; reads: PeriodTotals; downloads: PeriodTotals };
   /** Premier jour mesuré (null = aucune donnée encore) */
   trackedSince: { views: string | null; reads: string | null; downloads: string | null };
   /** Android et iOS ; `viewsSince` = premier jour où les vues sont détaillées par système */

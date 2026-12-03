@@ -28,6 +28,16 @@ export function languageName(code: string): string {
   }
 }
 
+/** « du 4 nov. au 3 déc. 2026 » : les dates réellement comptées dans les chiffres affichés. */
+export function periodRange(series: { date: string }[]): string {
+  const fmt = (iso: string, year?: "numeric") =>
+    new Date(`${iso}T00:00:00Z`).toLocaleDateString("fr-FR", { timeZone: "UTC", day: "numeric", month: "short", year });
+  const first = series[0]?.date;
+  const last = series[series.length - 1]?.date;
+  if (!first || !last) return "";
+  return `du ${fmt(first, first.slice(0, 4) === last.slice(0, 4) ? undefined : "numeric")} au ${fmt(last, "numeric")}`;
+}
+
 export function PeriodPicker({ days, onChange }: { days: number; onChange: (days: number) => void }) {
   return (
     <Segmented

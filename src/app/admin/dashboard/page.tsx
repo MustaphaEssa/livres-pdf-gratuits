@@ -7,7 +7,7 @@ import { ChevronDown, ChevronRight, Info, Star, TrendingDown, TrendingUp } from 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { StatsChart, STACK, pointTotal } from "@/components/admin/stats-chart";
-import { BarList, MobileBreakdown, PeriodPicker, languageName, num } from "@/components/admin/stats-ui";
+import { BarList, MobileBreakdown, PeriodPicker, languageName, num, periodRange } from "@/components/admin/stats-ui";
 import { usePeriodStats } from "@/components/admin/use-period-stats";
 import { BannerStats, HomeScreenStats } from "@/components/admin/install-stats";
 import { FileErrorsCard } from "@/components/admin/file-errors-card";
@@ -114,6 +114,125 @@ function Fold({ title, hint, children }: { title: string; hint: string; children
   );
 }
 
+const COLUMNS = [
+  { key: "today", label: "Auj.", days: 1 },
+  { key: "d7", label: "7 j", days: 7 },
+  { key: "d30", label: "30 j", days: 30 },
+  { key: "d90", label: "90 j", days: 90 },
+  { key: "d365", label: "1 an", days: 365 },
+  { key: "all", label: "Tout", days: 0 },
+] as const;
+
+/** Toutes les périodes côte à côte : montre pourquoi deux périodes peuvent donner le même total. */
+function Comparison({ stats }: { stats: DashboardStats }) {
+  return (
+    <section aria-labelledby="comparison" className="rounded-xl border border-slate-200 bg-white p-3 sm:p-5">
+      <h2 id="comparison" className="font-semibold text-slate-900">
+        Comparer les périodes
+      </h2>
+      <div className="mt-2 overflow-x-auto">
+        <table className="w-full text-right text-xs tabular-nums sm:text-sm">
+          <thead>
+            <tr className="text-slate-500">
+              <th scope="col">
+                <span className="sr-only">Mesure</span>
+              </th>
+              {COLUMNS.map((c) => (
+                <th
+                  key={c.key}
+                  scope="col"
+                  className={`px-1 py-1 font-medium sm:px-2 ${c.days === stats.days ? "bg-blue-50 text-slate-900" : ""}`}
+                >
+                  {c.label}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {METRICS.map((m) => (
+              <tr key={m.key} className="border-t border-slate-100">
+                <th scope="row" className="py-1.5 pr-1 text-left font-normal text-slate-700">
+                  <span className="sm:hidden">{m.short}</span>
+                  <span className="hidden sm:inline">{m.label}</span>
+                </th>
+                {COLUMNS.map((c) => (
+                  <td
+                    key={c.key}
+                    className={`px-1 py-1.5 text-slate-900 sm:px-2 ${c.days === stats.days ? "bg-blue-50 font-semibold" : ""}`}
+                  >
+                    {num(stats.comparison[m.key][c.key])}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-2 text-xs text-slate-500">
+        Début des mesures :{" "}
+        {METRICS.map((m) => {
+          const since = stats.trackedSince[m.key];
+          return `${m.label.toLowerCase()} ${since ? shortDay(since) : "aucune donnée"}`;
+        }).join(" · ")}
+        . Les jours sont comptés en heure UTC.
+      </p>
+    </section>
+  );
+}
+
+/** Le détail des trois mesures, du jour le plus récent au plus ancien (jours vides masqués). */
+function DailyTable({ stats }: { stats: DashboardStats }) {
+  const rows = stats.series.views
+    .map((p, i) => ({ date: p.date, counts: METRICS.map((m) => pointTotal(stats.series[m.key][i])) }))
+    .filter((r) => r.counts.some((c) => c > 0))
+    .reverse();
+  if (rows.length === 0) return <p className="py-4 text-center text-sm text-slate-500">Rien sur cette période</p>;
+  return (
+    <div className="max-h-96 overflow-auto">
+      <table className="w-full text-right text-sm tabular-nums">
+        <thead className="sticky top-0 bg-white text-xs text-slate-500">
+          <tr>
+            <th scope="col" className="py-1 text-left font-medium">
+              Jour
+            </th>
+            {METRICS.map((m) => (
+              <th key={m.key} scope="col" className="py-1 pl-2 font-medium">
+                {m.short}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.date} className="border-t border-slate-100">
+              <th scope="row" className="py-1 text-left font-normal text-slate-700">
+                {shortDay(r.date)}
+              </th>
+              {r.counts.map((c, i) => (
+                <td key={METRICS[i].key} className="py-1 pl-2 text-slate-900">
+                  {num(c)}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+        <tfoot className="sticky bottom-0 bg-white font-semibold text-slate-900">
+          <tr className="border-t border-slate-300">
+            <th scope="row" className="py-1 text-left">
+              Total
+            </th>
+            {METRICS.map((m) => (
+              <td key={m.key} className="py-1 pl-2">
+                {num(stats.period[m.key].total)}
+              </td>
+            ))}
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  );
+}
+
 export default function AdminDashboard() {
   const { t } = useI18n();
   const { stats, days, setDays, loading, error } = usePeriodStats<DashboardStats>("/api/admin/stats");
@@ -140,7 +259,10 @@ export default function AdminDashboard() {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h1 className="text-2xl font-bold text-slate-900">{t.admin.dashboard}</h1>
-            <p className="text-slate-600">{PERIOD_LABELS[days]}</p>
+            <p className="text-slate-600">
+              {PERIOD_LABELS[days]}
+              {stats && `, ${periodRange(stats.series.views)}`}
+            </p>
           </div>
           <PeriodPicker days={days} onChange={setDays} />
         </div>
@@ -193,6 +315,8 @@ export default function AdminDashboard() {
               </p>
             )}
           </div>
+
+          {stats && <Comparison stats={stats} />}
 
           <Card className="min-w-0">
             <CardHeader className={HEAD}>
@@ -261,6 +385,9 @@ export default function AdminDashboard() {
           {/* Détails, repliés */}
           <div className="space-y-3">
             <h2 className="text-sm font-semibold text-slate-700">Plus de détails</h2>
+            <Fold title="Chiffres jour par jour" hint="Le total en bas est celui affiché en haut">
+              {!stats ? waiting : <DailyTable stats={stats} />}
+            </Fold>
             <Fold title="Android et iOS" hint="Téléphones, tablettes et application">
               {!stats ? (
                 waiting

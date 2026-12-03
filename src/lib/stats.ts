@@ -2,7 +2,7 @@
 import { createHash } from "crypto";
 import prisma from "@/lib/db";
 import { DEVICES, mobileOsFromUA, type Device, type MobileOs } from "@/lib/device";
-import type { DeviceCounts, MobileRow, SeriesPoint, Share } from "@/lib/stats-types";
+import type { DeviceCounts, MobileRow, PeriodTotals, SeriesPoint, Share } from "@/lib/stats-types";
 
 const DAY = 24 * 60 * 60 * 1000;
 const PERIODS = [7, 30, 90, 365];
@@ -48,6 +48,22 @@ export function buildSeries(
 
 export const seriesTotal = (series: SeriesPoint[]) =>
   series.reduce((s, p) => s + p.desktop + p.mobile + p.tablet + p.app + p.other, 0);
+
+/** Totaux d'aujourd'hui, de chaque période proposée et depuis le début, à partir de totaux par jour. */
+export function periodTotals(rows: { day: string; count: number }[]): PeriodTotals {
+  const since = (days: number) => {
+    const first = isoDay(new Date(utcToday().getTime() - (days - 1) * DAY));
+    return rows.reduce((s, r) => (r.day >= first ? s + r.count : s), 0);
+  };
+  return {
+    today: since(1),
+    d7: since(7),
+    d30: since(30),
+    d90: since(90),
+    d365: since(365),
+    all: rows.reduce((s, r) => s + r.count, 0),
+  };
+}
 
 /** Totaux par libellé, du plus grand au plus petit ; au-delà de `max`, regroupés en « Autres ». */
 export function toShares(rows: { name: string; count: number }[], max = 6): Share[] {

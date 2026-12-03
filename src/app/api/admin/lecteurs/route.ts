@@ -68,7 +68,7 @@ export async function GET(request: Request) {
         distinct: ["visitor"],
         select: { visitor: true },
       }),
-      // Comptes qui lisent (toutes périodes : positions enregistrées dans le compte)
+      // Comptes actifs sur la période (leurs compteurs de livres couvrent tout leur historique)
       prisma.$queryRaw<
         {
           id: string;
@@ -93,6 +93,7 @@ export async function GET(request: Request) {
         JOIN "User" u ON u.id = r."userId"
         JOIN "Book" b ON b.id = r."bookId"
         GROUP BY u.id
+        HAVING MAX(r."readAt") >= ${from}
         ORDER BY "lastReadAt" DESC
         LIMIT 50`,
     ]);
