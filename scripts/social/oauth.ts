@@ -54,7 +54,7 @@ export function authorizationUrl(network: OAuthNetwork, state: string): string {
   url.searchParams.set("response_type", "code");
   url.searchParams.set(
     "scope",
-    network === "pinterest" ? "boards:read,pins:read,pins:write" : "user.info.basic,video.upload"
+    network === "pinterest" ? "boards:read,boards:write,pins:read,pins:write" : "user.info.basic,video.upload"
   );
   url.searchParams.set("state", state);
   return url.toString();
@@ -76,7 +76,7 @@ async function requestTokens(network: OAuthNetwork, grant: Record<string, string
   }
   const res = await fetch(
     network === "pinterest"
-      ? "https://api.pinterest.com/v5/oauth/token"
+      ? `${process.env.PINTEREST_API_URL || "https://api.pinterest.com/v5"}/oauth/token` // Sandbox : jetons distincts
       : "https://open.tiktokapis.com/v2/oauth/token/",
     { method: "POST", headers, body }
   );
