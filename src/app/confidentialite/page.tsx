@@ -28,7 +28,7 @@ export default async function PrivacyPage() {
           <h1 className="text-3xl font-bold text-slate-900 dark:text-white mb-2">
             Politique de confidentialité
           </h1>
-          <p className="text-sm text-slate-500 mb-8">Dernière mise à jour : novembre 2026</p>
+          <p className="text-sm text-slate-500 mb-8">Dernière mise à jour : décembre 2026</p>
 
           <div className="space-y-6 text-slate-700 dark:text-slate-300 leading-relaxed">
             <section>
@@ -77,6 +77,31 @@ export default async function PrivacyPage() {
                 <a className="text-amber-600 hover:underline" href="https://www.aboutads.info" target="_blank" rel="noopener noreferrer">www.aboutads.info</a>.
                 Les fournisseurs tiers et réseaux publicitaires peuvent également diffuser des
                 annonces sur ce site.
+              </p>
+            </section>
+
+            <section>
+              <h2 className="text-xl font-semibold text-slate-900 dark:text-white mb-2">5 bis. Publicité dans l&apos;application Android (Google AdMob)</h2>
+              <p>
+                L&apos;application Android « PDF Books Reader &amp; Audiobooks » affiche des annonces
+                fournies par <strong>Google AdMob</strong>. Pour les afficher et les mesurer, AdMob
+                peut collecter l&apos;identifiant publicitaire de l&apos;appareil, l&apos;adresse IP, des
+                informations techniques sur l&apos;appareil, une position approximative et les
+                interactions avec les annonces, selon la{" "}
+                <a className="text-amber-600 hover:underline" href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">politique de confidentialité de Google</a>.
+                Dans l&apos;Espace économique européen, au Royaume-Uni et en Suisse, votre
+                consentement est demandé au premier lancement et peut être modifié à tout moment
+                dans les réglages de l&apos;application. Vous pouvez aussi réinitialiser ou supprimer
+                votre identifiant publicitaire dans les paramètres Android.
+              </p>
+              <p className="mt-2" lang="en">
+                <strong>Android app (English).</strong> The PDF Books Reader &amp; Audiobooks app
+                shows ads provided by Google AdMob. To serve and measure them, AdMob may collect
+                the device advertising ID, IP address, technical device information, approximate
+                location and ad interactions, under Google&apos;s privacy policy. In the EEA, the UK
+                and Switzerland, your consent is asked at first launch and can be changed at any
+                time in the app settings. You can reset or delete your advertising ID in Android
+                settings.
               </p>
             </section>
 
