@@ -88,7 +88,7 @@ Crane was born after the Civil War and had never seen a battle when the book cam
   },
   {
     slug: "the-call-of-the-wild-jack-london",
-    text: `The Call of the Wild is Jack London's adventure story told from the side of a dog. Buck, half St. Bernard and half Scotch shepherd, lives comfortably on a judge's estate in California. In 1897 the Klondike gold rush is on, strong dogs are suddenly worth money, and a gardener's helper sells him.
+    text: `The Call of the Wild is Jack London's adventure story told from the side of a dog. Buck, half Saint Bernard and half Scotch shepherd, lives comfortably on a judge's estate in California. In 1897 the Klondike gold rush is on, strong dogs are suddenly worth money, and a gardener's helper sells him.
 
 Buck learns fast, from a man with a club and from dogs that kill. He pulls sleds over frozen trails, fights the lead dog Spitz for his place and passes from one owner to another, some fair, some foolish. Then he meets John Thornton, the first man he loves. But at night something in the forest keeps calling him.
 
