@@ -66,7 +66,10 @@ export async function middleware(request: NextRequest) {
   return withLocale(request, DEFAULT_LOCALE);
 }
 
-const BOT_UA = /bot|crawl|spider|slurp|facebookexternalhit|embedly|preview|lighthouse/i;
+// Robots de Google sans « bot » dans leur nom : Google-InspectionTool (Search Console),
+// GoogleOther, Mediapartners-Google. Pas « google » seul : l'application Google sur Android
+// s'annonce « GoogleApp/… » et ses lecteurs sont de vrais visiteurs.
+const BOT_UA = /bot|crawl|spider|slurp|inspectiontool|googleother|mediapartners|facebookexternalhit|embedly|preview|lighthouse/i;
 
 /**
  * Langue vers laquelle rediriger une page française :
@@ -86,7 +89,11 @@ function preferredLocale(request: NextRequest): string {
 
   const chosen = request.cookies.get(LOCALE_COOKIE)?.value;
   if (isLocale(chosen)) return chosen;
-  return localeFromAcceptLanguage(h.get("accept-language"));
+  // Sans en-tête de langue (outils, robots non déclarés), on reste sur la page demandée :
+  // une redirection vers /en enverrait vers une fiche en noindex.
+  const accept = h.get("accept-language");
+  if (!accept) return DEFAULT_LOCALE;
+  return localeFromAcceptLanguage(accept);
 }
 
 function withLocale(request: NextRequest, locale: string, rewriteTo?: URL) {

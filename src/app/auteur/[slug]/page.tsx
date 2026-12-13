@@ -2,7 +2,8 @@ import Link from "@/i18n/navigation";
 import { getServerI18n } from "@/i18n/server";
 import { localizePath } from "@/i18n/config";
 import { fmt, plural } from "@/i18n/format";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
+import { AUTHOR_REDIRECTS } from "@/lib/author-redirects";
 import DesignHeader from "@/components/design/header";
 import DesignFooter from "@/components/design/footer";
 import MobileTabbar from "@/components/design/mobile-tabbar";
@@ -58,7 +59,12 @@ export default async function AuthorPage({ params, searchParams }: AuthorPagePro
     getBooksByAuthorSlug(slug, page),
     getCategoriesWithCounts(),
   ]);
-  if (!authorName || total === 0) notFound();
+  if (!authorName || total === 0) {
+    // Ancienne page d'auteur (nom corrigé ou fusionné) : redirection 301 vers la nouvelle
+    const target = AUTHOR_REDIRECTS[slug];
+    if (target) permanentRedirect(localizePath(locale, `/auteur/${target}`));
+    notFound();
+  }
 
   const author = await getAuthorInfo(slug, authorName, locale);
 

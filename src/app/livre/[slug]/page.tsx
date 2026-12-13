@@ -46,6 +46,9 @@ import { seoMessages } from "@/i18n/seo-messages";
 import { seoContent, fill } from "@/i18n/seo-content";
 import type { Metadata } from "next";
 
+/** Seuil d'affichage du compteur de téléchargements sur la fiche. */
+const MIN_SHOWN_DOWNLOADS = 20;
+
 interface BookPageProps {
   params: Promise<{ slug: string }>;
 }
@@ -326,10 +329,14 @@ export default async function BookPage({ params }: BookPageProps) {
                     <dd>{book.pageCount ?? "—"}</dd>
                   </div>
                 )}
-                <div className="tile">
-                  <dt>{t.book.downloads}</dt>
-                  <dd>{formatNumber(locale, book.downloadCount)}</dd>
-                </div>
+                {/* Un compteur à 1 ou 2 donne l'impression d'un site vide : sous le seuil,
+                    la tuile disparaît (les autres tuiles prennent la place). */}
+                {book.downloadCount >= MIN_SHOWN_DOWNLOADS && (
+                  <div className="tile">
+                    <dt>{t.book.downloads}</dt>
+                    <dd>{formatNumber(locale, book.downloadCount)}</dd>
+                  </div>
+                )}
               </dl>
               {/* La lecture en ligne passe avant le téléchargement */}
               <div className="actions">
