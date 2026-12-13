@@ -9,6 +9,9 @@
  * - descriptionSource = « editorial » (+ « |<URL Wikipédia> » si un résumé Wikipédia
  *   existait, pour que le calcul de popularité garde ses vues) : fetch-book-summaries et
  *   reject-bad-summaries ignorent ces fiches, aucun lien d'attribution n'est affiché.
+ * - `wrongWiki: true` sur une fiche : l'article Wikipédia lié n'était pas le bon. Le lien est
+ *   oublié et ses visites sont retirées du score de popularité (même formule que
+ *   compute-popularity.mjs pour un livre sans article).
  */
 import { PrismaClient } from "@prisma/client";
 import { writeFileSync, existsSync } from "node:fs";
@@ -24,7 +27,7 @@ const prisma = new PrismaClient();
 
 const books = await prisma.book.findMany({
   where: { slug: { in: descriptions.map((d) => d.slug) } },
-  select: { id: true, slug: true, title: true, description: true, descriptionSource: true },
+  select: { id: true, slug: true, title: true, description: true, descriptionSource: true, popularity: true, popularityData: true, downloadCount: true },
 });
 const bySlug = new Map(books.map((b) => [b.slug, b]));
 const missing = descriptions.filter((d) => !bySlug.has(d.slug)).map((d) => d.slug);
@@ -34,19 +37,38 @@ const backupPath = existsSync("/home/vcp") ? `/home/vcp/desc-backup-${batch}.jso
 if (APPLY && !existsSync(backupPath)) {
   writeFileSync(
     backupPath,
-    JSON.stringify(books.map(({ slug, description, descriptionSource }) => ({ slug, description, descriptionSource })), null, 2)
+    JSON.stringify(books.map(({ slug, description, descriptionSource, popularity, popularityData }) => ({ slug, description, descriptionSource, popularity, popularityData })), null, 2)
   );
   console.log(`Sauvegarde : ${backupPath}`);
+}
+
+// Maximums servant à recalculer le score des fiches `wrongWiki`
+let max = null;
+if (descriptions.some((d) => d.wrongWiki)) {
+  const all = await prisma.book.findMany({ select: { popularityData: true, downloadCount: true } });
+  max = { gut: 1, ia: 1, site: 1 };
+  for (const b of all) {
+    max.gut = Math.max(max.gut, b.popularityData?.gut ?? 0);
+    max.ia = Math.max(max.ia, b.popularityData?.ia ?? 0);
+    max.site = Math.max(max.site, b.downloadCount);
+  }
+}
+const norm = (v, m) => Math.log10(1 + (v ?? 0)) / Math.log10(1 + m);
+function withoutWiki(b) {
+  const { wiki: _wiki, ...data } = b.popularityData ?? {};
+  const score = 0.85 * Math.max(norm(data.gut, max.gut), norm(data.ia, max.ia)) + 0.05 * norm(b.downloadCount, max.site);
+  return { popularityData: data, popularity: Math.round(score * 10000) / 10000 };
 }
 
 let n = 0;
 for (const d of descriptions) {
   const b = bySlug.get(d.slug);
   if (!b) continue;
-  const wiki = b.descriptionSource?.match(/https?:\/\/\S+/)?.[0];
+  const wiki = d.wrongWiki ? null : b.descriptionSource?.match(/https?:\/\/\S+/)?.[0];
+  const score = d.wrongWiki ? withoutWiki(b) : {};
   const source = wiki ? `editorial|${wiki}` : "editorial";
-  console.log(`${APPLY ? "✓" : "→"} ${b.title.slice(0, 60)}  (${d.text.split(/\s+/).length} mots)`);
-  if (APPLY) await prisma.book.update({ where: { id: b.id }, data: { description: d.text.trim(), descriptionSource: source } });
+  console.log(`${APPLY ? "✓" : "→"} ${b.title.slice(0, 60)}  (${d.text.split(/\s+/).length} mots)${d.wrongWiki ? `  popularité ${b.popularity} → ${score.popularity}` : ""}`);
+  if (APPLY) await prisma.book.update({ where: { id: b.id }, data: { description: d.text.trim(), descriptionSource: source, ...score } });
   n++;
 }
 console.log(`${n} description(s) ${APPLY ? "appliquée(s)" : "à appliquer (aperçu)"}.`);
