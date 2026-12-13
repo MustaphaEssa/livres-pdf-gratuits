@@ -11,6 +11,7 @@ import type { Locale } from "@/i18n/config";
 import { fmt, intlLocale } from "@/i18n/format";
 import { formatAuthorName } from "@/lib/utils";
 import { detectLanguage } from "@/lib/text-language";
+import { BOOK_TRANSLATIONS } from "@/i18n/book-translations";
 
 // « victor hugo » → « Victor Hugo » (noms saisis tout en minuscules à l'import)
 function displayAuthor(raw: string): string {
@@ -57,6 +58,7 @@ export function isUsefulDescription(desc: string | null | undefined): desc is st
 }
 
 interface StoredDescription {
+  slug?: string;
   description?: string | null;
   descriptionSource?: string | null;
   language?: string | null;
@@ -79,6 +81,8 @@ function descriptionLanguage(text: string, book: StoredDescription): string | nu
  * ET dans la langue de la page ; sinon null (la page utilise autoDescription).
  */
 export function pageDescription(locale: Locale, book: StoredDescription): string | null {
+  const translated = book.slug && BOOK_TRANSLATIONS[book.slug]?.[locale];
+  if (translated) return translated;
   const text = book.description;
   return isUsefulDescription(text) && descriptionLanguage(text, book) === locale ? text : null;
 }

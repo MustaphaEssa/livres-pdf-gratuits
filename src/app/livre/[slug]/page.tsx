@@ -89,14 +89,19 @@ export async function generateMetadata({ params }: BookPageProps): Promise<Metad
 /**
  * « {Titre} - {Auteur} | Télécharger PDF gratuit » en 60 caractères max :
  * sans l'auteur si trop long, puis titre raccourci au dernier mot entier.
+ * Avec l'auteur, on tolère 63 caractères : mieux vaut un suffixe rogné par Google
+ * qu'un titre sans auteur.
  */
 function bookSeoTitle(title: string, author: string, suffix: string): string {
   const name = formatAuthorName(author);
   // Titre principal sans sous-titre : « Madame Bovary: mœurs de province » → « Madame Bovary »
   const main = title.split(/\s*[:;/(\[]\s*|\s+[-–—]\s+/)[0].trim();
-  const candidates = [
+  const withAuthor = [
     name && `${title} - ${name} | ${suffix}`,
     name && main.length >= 3 && main !== title && `${main} - ${name} | ${suffix}`,
+  ].find((c): c is string => !!c && c.length <= 63);
+  if (withAuthor) return withAuthor;
+  const candidates = [
     `${title} | ${suffix}`,
     main.length >= 3 && `${main} | ${suffix}`,
   ];

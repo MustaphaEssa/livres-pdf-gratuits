@@ -1,10 +1,31 @@
 import type { NextConfig } from "next";
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://livrespdfgratuits.com";
+
 const nextConfig: NextConfig = {
   // Ne pas annoncer la techno du serveur (en-tête « x-powered-by: Next.js »)
   poweredByHeader: false,
+  async redirects() {
+    return [
+      {
+        // Le middleware (www → sans www) ne voit pas /uploads : sans cette règle, chaque
+        // fichier existait aussi en www.
+        source: "/uploads/:path*",
+        has: [{ type: "host", value: `www.${new URL(SITE_URL).host}` }],
+        destination: `${SITE_URL}/uploads/:path*`,
+        statusCode: 301,
+      },
+    ];
+  },
   async headers() {
     return [
+      {
+        // PDF et EPUB d'un livre : la page de référence pour Google est la fiche. Ici et pas
+        // seulement dans la route /uploads, car Next sert directement (sans passer par
+        // elle) les fichiers présents au démarrage.
+        source: "/uploads/books/:slug.(pdf|epub)",
+        headers: [{ key: "Link", value: `<${SITE_URL}/livre/:slug>; rel="canonical"` }],
+      },
       {
         // HTTPS imposé au navigateur pendant 1 an (HSTS)
         source: "/:path*",
