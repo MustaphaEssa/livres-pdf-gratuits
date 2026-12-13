@@ -213,6 +213,40 @@ export function catalogSize(): number | null {
   return CATALOG ? CATALOG.length : null;
 }
 
+// ---------------------------------------------------------------- auteurs du catalogue
+
+/** Auteurs principaux d'un ouvrage : « Nom, Prénom, dates » SANS rôle entre crochets
+ *  (traducteur, éditeur, illustrateur, préfacier… ne sont pas les auteurs du livre). */
+function mainAuthors(authors: string): string[] {
+  return authors.split(";").map((a) => a.trim()).filter((a) => a && !/\[[^\]]+\]\s*$/.test(a));
+}
+
+/** « Lytton, Edward Bulwer Lytton, Baron, 1803-1873 » → « Edward Bulwer Lytton Lytton » ; « Homer, 751? BCE-… » → « Homer ». */
+function catalogAuthorName(entry: string): string {
+  const parts = entry
+    .replace(/,?\s*(active\s+)?(ca\.\s*)?-?\d[\d?]*\s*(BCE)?\s*-?\s*[\d?]*\s*(BCE)?\s*$/, "")
+    .split(",")
+    .map((p) => p.trim())
+    .filter(Boolean);
+  return parts.length >= 2 ? `${parts[1]} ${parts[0]}` : parts[0] ?? entry;
+}
+
+/**
+ * La personne demandée est-elle cette entrée du catalogue ? Comparaison par MOTS entiers,
+ * sur une seule personne à la fois : « Alger » n'est ni « Algernon » ni « Swinburne », et
+ * « Henry James » n'est pas « Dawson, William James ». `strict` exige tous les prénoms.
+ */
+function isSamePerson(requested: string, entry: string, strict: boolean): boolean {
+  const req = norm(requested.replace(/\d{3,4}/g, "")).split(" ").filter(Boolean);
+  const sn = surname(requested).split(" ").pop() ?? "";
+  const words = new Set(norm(entry).split(" "));
+  const family = new Set(norm(entry.split(",")[0]).split(" "));
+  if (!sn || !words.has(sn) || !req.some((t) => family.has(t))) return false;
+  const others = req.filter((t) => t.length > 2 && t !== sn);
+  if (!others.length) return true;
+  return strict ? others.every((t) => words.has(t)) : others.some((t) => words.has(t));
+}
+
 // Recherche les ouvrages d'un auteur (français, texte) dans le catalogue Gutenberg.
 export async function searchGutenbergAuthor(
   author: string,
@@ -220,16 +254,11 @@ export async function searchGutenbergAuthor(
   lang: GutenbergLang = "fr"
 ): Promise<GutenbergRow[]> {
   const cat = (await loadCatalog()).filter((r) => hasLang(r, lang));
-  const sn = surname(author);
-  const full = norm(author);
-  if (!sn) return [];
-  const hits = cat.filter((r) => {
-    const a = norm(r.authors);
-    // match sur le nom de famille + au moins un autre token du nom demandé
-    if (!a.includes(sn)) return false;
-    const otherTokens = full.split(" ").filter((t) => t.length > 2 && t !== sn);
-    return otherTokens.length === 0 || otherTokens.some((t) => a.includes(t));
-  });
+  if (!surname(author)) return [];
+  const search = (strict: boolean) =>
+    cat.filter((r) => mainAuthors(r.authors).some((e) => isSamePerson(author, e, strict)));
+  let hits = search(true);
+  if (!hits.length) hits = search(false);
   // Dédoublonne par titre normalisé, limite
   const seen = new Set<string>();
   const out: GutenbergRow[] = [];
@@ -254,10 +283,10 @@ export async function suggestGutenbergAuthors(
   const counts = new Map<string, number>();
   for (const r of cat) {
     // 1er auteur du champ (format "Nom, Prénom, dates; …")
-    const first = r.authors.split(";")[0]?.trim();
+    const first = mainAuthors(r.authors)[0];
     if (!first) continue;
     if (q && !norm(first).includes(q)) continue;
-    const name = formatAuthorName(first);
+    const name = catalogAuthorName(first);
     counts.set(name, (counts.get(name) ?? 0) + 1);
   }
   return [...counts.entries()]
@@ -296,9 +325,9 @@ export async function discoverGutenbergAuthors(opts?: {
   const cat = (await loadCatalog()).filter((r) => hasLang(r, lang));
   const counts = new Map<string, number>();
   for (const r of cat) {
-    const first = r.authors.split(";")[0]?.trim();
+    const first = mainAuthors(r.authors)[0];
     if (!first) continue;
-    const name = formatAuthorName(first); // retire crochets/dates, "Nom, Prénom" → "Prénom Nom"
+    const name = catalogAuthorName(first); // retire crochets/dates, "Nom, Prénom" → "Prénom Nom"
     if (!name || name.length < 3 || AUTHOR_NOISE.test(name)) continue;
     counts.set(name, (counts.get(name) ?? 0) + 1);
   }
@@ -523,7 +552,12 @@ export async function importGutenbergBook(
   if (dup) return { status: "duplicate", title: dup.title };
 
   const title = (row.title || `Gutenberg ${row.id}`).replace(/\s+/g, " ").trim().slice(0, 250);
-  const authorName = formatAuthorName(fallbackAuthor).slice(0, 200);
+  // Auteur enregistré : celui du livre d'après le catalogue. Le nom demandé ne sert que s'il
+  // désigne bien cet auteur (il garde alors la graphie habituelle du site).
+  const main = mainAuthors(row.authors)[0];
+  const authorName = (
+    !main || isSamePerson(fallbackAuthor, main, true) ? formatAuthorName(fallbackAuthor) : catalogAuthorName(main)
+  ).slice(0, 200);
   const authorSlug = slugify(authorName);
   const normTitle = titleKey(title, authorName);
 

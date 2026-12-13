@@ -9,18 +9,22 @@
  *   node scripts/generate-covers.mjs                 # aperçu : compte + 8 exemples dans /tmp/covers-sample
  *   node scripts/generate-covers.mjs --apply         # remplace (nouveau fichier <slug>-c.jpg)
  *   LIMIT=100 node scripts/generate-covers.mjs --apply
+ *   node scripts/generate-covers.mjs --slugs=liste.json --apply   # redessine les couvertures déjà
+ *                                                    # dessinées de ces livres (auteur ou titre corrigé)
  *
  * Réversible : l'ancienne image reste sur le disque ; seul Book.coverImage change.
  */
 import { PrismaClient } from "@prisma/client";
 import sharp from "sharp";
-import { mkdir, stat } from "node:fs/promises";
+import { mkdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 
 const prisma = new PrismaClient();
 const APPLY = process.argv.includes("--apply");
 // --redo : refait les couvertures dessinées dont le titre avait été tronqué (« L'assommo… »)
 const REDO = process.argv.includes("--redo");
+const slugsArg = process.argv.find((a) => a.startsWith("--slugs="));
+const SLUGS = slugsArg ? JSON.parse(await readFile(slugsArg.slice(8), "utf8")) : null;
 const LIMIT = Number(process.env.LIMIT) || Infinity;
 const PUB = path.join(process.cwd(), "public");
 // Vraies couvertures au titre très pâle, repérées lors du contrôle visuel : jamais remplacées
@@ -205,7 +209,7 @@ function wasTruncated(title) {
 const books = await prisma.book.findMany({
   // Tous les livres : certains fichiers Gutenberg ont remplacé un scan Internet Archive
   // sans changer sourceId (« alléger les livres lourds »). La détection visuelle suffit.
-  where: { isPublished: true, coverImage: { startsWith: "/uploads/covers/" } },
+  where: { ...(SLUGS ? { slug: { in: SLUGS } } : { isPublished: true }), coverImage: { startsWith: "/uploads/covers/" } },
   select: { id: true, slug: true, title: true, author: true, coverImage: true },
 });
 
@@ -219,7 +223,9 @@ for (const b of books) {
   if (done >= LIMIT) break;
   if (KEEP.has(b.slug)) continue;
   const isDesigned = /-c\d*\.jpg$/.test(b.coverImage);
-  if (REDO) {
+  if (SLUGS) {
+    if (!isDesigned) continue;
+  } else if (REDO) {
     // Seulement les couvertures de la 1re version dont un mot du titre était tronqué
     if (!b.coverImage.endsWith("-c.jpg") || !wasTruncated(b.title)) continue;
   } else {
@@ -242,7 +248,8 @@ for (const b of books) {
     continue;
   }
   // Nouveau nom pour une couverture refaite : les navigateurs gardent l'ancienne en cache une semaine
-  const name = REDO ? `${b.slug}-c2.jpg` : `${b.slug}-c.jpg`;
+  const version = Number(b.coverImage.match(/-c(\d*)\.jpg$/)?.[1] || 1);
+  const name = SLUGS ? `${b.slug}-c${version + 1}.jpg` : REDO ? `${b.slug}-c2.jpg` : `${b.slug}-c.jpg`;
   bytes += await renderCover(b, path.join(PUB, "uploads", "covers", name));
   await prisma.book.update({ where: { id: b.id }, data: { coverImage: `/uploads/covers/${name}` } });
   done++;

@@ -14,4 +14,7 @@ export const AUTHOR_REDIRECTS: Record<string, string> = {
   segur: "philippe-paul-de-segur",
   "dow-louis-henry-1872-1943": "louis-henry-dow",
   "busnach-william-bertrand-1832-1907": "william-busnach",
+  "madame-de-marie-madeleine-pioche-de-la-vergne-la-fayette": "madame-de-la-fayette",
+  "x-b-xavier-boniface-saintine": "x-b-saintine",
+  dino: "duchesse-de-dino",
 };
