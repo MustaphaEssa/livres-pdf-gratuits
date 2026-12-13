@@ -20,6 +20,8 @@ interface FormState {
   slug: string;
   author: string;
   description: string;
+  seoTitle: string;
+  seoDescription: string;
   language: string;
   publishedYear: number | "";
   isbn: string;
@@ -29,6 +31,15 @@ interface FormState {
   isPublished: boolean;
   isFeatured: boolean;
   coverImage: string | null;
+}
+
+/** Compteur de caractères : au-delà de `max`, Google coupe généralement le texte. */
+function SeoCount({ n, max }: { n: number; max: number }) {
+  return (
+    <p className={`text-xs mt-1 ${n > max ? "text-red-600" : "text-slate-500"}`}>
+      {n}/{max} caractères{n > max ? " : Google risque de couper la fin" : ""}
+    </p>
+  );
 }
 
 export default function EditBookPage() {
@@ -56,6 +67,8 @@ export default function EditBookPage() {
           slug: book.slug ?? "",
           author: book.author ?? "",
           description: book.description ?? "",
+          seoTitle: book.seoTitle ?? "",
+          seoDescription: book.seoDescription ?? "",
           language: book.language ?? "fr",
           publishedYear: book.publishedYear ?? "",
           isbn: book.isbn ?? "",
@@ -110,6 +123,8 @@ export default function EditBookPage() {
         body.append("slug", form.slug);
         body.append("author", form.author);
         body.append("description", form.description);
+        body.append("seoTitle", form.seoTitle);
+        body.append("seoDescription", form.seoDescription);
         body.append("language", form.language);
         body.append("publishedYear", String(form.publishedYear || ""));
         body.append("pageCount", String(form.pageCount || ""));
@@ -295,6 +310,40 @@ export default function EditBookPage() {
                     />
                     En vedette
                   </label>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Référencement Google */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Référencement (Google)</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <p className="text-sm text-slate-500">
+                  Facultatif, à écrire dans la langue du livre. Laissez vide pour garder les textes automatiques.
+                </p>
+                <div>
+                  <label htmlFor="seoTitle" className="block text-sm font-medium mb-1">Titre SEO</label>
+                  <Input
+                    id="seoTitle"
+                    value={form.seoTitle}
+                    maxLength={120}
+                    onChange={(e) => update({ seoTitle: e.target.value })}
+                  />
+                  <SeoCount n={form.seoTitle.length} max={60} />
+                </div>
+                <div>
+                  <label htmlFor="seoDescription" className="block text-sm font-medium mb-1">Méta-description</label>
+                  <textarea
+                    id="seoDescription"
+                    value={form.seoDescription}
+                    maxLength={320}
+                    onChange={(e) => update({ seoDescription: e.target.value })}
+                    rows={3}
+                    className="flex w-full rounded-md border border-slate-200 dark:border-slate-700 bg-transparent px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                  />
+                  <SeoCount n={form.seoDescription.length} max={160} />
                 </div>
               </CardContent>
             </Card>

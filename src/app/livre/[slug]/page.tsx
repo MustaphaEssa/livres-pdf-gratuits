@@ -37,11 +37,11 @@ import { deviceFromUA } from "@/lib/device";
 import { recordView } from "@/lib/stats";
 import { getServerI18n } from "@/i18n/server";
 import { localizePath } from "@/i18n/config";
-import { bookIndexLocales } from "@/i18n/seo";
+import { bookIndexLocales, bookLocale } from "@/i18n/seo";
 import { isLowValueBook } from "@/lib/book-quality";
 import { categoryLabel, fmt, formatNumber, authorLabel } from "@/i18n/format";
-import { pageDescription, autoDescription, truncateText } from "@/lib/book-description";
-import { pageMetadata, descriptionWithCta, clip, absoluteUrl } from "@/lib/seo";
+import { pageDescription, autoDescription, bookMetaDescription, isVolumeTitle, truncateText } from "@/lib/book-description";
+import { pageMetadata, descriptionWithCta, mainTitle, clip, absoluteUrl } from "@/lib/seo";
 import { seoMessages } from "@/i18n/seo-messages";
 import { seoContent, fill } from "@/i18n/seo-content";
 import type { Metadata } from "next";
@@ -56,16 +56,28 @@ export async function generateMetadata({ params }: BookPageProps): Promise<Metad
   if (!book) return { title: t.meta.bookNotFound, robots: { index: false, follow: true } };
   const seo = seoMessages(locale);
   const isAudio = book.mediaType === "AUDIO";
-  // Description : texte de la source s'il est utile, sinon description générée
-  // (les notes techniques d'Internet Archive font de mauvais extraits Google).
+  const author = authorLabel(t, book.author);
+  const cta = isAudio ? seo.audioCta : seo.bookCta;
+  // Balises saisies dans l'admin : écrites dans la langue du livre, donc réservées à cette version
+  const custom = bookLocale(book.language) === locale ? book : null;
+  // Sinon : phrases entières de la présentation si elle est dans la langue de la page
+  // (les notes techniques d'Internet Archive font de mauvais extraits Google), à défaut
+  // une phrase propre au livre. Genre « romans » omis : la catégorie contient aussi du théâtre.
   const metaGenre = book.categories[0]?.category;
-  // Texte enregistré seulement s'il est dans la langue de la page ; sinon description
-  // générée dans cette langue (une meta unique par version linguistique).
-  const baseDesc =
-    pageDescription(locale, book) ??
-    autoDescription(t, locale, { ...book, hasAudio: !!book.audioTracks }, metaGenre ? categoryLabel(t, metaGenre) : null);
-  const metaDesc = descriptionWithCta(baseDesc, isAudio ? seo.audioCta : seo.bookCta);
-  const title = bookSeoTitle(book.title, book.author, isAudio ? seo.audioSuffix : seo.bookSuffix);
+  // Tomes : seules nos présentations (editorial) sont propres au tome.
+  const ownText = !isVolumeTitle(book.title) || book.descriptionSource?.startsWith("editorial");
+  const text = ownText ? pageDescription(locale, book) : null;
+  const metaDesc =
+    custom?.seoDescription?.trim() ||
+    (text
+      ? descriptionWithCta(text, cta)
+      : bookMetaDescription(locale, seo, book, {
+          author,
+          genre: metaGenre && metaGenre.slug !== "romans" ? categoryLabel(t, metaGenre) : null,
+          cta,
+        }));
+  const title =
+    custom?.seoTitle?.trim() || bookSeoTitle(book.title, book.author, isAudio ? seo.audioSuffix : seo.bookSuffix);
   return pageMetadata({
     locale,
     path: `/livre/${book.slug}`,
@@ -94,8 +106,7 @@ export async function generateMetadata({ params }: BookPageProps): Promise<Metad
  */
 function bookSeoTitle(title: string, author: string, suffix: string): string {
   const name = formatAuthorName(author);
-  // Titre principal sans sous-titre : « Madame Bovary: mœurs de province » → « Madame Bovary »
-  const main = title.split(/\s*[:;/(\[]\s*|\s+[-–—]\s+/)[0].trim();
+  const main = mainTitle(title);
   const withAuthor = [
     name && `${title} - ${name} | ${suffix}`,
     name && main.length >= 3 && main !== title && `${main} - ${name} | ${suffix}`,

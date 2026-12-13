@@ -92,19 +92,42 @@ export function clip(s: string, max: number): string {
   return `${cut || clean.slice(0, max - 1)}…`;
 }
 
+// Point d'abréviation ou d'initiale (« St. Bernard », « M. Dupont », « F. Scott ») : pas une fin de phrase
+const ABBREVIATION = /(?:^|[^\p{L}])(?:\p{L}|MM|Mr|Mrs|Ms|Mme|Mlle|Dr|Prof|Rev|Hon|Capt|Col|Gen|St|Ste|Sta|Sr|Sra|Jr|vol|t|chap|éd|ed|etc|cf|ca|env|no|Nr|bzw)$/u;
+
+/** Plus long début de `text` formé de phrases entières, en `max` caractères au plus ("" si aucune). */
+export function wholeSentences(text: string, max: number): string {
+  let end = 0;
+  for (const m of text.matchAll(/[.!?…]+["»”’)\]]*(?=\s|$)|[。！？]+[」』”]*/gu)) {
+    const stop = m.index + m[0].length;
+    if (stop > max) break;
+    if (m[0] === "." && ABBREVIATION.test(text.slice(0, m.index)) && stop < text.length) continue;
+    end = stop;
+  }
+  return text.slice(0, end);
+}
+
 /**
- * Meta description de 160 caractères max se terminant par un appel à l'action :
- * « <texte tronqué> <CTA> ». Si le texte est très court, il est gardé entier.
+ * Meta description de 160 caractères max : phrases entières du texte + appel à l'action.
+ * Si la première phrase ne laisse pas la place à l'appel, elle est gardée seule plutôt
+ * que coupée ; on ne tronque (« … ») que si elle dépasse à elle seule la limite.
  */
 export function descriptionWithCta(text: string, cta: string, max = 160): string {
   const base = text.replace(/\s+/g, " ").trim();
   const room = max - cta.length - 1;
   if (room < 40) return clip(base, max);
   if (base.length <= room) return `${base} ${cta}`;
-  // Coupe de préférence à la fin d'une phrase plutôt qu'au milieu
-  const sentence = base.slice(0, room + 1).match(/^[\s\S]*[.!?。！？](?=\s|$)/)?.[0];
-  if (sentence && sentence.length >= room * 0.5) return `${sentence} ${cta}`;
+  const short = wholeSentences(base, room);
+  if (short.length >= room * 0.5) return `${short} ${cta}`;
+  // Seconde chance sans les parenthèses (dates, variantes du titre…), souvent la cause du dépassement
+  const long = wholeSentences(base, max) || wholeSentences(base.replace(/\s*\([^()]*\)/g, ""), max);
+  if (long.length >= 60) return long;
   return `${clip(base, room)} ${cta}`;
+}
+
+/** Titre principal sans sous-titre : « Madame Bovary: mœurs de province » → « Madame Bovary ». */
+export function mainTitle(title: string): string {
+  return title.split(/\s*[:;/(\[]\s*|\s+[-–—]\s+/)[0].replace(/\s+/g, " ").trim();
 }
 
 /** Remplace {clé} dans un gabarit (un {titles} vide retire aussi son « : » d'introduction). */
@@ -118,7 +141,7 @@ export function titleList(titles: string[], max = 70): string {
   const out: string[] = [];
   let len = 0;
   for (const raw of titles) {
-    const main = raw.split(/\s*[:;/(\[]\s*|\s+[-–—]\s+/)[0].replace(/\s+/g, " ").trim();
+    const main = mainTitle(raw);
     if (main.length < 2 || main.length > 45 || out.includes(main)) continue;
     if (len + main.length + 2 > max) break;
     out.push(main);

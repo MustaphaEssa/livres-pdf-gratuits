@@ -54,7 +54,7 @@ export function frenchOnlyAlternates(path: string) {
  * Langue (code à 2 lettres) d'une fiche : celle du livre si l'interface existe dans
  * cette langue, sinon l'anglais (version internationale, comme x-default).
  */
-function bookLocale(language: string | null | undefined): Locale {
+export function bookLocale(language: string | null | undefined): Locale {
   const l = (language ?? "").toLowerCase().slice(0, 2);
   return (LOCALES as readonly string[]).includes(l) ? (l as Locale) : X_DEFAULT_LOCALE;
 }

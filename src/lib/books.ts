@@ -514,6 +514,8 @@ export interface UpdateBookInput {
   author?: string;
   slug?: string;
   description?: string | null;
+  seoTitle?: string | null;
+  seoDescription?: string | null;
   language?: string;
   publishedYear?: number | null;
   isbn?: string | null;

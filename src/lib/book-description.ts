@@ -8,7 +8,9 @@
 // de la page, à partir des métadonnées (titre, auteur, genre, langue, année, formats).
 
 import type { Locale } from "@/i18n/config";
-import { fmt, intlLocale } from "@/i18n/format";
+import { fmt, formatNumber, intlLocale } from "@/i18n/format";
+import { clip, mainTitle } from "@/lib/seo";
+import type { SeoMessages } from "@/i18n/seo-messages";
 import { formatAuthorName } from "@/lib/utils";
 import { detectLanguage } from "@/lib/text-language";
 import { BOOK_TRANSLATIONS } from "@/i18n/book-translations";
@@ -40,6 +42,7 @@ const JUNK = [
   /archive\.org/i,
   /\barlima\b/i,
   /^\s*bound\s+by/i,
+  /^\s*(relié\s+avec|extrait\s+d[eu]\s*:)/i,
   /original\s+(paper\s+)?wrappers/i,
   /errata\s+slip/i,
   /\bt\.\s?p\./i, // « t.p. » (title page) : notice bibliographique
@@ -143,4 +146,58 @@ export function autoDescription(
     book.pageCount && book.pageCount > 0 && `${t.book.pages}${sep}${book.pageCount}`,
   ].filter(Boolean);
   return details.length ? `${intro} ${details.join(" · ")}.` : intro;
+}
+
+// « Volume 08 », « tome III », « Dritter Band », « deuxième partie », « 2 de 2 »…
+const VOLUME =
+  /(?:^|[^\p{L}])(?:vol(?:ume|umen)?|tom[eo]|band|teil|b(?:oo)?k|parts?|partie|parte|deel|livre|libro)\.?\s*(?:\d+|[ivxlc]+)(?=$|[^\p{L}\d])|\d+\s*(?:\(?of|de|di|van|von|sur)\s*\d+|(?:premi|deuxi|secon|troisi|quatri|cinqui|first|third|fourth|erste|zweite|dritte|vierte|primer|segund|tercer|prim|terz|eerste|tweede|derde)\p{L}*\s+(?:vol|tom|band|teil|part|deel|livre|série|serie)/iu;
+
+/**
+ * Vrai si le titre désigne un tome : les présentations reprises d'ailleurs décrivent l'œuvre
+ * entière et sont alors identiques d'un tome à l'autre (meta descriptions en double).
+ */
+export function isVolumeTitle(title: string): boolean {
+  return VOLUME.test(title);
+}
+
+/**
+ * Meta description d'un livre sans présentation, propre à chaque fiche et jamais coupée :
+ * « « Titre » par Auteur : Histoire, 1878, 308 pages, PDF et EPUB. <appel à l'action> »
+ * Les détails les moins utiles sont retirés en premier si la place manque, puis le sous-titre
+ * (sauf s'il porte le numéro de tome), puis l'appel à l'action.
+ */
+export function bookMetaDescription(
+  locale: Locale,
+  seo: SeoMessages,
+  book: DescBook,
+  opts: { author: string; genre?: string | null; cta: string; max?: number }
+): string {
+  const max = opts.max ?? 160;
+  const author = displayAuthor(opts.author);
+  const pages =
+    book.pageCount && book.pageCount > 1 ? fmt(seo.bookMetaPages, { n: formatNumber(locale, book.pageCount) }) : null;
+  const year = book.publishedYear ? String(book.publishedYear) : null;
+  const formats = book.pdfUrl && book.epubUrl ? seo.bookMetaFormats : book.pdfUrl ? "PDF" : book.epubUrl ? "EPUB" : null;
+  const sep = locale === "zh" || locale === "ja" ? "、" : locale === "ar" ? "، " : ", ";
+  const facts = [[opts.genre, year, pages, formats], [year, pages, formats], [pages, formats], [pages ?? formats]]
+    .map((f) => f.filter(Boolean).join(sep));
+  const build = (title: string, f: string, cta = opts.cta) => {
+    const s = f
+      ? fmt(seo.bookMeta, { title, author, facts: f })
+      : fmt(seo.bookMeta, { title, author, facts: "" }).replace(/\s*[:：]\s*(?=[.。]$)|（）/u, "");
+    // « 308 стр.. » : pas de double point final
+    return `${s.replace(/\.\.$/, ".")} ${cta}`.trim();
+  };
+  const full = book.title.replace(/\s+/g, " ").replace(/[\s;:,/]+$/, "").trim();
+  const main = mainTitle(full);
+  const titles = main.length >= 3 && main !== full && !isVolumeTitle(full) ? [full, main] : [full];
+  for (const cta of [opts.cta, ""])
+    for (const title of titles)
+      for (const f of facts) {
+        const s = build(title, f, cta);
+        if (s.length <= max) return s;
+      }
+  const title = titles[titles.length - 1];
+  const f = facts[facts.length - 1];
+  return build(clip(title, Math.max(20, title.length - (build(title, f, "").length - max))), f, "");
 }

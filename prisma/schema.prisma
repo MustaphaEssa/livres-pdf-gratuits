@@ -46,6 +46,9 @@ model Book {
   // URL de la source de la description quand elle vient d'ailleurs (ex. article
   // Wikipédia, licence CC BY-SA) → attribution affichée sous le résumé.
   descriptionSource String?
+  // Balises SEO saisies à la main (admin), dans la langue du livre ; vides → formule automatique
+  seoTitle       String?
+  seoDescription String?
   coverImage    String?
 
   // Type de média : PDF (livre à lire/télécharger) ou AUDIO (livre audio en streaming)
