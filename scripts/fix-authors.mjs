@@ -1,5 +1,6 @@
 /**
- * Corrige l'auteur d'une liste de livres (scripts/author-fixes/<lot>.json : { slug, old, new }).
+ * Corrige l'auteur d'une liste de livres (scripts/author-fixes/<lot>.json : { slug, old, new, shown? }).
+ * `shown` : ancien nom encore écrit dans le texte et le PDF, s'il diffère de `old`.
  *
  *   node scripts/fix-authors.mjs 2026-12-13            # aperçu
  *   node scripts/fix-authors.mjs 2026-12-13 --apply    # applique
@@ -92,7 +93,7 @@ const n = { pdf: 0, pdfSansNom: 0, pdfAbsent: 0, erreurs: 0, textes: 0 };
 for (const f of todo) {
   const b = bySlug.get(f.slug);
   const data = { author: f.new, authorSlug: slugify(f.new) };
-  const model = `est un ouvrage de ${f.old}.`;
+  const model = `est un ouvrage de ${f.shown ?? f.old}.`;
   if (b.description?.includes(model)) {
     const by = /^(Various|Collectif)$/.test(f.new) ? "collectif" : f.new === "Auteur inconnu" ? "anonyme" : `de ${f.new}`;
     data.description = b.description.replace(model, () => `est un ouvrage ${by}.`);
@@ -102,7 +103,7 @@ for (const f of todo) {
   if (!file) n.pdfAbsent++;
   else
     try {
-      const buf = await fixedPdf(file, b.title, f.old, f.new);
+      const buf = await fixedPdf(file, b.title, f.shown ?? f.old, f.new);
       if (!buf) {
         n.pdfSansNom++;
         console.log(`  PDF sans l'ancien nom en page 1 : ${f.slug}`);
