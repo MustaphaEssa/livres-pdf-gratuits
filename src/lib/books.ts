@@ -346,12 +346,13 @@ async function getAuthorsWithCountsRaw(): Promise<
   );
 }
 
-// Fiche d'un livre par slug
+// Fiche d'un livre par slug. Fiche, lecture, PDF et téléchargement : un livre dépublié est introuvable partout
+// (404), pas seulement absent des listes.
 export async function getBookBySlug(
   slug: string
 ): Promise<BookWithCategories | null> {
   return prisma.book.findUnique({
-    where: { slug },
+    where: { slug, isPublished: true },
     include: bookWithCategories.include,
   });
 }
