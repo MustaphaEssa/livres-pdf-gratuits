@@ -15,6 +15,7 @@
 import { PrismaClient } from "@prisma/client";
 import { formatAuthorName } from "../src/lib/utils";
 import { localizePath } from "../src/i18n/config";
+import { PINTEREST_RSS_ID, SOCIAL_TEXT } from "../src/lib/social-text";
 import { accessToken, hasTokens, OAUTH_VARS } from "./social/oauth";
 
 const prisma = new PrismaClient();
@@ -23,21 +24,12 @@ const SITE_NAME = new URL(SITE_URL).host;
 const DRY_RUN = process.env.SOCIAL_DRY_RUN === "1";
 const HOUR = 60 * 60 * 1000;
 
+// Pinterest lit lui-même /pinterest/<langue>.xml : ni application approuvée ni jeton
+const PINTEREST_VIA_RSS = process.env.PINTEREST_VIA_RSS === "1";
+
 type Network = "instagram" | "pinterest" | "tiktok";
 
-// Une langue absente d'ici est ignorée
-const TEXT = {
-  fr: {
-    pitch: (author: string) => `par ${author} — à lire en ligne et à télécharger gratuitement en PDF.`,
-    bio: `🔗 Lien dans la bio : ${SITE_NAME}`,
-    tags: "#livresgratuits #lecture #livres #classiques #domainepublic",
-  },
-  en: {
-    pitch: (author: string) => `by ${author} — free to read online and download as PDF.`,
-    bio: `🔗 Link in bio: ${SITE_NAME}`,
-    tags: "#freebooks #ebooks #classicbooks #publicdomain #reading",
-  },
-} as const;
+const TEXT = SOCIAL_TEXT;
 type Lang = keyof typeof TEXT;
 
 interface Item {
@@ -148,11 +140,11 @@ const NETWORKS: Record<
   pinterest: {
     perDay: 6,
     langs: "en,fr",
-    missing: () => [
+    missing: () => PINTEREST_VIA_RSS ? [] : [
       ...[...OAUTH_VARS.pinterest, "PINTEREST_BOARD_ID"].filter((v) => !process.env[v]),
       ...(hasTokens("pinterest") ? [] : ["connexion (social-auth.ts pinterest)"]),
     ],
-    publish: publishPinterest,
+    publish: PINTEREST_VIA_RSS ? async () => PINTEREST_RSS_ID : publishPinterest,
   },
   tiktok: {
     perDay: 2, // TikTok limite les brouillons en attente à 5 par 24 h

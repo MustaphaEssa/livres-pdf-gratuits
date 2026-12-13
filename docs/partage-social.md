@@ -30,7 +30,17 @@ L'assistant obtient le jeton de page permanent, vérifie ses droits, remplace
 
 Les liens ne sont pas cliquables dans les légendes : le texte renvoie au lien de la bio.
 
-## Pinterest
+## Pinterest par flux RSS (sans validation de l'application)
+
+Pinterest lit `https://livrespdfgratuits.com/pinterest/fr.xml` et `/pinterest/en.xml`, et crée
+les épingles lui-même sous 24 h. Avec `PINTEREST_VIA_RSS=1`, `social-post.ts` ajoute un livre au
+flux au lieu d'appeler l'API (quota `PINTEREST_PER_DAY`).
+
+1. Revendiquez le site dans Pinterest (compte professionnel).
+2. Sur ordinateur : Paramètres → Créer des épingles en masse → Publication automatique →
+   Connecter un flux RSS, une fois par langue.
+
+## Pinterest par l'API
 
 1. Créez une application sur <https://developers.pinterest.com> avec le compte professionnel.
    Adresse de retour : `https://livrespdfgratuits.com/api/social/callback`.
