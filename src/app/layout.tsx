@@ -69,6 +69,8 @@ export async function generateMetadata(): Promise<Metadata> {
     description,
     keywords: t.meta.keywords,
     authors: [{ name: siteName }],
+    // Site revendiqué sur Pinterest (nécessaire au flux /pinterest/<langue>.xml)
+    other: { "p:domain_verify": "9d950fe9df32c04a6bad45a225d47fb6" },
     // Ouverture depuis l'écran d'accueil d'un iPhone (voir app/manifest.ts)
     appleWebApp: { capable: true, title: "Livres PDF", statusBarStyle: "default" },
     openGraph: {
