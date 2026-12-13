@@ -1,3 +1,4 @@
+import { BOOK_TRANSLATIONS } from "./book-translations";
 import { LOCALES, DEFAULT_LOCALE, X_DEFAULT_LOCALE, localizePath, type Locale } from "./config";
 
 /**
@@ -34,10 +35,13 @@ export function localeRobots(locale: Locale) {
 export function i18nAlternates(locale: Locale, path: string, locales: readonly Locale[] = INDEXED_LOCALES) {
   // Langue non indexée : pas de hreflang (la page n'y figurerait pas)
   if (!locales.includes(locale)) return { canonical: localizePath(locale, path) };
+  // Une seule version indexée (fiche livre) : pas de hreflang, comme dans le sitemap
+  if (locales.length < 2) return { canonical: localizePath(locale, path) };
   const languages: Record<string, string> = {};
   for (const l of locales) languages[l] = localizePath(l, path);
-  // Version proposée aux visiteurs dont la langue n'est pas couverte : l'anglais.
-  languages["x-default"] = localizePath(X_DEFAULT_LOCALE, path);
+  // Version proposée aux visiteurs dont la langue n'est pas couverte : l'anglais,
+  // seulement s'il fait partie des versions indexées (jamais vers une page en noindex).
+  if (locales.includes(X_DEFAULT_LOCALE)) languages["x-default"] = localizePath(X_DEFAULT_LOCALE, path);
   return { canonical: localizePath(locale, path), languages };
 }
 
@@ -47,15 +51,42 @@ export function frenchOnlyAlternates(path: string) {
 }
 
 /**
- * Langues dans lesquelles une fiche livre est indexée : français, anglais et la
- * langue du livre. Les autres versions (un essai français en japonais…) n'ont que
- * l'interface de traduite : Google les voit comme des quasi-doublons et finit par
- * dévaluer tout le site (« Détectée, actuellement non indexée »). Elles restent
- * accessibles aux visiteurs, mais en noindex et hors sitemap.
+ * Langue (code à 2 lettres) d'une fiche : celle du livre si l'interface existe dans
+ * cette langue, sinon l'anglais (version internationale, comme x-default).
  */
-export function bookIndexLocales(language: string | null | undefined): Locale[] {
-  const out: Locale[] = [DEFAULT_LOCALE, X_DEFAULT_LOCALE];
+function bookLocale(language: string | null | undefined): Locale {
   const l = (language ?? "").toLowerCase().slice(0, 2);
-  if ((LOCALES as readonly string[]).includes(l) && !out.includes(l as Locale)) out.push(l as Locale);
-  return out;
+  return (LOCALES as readonly string[]).includes(l) ? (l as Locale) : X_DEFAULT_LOCALE;
+}
+
+/**
+ * Langues dans lesquelles une fiche livre est indexée : la langue du livre (et celles de BOOK_TRANSLATIONS).
+ * Les autres versions (un roman anglais sous l'interface française, un essai français
+ * sous l'interface anglaise…) n'ont que l'interface et une description générée de traduite :
+ * Google les regroupe avec la version d'origine et choisit lui-même la canonique
+ * (Search Console : « Page en double : Google n'a pas choisi la même URL canonique que
+ * l'utilisateur »). Elles restent accessibles aux visiteurs, mais en noindex, hors
+ * hreflang et hors sitemap.
+ */
+export function bookIndexLocales(language: string | null | undefined, slug: string): Locale[] {
+  const own = bookLocale(language);
+  // Exception : langues où la fiche a une vraie présentation écrite à la main
+  const translated = BOOK_TRANSLATIONS[slug] ?? {};
+  return INDEXED_LOCALES.filter((l) => l === own || l in translated);
+}
+
+/**
+ * Langues dans lesquelles une fiche auteur est indexée : celles où l'auteur a une bio
+ * (Wikipédia de cette langue), plus la langue principale de ses livres. Sans bio, la
+ * page n'est qu'une liste de livres identique d'une langue à l'autre : quasi-doublon.
+ * `bioLocales` : langues ayant une bio ; `mainLanguage` : langue la plus fréquente
+ * de ses livres publiés.
+ */
+export function authorIndexLocales(
+  bioLocales: readonly string[],
+  mainLanguage: string | null | undefined
+): Locale[] {
+  const main = bookLocale(mainLanguage);
+  const out = INDEXED_LOCALES.filter((l) => l === main || bioLocales.includes(l));
+  return out.length ? out : [main];
 }

@@ -23,6 +23,16 @@ export function localizedBio(
   return map[locale] || null;
 }
 
+/** Langues dans lesquelles l'auteur a une bio. */
+export function bioLocales(a: { bio: string | null; bioI18n?: unknown }): string[] {
+  const map = (a.bioI18n && typeof a.bioI18n === "object" ? a.bioI18n : {}) as BioI18n;
+  const out = Object.entries(map)
+    .filter(([, v]) => !!v)
+    .map(([k]) => k);
+  if (a.bio) out.push("fr");
+  return out;
+}
+
 type WikiPage = {
   title?: string;
   index?: number;

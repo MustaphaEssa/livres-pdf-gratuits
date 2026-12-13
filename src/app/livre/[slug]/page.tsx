@@ -73,7 +73,7 @@ export async function generateMetadata({ params }: BookPageProps): Promise<Metad
     absoluteTitle: true,
     description: metaDesc,
     type: "book",
-    indexLocales: bookIndexLocales(book.language),
+    indexLocales: bookIndexLocales(book.language, book.slug),
     // Revue, bulletin, catalogue… ou livre téléchargé nulle part : hors index (reste accessible)
     noindex: isLowValueBook(book),
     // Carte 1200×630 générée (couverture + titre), cf. /og/livre/[slug]

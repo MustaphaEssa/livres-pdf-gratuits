@@ -1,6 +1,8 @@
 import prisma from "@/lib/db";
 import { SITE_URL } from "@/lib/site";
-import { bookIndexLocales, BLOG_LOCALES, INDEXED_LOCALES } from "@/i18n/seo";
+import { authorIndexLocales, bookIndexLocales, BLOG_LOCALES, INDEXED_LOCALES } from "@/i18n/seo";
+import { bioLocales } from "@/lib/author-bios";
+import { mainLanguage } from "@/lib/authors";
 import { isLowValueBook } from "@/lib/book-quality";
 import { DEFAULT_LOCALE, LOCALES, X_DEFAULT_LOCALE, isLocale, localizePath, type Locale } from "@/i18n/config";
 
@@ -30,11 +32,15 @@ const TTL = 60 * 60 * 1000;
 /** Toutes les pages indexables (chemins internes, non localisés). */
 export async function sitemapEntries(): Promise<Entry[]> {
   if (cache && Date.now() - cache.at < TTL) return cache.entries;
-  const now = new Date();
+  // Pages listes : lastmod = dernier livre modifié (rempli plus bas). Une date « maintenant »
+  // à chaque génération est ignorée par Google et n'apprend rien.
+  const home: Entry = { path: "/", freq: "daily", priority: 1, i18n: true };
+  const catalogue: Entry = { path: "/catalogue", freq: "daily", priority: 0.9, i18n: true };
+  const audio: Entry = { path: "/livres-audio", freq: "daily", priority: 0.8, i18n: true };
   const entries: Entry[] = [
-    { path: "/", freq: "daily", priority: 1, i18n: true, lastmod: now },
-    { path: "/catalogue", freq: "daily", priority: 0.9, i18n: true, lastmod: now },
-    { path: "/livres-audio", freq: "daily", priority: 0.8, i18n: true, lastmod: now },
+    home,
+    catalogue,
+    audio,
     { path: "/auteurs", freq: "weekly", priority: 0.8, i18n: true },
     { path: "/collections", freq: "weekly", priority: 0.7, i18n: true },
     { path: "/blog", freq: "weekly", priority: 0.6, i18n: true, locales: BLOG_LOCALES },
@@ -57,6 +63,8 @@ export async function sitemapEntries(): Promise<Entry[]> {
           popularity: true,
           popularityData: true,
           downloadCount: true,
+          authorSlug: true,
+          mediaType: true,
         },
         orderBy: { createdAt: "asc" },
       }),
@@ -72,6 +80,23 @@ export async function sitemapEntries(): Promise<Entry[]> {
       prisma.post.findMany({ where: { isPublished: true }, select: { slug: true, updatedAt: true, language: true } }),
       prisma.collection.findMany({ where: { isPublished: true }, select: { slug: true, updatedAt: true } }),
     ]);
+    const bios = new Map(
+      (await prisma.author.findMany({ select: { slug: true, bio: true, bioI18n: true } })).map((a) => [a.slug, a])
+    );
+    // Langues des livres de chaque auteur (même calcul que getAuthorIndexLocales)
+    const authorLangs = new Map<string, Map<string, number>>();
+    let lastBook: Date | undefined;
+    let lastAudio: Date | undefined;
+    for (const b of books) {
+      if (!lastBook || b.updatedAt > lastBook) lastBook = b.updatedAt;
+      if (b.mediaType === "AUDIO" && (!lastAudio || b.updatedAt > lastAudio)) lastAudio = b.updatedAt;
+      if (!b.authorSlug) continue;
+      const m = authorLangs.get(b.authorSlug) ?? new Map<string, number>();
+      m.set(b.language, (m.get(b.language) ?? 0) + 1);
+      authorLangs.set(b.authorSlug, m);
+    }
+    home.lastmod = catalogue.lastmod = lastBook;
+    audio.lastmod = lastAudio ?? lastBook;
     for (const c of categories) entries.push({ path: `/categorie/${c.slug}`, freq: "weekly", priority: 0.7, i18n: true });
     for (const c of collections)
       entries.push({ path: `/collections/${c.slug}`, lastmod: c.updatedAt, freq: "weekly", priority: 0.6, i18n: true });
@@ -83,6 +108,10 @@ export async function sitemapEntries(): Promise<Entry[]> {
         freq: "weekly",
         priority: 0.6,
         i18n: true,
+        locales: authorIndexLocales(
+          bioLocales(bios.get(a.authorSlug) ?? { bio: null }),
+          mainLanguage([...(authorLangs.get(a.authorSlug) ?? [])].map(([language, count]) => ({ language, count })))
+        ),
       });
     }
     for (const b of books.filter((x) => !isLowValueBook(x)))
@@ -92,7 +121,7 @@ export async function sitemapEntries(): Promise<Entry[]> {
         freq: "monthly",
         priority: 0.8,
         i18n: true,
-        locales: bookIndexLocales(b.language),
+        locales: bookIndexLocales(b.language, b.slug),
       });
     for (const p of posts) {
       // Article dans une seule langue : FR → sitemap fr (sans hreflang) ; autre → sitemap de sa langue

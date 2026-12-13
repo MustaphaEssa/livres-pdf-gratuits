@@ -9,7 +9,7 @@ import MobileTabbar from "@/components/design/mobile-tabbar";
 import BookCard from "@/components/design/book-card";
 import Icon, { I } from "@/components/design/icon";
 import { getBooksByAuthorSlug, getCategoriesWithCounts } from "@/lib/books";
-import { getAuthorInfo, formatAuthorName } from "@/lib/authors";
+import { getAuthorInfo, getAuthorIndexLocales, formatAuthorName } from "@/lib/authors";
 import JsonLd, { breadcrumbLd, itemListLd } from "@/components/seo/json-ld";
 import { SITE_URL } from "@/lib/site";
 import { pageMetadata, withPage, tpl, clip, titleList, MAX_INDEXED_PAGE } from "@/lib/seo";
@@ -24,7 +24,11 @@ interface AuthorPageProps {
 export async function generateMetadata({ params, searchParams }: AuthorPageProps): Promise<Metadata> {
   const [{ slug }, sp] = await Promise.all([params, searchParams]);
   const page = Math.max(1, parseInt(sp.page ?? "1", 10) || 1);
-  const [{ authorName, books }, { locale, t }] = await Promise.all([getBooksByAuthorSlug(slug, 1), getServerI18n()]);
+  const [{ authorName, books }, { locale, t }, indexLocales] = await Promise.all([
+    getBooksByAuthorSlug(slug, 1),
+    getServerI18n(),
+    getAuthorIndexLocales(slug),
+  ]);
   if (!authorName) return { title: t.meta.authorNotFound, robots: { index: false, follow: true } };
   const seo = seoMessages(locale);
   const name = formatAuthorName(authorName);
@@ -38,6 +42,8 @@ export async function generateMetadata({ params, searchParams }: AuthorPageProps
     absoluteTitle: true,
     description,
     type: "profile",
+    // Indexée seulement dans les langues où elle a un contenu propre (bio) + langue de ses livres
+    indexLocales,
     noindex: page > MAX_INDEXED_PAGE,
   });
 }
