@@ -16,7 +16,7 @@ export const INDEXED_LOCALES: readonly Locale[] = ["fr", "en", "es", "de", "it",
  * « Blog » de ces langues pointent directement vers /en/blog. Ajouter une langue ici
  * dès qu'elle a ses propres articles.
  */
-export const BLOG_LOCALES: readonly Locale[] = ["fr", "en"];
+export const BLOG_LOCALES: readonly Locale[] = ["fr", "en", "es", "de", "it", "pt", "nl"];
 
 /** Langue du blog affiché pour une langue d'interface : la sienne si elle a des articles, sinon l'anglais. */
 export function blogLocaleFor(locale: Locale): Locale {
