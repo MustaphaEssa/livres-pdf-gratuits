@@ -532,8 +532,10 @@ export async function importGutenbergBook(
   // lourd) et que la même œuvre existe sur Gutenberg, on REMPLACE les fichiers
   // par la version Gutenberg légère (PDF généré + EPUB) au lieu de l'ignorer.
   if (authorSlug && normTitle) {
+    // Même langue seulement : « Hamlet » en anglais n'est pas un doublon de la traduction
+    // française au même titre (et ne doit surtout pas en remplacer les fichiers).
     const sameAuthor = await prisma.book.findMany({
-      where: { authorSlug },
+      where: { authorSlug, language: primaryLang(row, lang) },
       select: { id: true, slug: true, title: true, sourceId: true, pdfSize: true, mediaType: true },
     });
     const match = sameAuthor.find((e) => titleKey(e.title, authorName) === normTitle);

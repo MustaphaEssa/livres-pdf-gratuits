@@ -27,6 +27,9 @@ M._resolveFilename = function (req: string, ...rest: unknown[]) {
 
 const APPLY = process.argv.includes("--apply");
 const NO_AUDIO = process.argv.includes("--no-audio");
+// --only 1513,1533 : limite l'import à ces numéros Gutenberg
+const onlyArg = process.argv.indexOf("--only");
+const ONLY = onlyArg > 0 ? new Set((process.argv[onlyArg + 1] ?? "").split(",").map(Number)) : null;
 
 interface Wanted {
   /** Numéro Gutenberg (si connu) */
@@ -36,6 +39,8 @@ interface Wanted {
   /** Nom d'auteur affiché sur le site */
   author: string;
   lang: "en" | "fr";
+  /** Titre à enregistrer si celui du catalogue est mal présenté (casse…) */
+  display?: string;
 }
 
 const WANTED: Wanted[] = [
@@ -76,6 +81,22 @@ const WANTED: Wanted[] = [
   { id: 2554, title: "Crime and Punishment", author: "Fyodor Dostoyevsky", lang: "en" },
   { id: 2591, title: "Grimm", author: "Jacob Grimm", lang: "en" },
   { id: 64317, title: "The Great Gatsby", author: "F. Scott Fitzgerald", lang: "en" },
+  // ---- Classiques des lycées américains (2026-12)
+  { id: 1513, title: "Romeo and Juliet", author: "William Shakespeare", lang: "en" },
+  { id: 1533, title: "Macbeth", author: "William Shakespeare", lang: "en" },
+  { id: 1524, title: "Hamlet", author: "William Shakespeare", lang: "en" },
+  { id: 1522, title: "Julius Caesar", author: "William Shakespeare", lang: "en" },
+  { id: 1531, title: "Othello", author: "William Shakespeare", lang: "en" },
+  { id: 1514, title: "Midsummer Night's Dream", author: "William Shakespeare", lang: "en" },
+  { id: 25344, title: "The Scarlet Letter", author: "Nathaniel Hawthorne", lang: "en" },
+  { id: 205, title: "Walden", author: "Henry David Thoreau", lang: "en", display: "Walden, and On the Duty of Civil Disobedience" },
+  { id: 23, title: "Narrative of the Life of Frederick Douglass", author: "Frederick Douglass", lang: "en" },
+  { id: 73, title: "Red Badge of Courage", author: "Stephen Crane", lang: "en" },
+  { id: 215, title: "The Call of the Wild", author: "Jack London", lang: "en", display: "The Call of the Wild" },
+  { id: 160, title: "The Awakening", author: "Kate Chopin", lang: "en" },
+  { id: 1952, title: "The Yellow Wallpaper", author: "Charlotte Perkins Gilman", lang: "en" },
+  { id: 219, title: "Heart of Darkness", author: "Joseph Conrad", lang: "en" },
+  { id: 844, title: "The Importance of Being Earnest", author: "Oscar Wilde", lang: "en" },
   // ---- Traductions françaises (recherche titre + auteur dans le catalogue)
   { title: "Odyssée", author: "Homère", lang: "fr" },
   { title: "Orgueil et préjugés", author: "Jane Austen", lang: "fr" },
@@ -143,6 +164,7 @@ async function run(
 
   const plan: { w: Wanted; row: GutenbergRow }[] = [];
   for (const w of WANTED) {
+    if (ONLY && !(w.id && ONLY.has(w.id))) continue;
     let row: GutenbergRow | undefined;
     if (w.id) {
       row = byId.get(w.id);
@@ -158,7 +180,7 @@ async function run(
       console.log(`– introuvable sur Gutenberg : ${w.title} (${w.author}, ${w.lang})`);
       continue;
     }
-    plan.push({ w, row });
+    plan.push({ w, row: w.display ? { ...row, title: w.display } : row });
     console.log(`✓ #${row.id} [${w.lang}] ${row.title.replace(/\s+/g, " ").slice(0, 80)} — ${row.authors.slice(0, 60)}`);
   }
 
