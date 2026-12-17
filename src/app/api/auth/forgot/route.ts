@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import prisma from "@/lib/db";
 import { sendMail } from "@/lib/mailer";
+import { SITE_URL } from "@/lib/site";
 
 export const runtime = "nodejs";
 
@@ -34,8 +35,10 @@ export async function POST(request: Request) {
     },
   });
 
-  const origin =
-    process.env.NEXTAUTH_URL || new URL(request.url).origin;
+  // Adresse fixe du site. Ni request.url (adresse interne https://localhost:3003
+  // derrière nginx) ni NEXTAUTH_URL (restée à http://localhost:3000 en prod,
+  // le projet n'utilise pas next-auth) ne donnent le vrai domaine.
+  const origin = SITE_URL;
   const link = `${origin}/auth/reinitialiser?token=${token}`;
 
   await sendMail({
