@@ -34,7 +34,7 @@ export async function middleware(request: NextRequest) {
     const rest = pathname.slice(seg.length + 1) || "/";
     // /fr/… et /xx/admin… (jamais localisé : l'admin doit repasser par son garde)
     if (seg === DEFAULT_LOCALE || /^\/(admin|api|uploads)(\/|$)/.test(rest)) {
-      const url = request.nextUrl.clone();
+      const url = publicUrl(request);
       url.pathname = rest;
       return NextResponse.redirect(url, 308);
     }
@@ -43,7 +43,7 @@ export async function middleware(request: NextRequest) {
     // Adresse non officielle (ex. /en/livre/x avec des segments français) → forme canonique
     const canonical = localizePath(seg, internal);
     if (canonical !== pathname && request.method === "GET" && !/\/pdf$/.test(internal)) {
-      const url = request.nextUrl.clone();
+      const url = publicUrl(request);
       url.pathname = canonical;
       return NextResponse.redirect(url, 308);
     }
@@ -55,7 +55,7 @@ export async function middleware(request: NextRequest) {
   // Adresse sans préfixe (français) : on oriente le visiteur vers sa langue.
   const target = preferredLocale(request);
   if (target !== DEFAULT_LOCALE) {
-    const url = request.nextUrl.clone();
+    const url = publicUrl(request);
     url.pathname = localizePath(target as Locale, pathname);
     const res = NextResponse.redirect(url, 307);
     res.headers.set("Vary", "Accept-Language, Cookie");
@@ -105,6 +105,26 @@ function withLocale(request: NextRequest, locale: string, rewriteTo?: URL) {
     : NextResponse.next({ request: { headers } });
 }
 
+// Derrière nginx, request.url peut pointer vers l'adresse interne du serveur
+// Node (ex. https://localhost:3003) au lieu du domaine public. On reconstruit
+// l'origine publique à partir des en-têtes transmis par le proxy.
+function publicOrigin(request: NextRequest): string {
+  const host = (request.headers.get("x-forwarded-host") ?? request.headers.get("host"))
+    ?.split(",")[0]
+    .trim();
+  // Pas d'en-tête, ou dev local : on garde l'URL de la requête telle quelle.
+  if (!host || /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host)) {
+    return new URL(request.url).origin;
+  }
+  const proto = request.headers.get("x-forwarded-proto")?.split(",")[0].trim() || "https";
+  return `${proto}://${host}`;
+}
+
+// Copie de request.nextUrl, mais sur le domaine public (pour les redirections).
+function publicUrl(request: NextRequest): URL {
+  return new URL(request.nextUrl.pathname + request.nextUrl.search, publicOrigin(request));
+}
+
 async function adminGuard(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const token = request.cookies.get(ADMIN_SESSION_COOKIE)?.value;
@@ -113,12 +133,12 @@ async function adminGuard(request: NextRequest) {
 
   // Déjà connecté sur la page de login -> dashboard
   if (isLoginPage && session) {
-    return NextResponse.redirect(new URL("/admin/dashboard", request.url));
+    return NextResponse.redirect(new URL("/admin/dashboard", publicOrigin(request)));
   }
 
   // Page protégée sans session valide -> login
   if (!isLoginPage && !session) {
-    const loginUrl = new URL("/admin/login", request.url);
+    const loginUrl = new URL("/admin/login", publicOrigin(request));
     loginUrl.searchParams.set("from", pathname);
     return NextResponse.redirect(loginUrl);
   }
