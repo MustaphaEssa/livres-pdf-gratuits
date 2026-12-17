@@ -6,17 +6,26 @@ import { SITE_NAME, SITE_URL } from "@/lib/site";
 export const runtime = "nodejs";
 export const revalidate = 86400;
 
+// Classiques reconnaissables : Hugo, Verne, Molière, Proust, Balzac.
+const CLASSICS = [
+  "jean-valjean-an-adaptation-of-les-miserables",
+  "le-tour-du-monde-en-quatre-vingts-jours",
+  "le-tartuffe-ou-l-imposteur",
+  "du-cote-de-chez-swann",
+  "eugenie-grandet-00balz",
+];
+
 // Image Open Graph par défaut du site (/og-image.png), référencée par le layout et utilisée
 // comme vignette de l'accueil : une étagère de couvertures de livres populaires.
 export async function GET() {
   let covers: string[] = [];
   try {
-    const books = await prisma.book.findMany({
-      where: { isPublished: true, coverImage: { not: null }, mediaType: "PDF" },
-      select: { coverImage: true },
-      orderBy: { downloadCount: "desc" },
-      take: 14,
+    const rows = await prisma.book.findMany({
+      where: { isPublished: true, coverImage: { not: null }, slug: { in: CLASSICS } },
+      select: { slug: true, coverImage: true },
     });
+    // Ordre voulu (et non celui de la base)
+    const books = CLASSICS.map((slug) => rows.find((r) => r.slug === slug)).filter((b) => !!b) as typeof rows;
     const urls = books
       .map((b) => b.coverImage!)
       .filter((u) => /\.(jpe?g|png)(\?|$)/i.test(u))
