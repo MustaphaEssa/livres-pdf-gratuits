@@ -1,14 +1,14 @@
 import { ImageResponse } from "next/og";
 import prisma from "@/lib/db";
 import { fetchImageData, OG_SIZE } from "@/lib/og";
-import { SITE_NAME } from "@/lib/site";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 
 export const runtime = "nodejs";
 export const revalidate = 86400;
 
 // Image Open Graph par défaut du site (/og-image.png), référencée par le layout et utilisée
 // comme vignette de l'accueil : une étagère de couvertures de livres populaires.
-export async function GET(request: Request) {
+export async function GET() {
   let covers: string[] = [];
   try {
     const books = await prisma.book.findMany({
@@ -20,7 +20,7 @@ export async function GET(request: Request) {
     const urls = books
       .map((b) => b.coverImage!)
       .filter((u) => /\.(jpe?g|png)(\?|$)/i.test(u))
-      .map((u) => (u.startsWith("http") ? u : new URL(u, request.url).toString()));
+      .map((u) => (u.startsWith("http") ? u : `${SITE_URL}${u}`));
     const data = await Promise.all(urls.map((u) => fetchImageData(u)));
     covers = data.filter((d): d is string => !!d).slice(0, 5);
   } catch (e) {
