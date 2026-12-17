@@ -6,13 +6,14 @@ import { SITE_NAME, SITE_URL } from "@/lib/site";
 export const runtime = "nodejs";
 export const revalidate = 86400;
 
-// Classiques reconnaissables : Hugo, Verne, Molière, Proust, Balzac.
+// Couvertures éditoriales soignées (titre lisible, charte du site) : meilleur rendu en vignette
+// que les scans bruts de livres anciens.
 const CLASSICS = [
-  "jean-valjean-an-adaptation-of-les-miserables",
-  "le-tour-du-monde-en-quatre-vingts-jours",
-  "le-tartuffe-ou-l-imposteur",
-  "du-cote-de-chez-swann",
-  "eugenie-grandet-00balz",
+  "the-laughing-man",
+  "madame-bovary-moeurs-de-province-cavec-une-preface-par-adolphe-gondry",
+  "the-man-who-laughs",
+  "les-contemplations",
+  "oeuvres-completes",
 ];
 
 // Image Open Graph par défaut du site (/og-image.png), référencée par le layout et utilisée
