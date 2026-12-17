@@ -9,11 +9,11 @@ export const revalidate = 86400;
 // Couvertures éditoriales soignées (titre lisible, charte du site) : meilleur rendu en vignette
 // que les scans bruts de livres anciens.
 const CLASSICS = [
-  "the-laughing-man",
   "madame-bovary-moeurs-de-province-cavec-une-preface-par-adolphe-gondry",
+  "alice-s-adventures-in-wonderland-lewis-carroll",
+  "the-wonderful-wizard-of-oz",
+  "pride-and-prejudice-jane-austen",
   "the-man-who-laughs",
-  "les-contemplations",
-  "oeuvres-completes",
 ];
 
 // Image Open Graph par défaut du site (/og-image.png), référencée par le layout et utilisée
