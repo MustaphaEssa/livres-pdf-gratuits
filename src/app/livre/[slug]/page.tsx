@@ -201,7 +201,14 @@ export default async function BookPage({ params }: BookPageProps) {
     ...(book.publishedYear ? { datePublished: String(book.publishedYear) } : {}),
     ...(book.isbn ? { isbn: book.isbn } : {}),
     ...(book.publisher ? { publisher: { "@type": "Organization", name: book.publisher } } : {}),
-    ...(book.coverImage ? { image: absoluteUrl(book.coverImage) } : {}),
+    ...(book.coverImage
+      ? {
+          image: { "@type": "ImageObject", url: absoluteUrl(book.coverImage), caption: book.title, representativeOfPage: true },
+          thumbnailUrl: absoluteUrl(book.coverImage),
+        }
+      : {}),
+    mainEntityOfPage: bookUrl,
+    isPartOf: { "@type": "WebSite", name: SITE_NAME, url: SITE_URL },
     ...(primaryCategoryLabel ? { genre: primaryCategoryLabel } : {}),
     ...(bookMediaType === "AUDIO"
       ? { bookFormat: "https://schema.org/AudiobookFormat" }

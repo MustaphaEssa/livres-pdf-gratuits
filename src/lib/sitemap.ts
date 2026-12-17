@@ -24,6 +24,8 @@ interface Entry {
   i18n: boolean;
   /** Langues où la page est indexée (fiches livre : FR + EN + langue du livre). Défaut : toutes. */
   locales?: readonly Locale[];
+  /** Images de la page (sitemap images Google) : chemins ou URLs, titre facultatif */
+  images?: { url: string; title?: string }[];
 }
 
 let cache: { at: number; entries: Entry[] } | null = null;
@@ -65,6 +67,7 @@ export async function sitemapEntries(): Promise<Entry[]> {
           downloadCount: true,
           authorSlug: true,
           mediaType: true,
+          coverImage: true,
         },
         orderBy: { createdAt: "asc" },
       }),
@@ -77,11 +80,11 @@ export async function sitemapEntries(): Promise<Entry[]> {
         where: { isPublished: true, authorSlug: { not: null } },
         _max: { updatedAt: true },
       }),
-      prisma.post.findMany({ where: { isPublished: true }, select: { slug: true, updatedAt: true, language: true } }),
-      prisma.collection.findMany({ where: { isPublished: true }, select: { slug: true, updatedAt: true } }),
+      prisma.post.findMany({ where: { isPublished: true }, select: { slug: true, updatedAt: true, language: true, title: true, coverImage: true } }),
+      prisma.collection.findMany({ where: { isPublished: true }, select: { slug: true, updatedAt: true, title: true, coverImage: true } }),
     ]);
     const bios = new Map(
-      (await prisma.author.findMany({ select: { slug: true, bio: true, bioI18n: true } })).map((a) => [a.slug, a])
+      (await prisma.author.findMany({ select: { slug: true, name: true, image: true, bio: true, bioI18n: true } })).map((a) => [a.slug, a])
     );
     // Langues des livres de chaque auteur (même calcul que getAuthorIndexLocales)
     const authorLangs = new Map<string, Map<string, number>>();
@@ -99,7 +102,14 @@ export async function sitemapEntries(): Promise<Entry[]> {
     audio.lastmod = lastAudio ?? lastBook;
     for (const c of categories) entries.push({ path: `/categorie/${c.slug}`, freq: "weekly", priority: 0.7, i18n: true });
     for (const c of collections)
-      entries.push({ path: `/collections/${c.slug}`, lastmod: c.updatedAt, freq: "weekly", priority: 0.6, i18n: true });
+      entries.push({
+        path: `/collections/${c.slug}`,
+        lastmod: c.updatedAt,
+        freq: "weekly",
+        priority: 0.6,
+        i18n: true,
+        images: c.coverImage ? [{ url: c.coverImage, title: c.title }] : undefined,
+      });
     for (const a of authors) {
       if (!a.authorSlug) continue;
       entries.push({
@@ -108,6 +118,9 @@ export async function sitemapEntries(): Promise<Entry[]> {
         freq: "weekly",
         priority: 0.6,
         i18n: true,
+        images: bios.get(a.authorSlug)?.image
+          ? [{ url: bios.get(a.authorSlug)!.image!, title: bios.get(a.authorSlug)!.name }]
+          : undefined,
         locales: authorIndexLocales(
           bioLocales(bios.get(a.authorSlug) ?? { bio: null }),
           mainLanguage([...(authorLangs.get(a.authorSlug) ?? [])].map(([language, count]) => ({ language, count })))
@@ -122,14 +135,16 @@ export async function sitemapEntries(): Promise<Entry[]> {
         priority: 0.8,
         i18n: true,
         locales: bookIndexLocales(b.language, b.slug),
+        images: b.coverImage ? [{ url: b.coverImage, title: b.title }] : undefined,
       });
     for (const p of posts) {
       // Article dans une seule langue : FR → sitemap fr (sans hreflang) ; autre → sitemap de sa langue
       const lang = isLocale(p.language) ? p.language : DEFAULT_LOCALE;
+      const images = p.coverImage ? [{ url: p.coverImage, title: p.title }] : undefined;
       entries.push(
         lang === DEFAULT_LOCALE
-          ? { path: `/blog/${p.slug}`, lastmod: p.updatedAt, freq: "monthly", priority: 0.5, i18n: false }
-          : { path: `/blog/${p.slug}`, lastmod: p.updatedAt, freq: "monthly", priority: 0.5, i18n: true, locales: [lang] }
+          ? { path: `/blog/${p.slug}`, lastmod: p.updatedAt, freq: "monthly", priority: 0.5, i18n: false, images }
+          : { path: `/blog/${p.slug}`, lastmod: p.updatedAt, freq: "monthly", priority: 0.5, i18n: true, locales: [lang], images }
       );
     }
   } catch (e) {
@@ -174,6 +189,11 @@ function abs(path: string): string {
   return `${SITE_URL}${p}`;
 }
 
+function imageAbs(url: string): string {
+  if (url.startsWith("http")) return url;
+  return abs(url.startsWith("/") ? url : `/${url}`);
+}
+
 /** XML d'un fichier « {langue}-{n}.xml », ou null s'il n'existe pas. */
 export async function sitemapXml(file: string): Promise<string | null> {
   const m = file.match(/^([a-z]{2})-(\d+)\.xml$/);
@@ -195,11 +215,15 @@ export async function sitemapXml(file: string): Promise<string | null> {
           `<xhtml:link rel="alternate" hreflang="x-default" href="${esc(abs(localizePath(X_DEFAULT_LOCALE, e.path)))}"/>`
         );
     }
+    for (const img of e.images ?? [])
+      lines.push(
+        `<image:image><image:loc>${esc(imageAbs(img.url))}</image:loc>${img.title ? `<image:title>${esc(img.title)}</image:title>` : ""}</image:image>`
+      );
     if (e.lastmod) lines.push(`<lastmod>${e.lastmod.toISOString()}</lastmod>`);
     lines.push(`<changefreq>${e.freq}</changefreq>`, `<priority>${e.priority.toFixed(1)}</priority>`);
     return `<url>${lines.join("")}</url>`;
   });
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join("\n")}\n</urlset>\n`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urls.join("\n")}\n</urlset>\n`;
 }
 
 /** Index des sitemaps (/sitemap.xml). */

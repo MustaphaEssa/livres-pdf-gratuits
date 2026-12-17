@@ -12,7 +12,7 @@ import LangShelf from "@/components/design/lang-shelf";
 import ContinueReading, { ResumeChip } from "@/components/design/continue-reading";
 import Icon, { I } from "@/components/design/icon";
 import { ZelligePattern } from "@/components/design/patterns";
-import JsonLd, { websiteLd, organizationLd, itemListLd } from "@/components/seo/json-ld";
+import JsonLd, { websiteLd, organizationLd, itemListLd, siteNavigationLd } from "@/components/seo/json-ld";
 import { getSiteSettings } from "@/lib/settings";
 import { socialLinks } from "@/lib/social";
 import BookCard from "@/components/design/book-card";
@@ -97,6 +97,17 @@ export default async function HomePage() {
         data={[
           websiteLd(locale),
           organizationLd(socialLinks(settings).map((s) => s.href)),
+          siteNavigationLd(
+            [
+              { name: t.nav.catalogue, url: "/catalogue" },
+              { name: t.nav.audiobooks, url: "/livres-audio" },
+              { name: t.nav.authors, url: "/auteurs" },
+              { name: t.nav.collections, url: "/collections" },
+              { name: t.nav.blog, url: "/blog" },
+              { name: t.nav.about, url: "/a-propos" },
+            ],
+            locale
+          ),
           itemListLd(featured, t.home.featuredTitle, locale),
           {
             "@context": "https://schema.org",

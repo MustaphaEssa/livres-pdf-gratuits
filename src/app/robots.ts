@@ -11,13 +11,30 @@ function exact(path: string): string[] {
 // vers la fiche du livre ; Google doit pouvoir les explorer pour lire cet en-tête.
 // La recherche interne (?q=) et les filtres sont en noindex,follow côté page ;
 // on évite en plus d'y dépenser du budget de crawl.
+// Robots de recherche IA (citations et réponses) : explicitement autorisés, avec les mêmes
+// interdictions que pour les autres robots (un groupe nommé ignore le groupe « * »).
+const AI_BOTS = [
+  "OAI-SearchBot",
+  "ChatGPT-User",
+  "GPTBot",
+  "ClaudeBot",
+  "Claude-SearchBot",
+  "Claude-User",
+  "PerplexityBot",
+  "Perplexity-User",
+  "Google-Extended",
+  "Applebot",
+  "Applebot-Extended",
+  "Bingbot",
+  "Googlebot-Image",
+  "DuckAssistBot",
+  "Meta-ExternalAgent",
+  "MistralAI-User",
+  "CCBot",
+];
+
 export default function robots(): MetadataRoute.Robots {
-  return {
-    rules: [
-      {
-        userAgent: "*",
-        allow: "/",
-        disallow: [
+  const disallow = [
           "/admin",
           "/api",
           // Règles robots.txt = préfixes : « /*/auth » bloquait aussi /en/author/… et
@@ -37,8 +54,11 @@ export default function robots(): MetadataRoute.Robots {
           "/*&q=",
           "/*?sort=",
           "/*&sort=",
-        ],
-      },
+  ];
+  return {
+    rules: [
+      { userAgent: "*", allow: "/", disallow },
+      { userAgent: AI_BOTS, allow: "/", disallow },
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,
     host: SITE_URL,

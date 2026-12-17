@@ -13,7 +13,7 @@ import { getBooksByAuthorSlug, getCategoriesWithCounts } from "@/lib/books";
 import { getAuthorInfo, getAuthorIndexLocales, formatAuthorName } from "@/lib/authors";
 import JsonLd, { breadcrumbLd, itemListLd } from "@/components/seo/json-ld";
 import { SITE_URL } from "@/lib/site";
-import { pageMetadata, withPage, tpl, clip, titleList, MAX_INDEXED_PAGE } from "@/lib/seo";
+import { absoluteUrl, pageMetadata, withPage, tpl, clip, titleList, MAX_INDEXED_PAGE } from "@/lib/seo";
 import { seoMessages } from "@/i18n/seo-messages";
 import type { Metadata } from "next";
 
@@ -73,7 +73,10 @@ export default async function AuthorPage({ params, searchParams }: AuthorPagePro
     "@type": "Person",
     name: author.name,
     url: `${SITE_URL}${localizePath(locale, `/auteur/${slug}`)}`,
-    ...(author.image ? { image: author.image } : {}),
+    ...(author.image
+      ? { image: { "@type": "ImageObject", url: absoluteUrl(author.image), caption: author.name } }
+      : {}),
+    mainEntityOfPage: `${SITE_URL}${localizePath(locale, `/auteur/${slug}`)}`,
     ...(author.bio ? { description: author.bio } : {}),
     ...(author.birthYear ? { birthDate: String(author.birthYear) } : {}),
     ...(author.deathYear ? { deathDate: String(author.deathYear) } : {}),
