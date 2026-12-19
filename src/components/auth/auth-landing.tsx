@@ -18,7 +18,9 @@ export default function AuthLanding({ mode }: { mode: "signin" | "signup" }) {
   const { user, loadingUser, openAuth } = useAuth();
   const opened = useRef(false);
 
-  const from = params.get("from") || "/compte";
+  // Chemin interne uniquement : « //autre-site » ou « https://… » sortiraient du site
+  const wanted = params.get("from") ?? "";
+  const from = /^\/(?![\/\\])[^\\\s]*$/.test(wanted) ? wanted : "/compte";
 
   // Déjà connecté → on file directement à la destination
   useEffect(() => {

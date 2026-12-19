@@ -1,3 +1,4 @@
+import { clientIp, rateLimit } from "@/lib/rate-limit";
 import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -10,6 +11,10 @@ export const runtime = "nodejs";
 const schema = z.object({ email: z.string().email() });
 
 export async function POST(request: Request) {
+  if (!rateLimit(`forgot:${clientIp(request)}`, 5, 60 * 60 * 1000).ok) {
+    return NextResponse.json({ error: "Trop de tentatives. Réessayez plus tard." }, { status: 429 });
+  }
+
   let body: unknown;
   try {
     body = await request.json();
@@ -24,6 +29,9 @@ export async function POST(request: Request) {
   const email = parsed.data.email.toLowerCase().trim();
   const user = await prisma.user.findUnique({ where: { email } });
   if (!user) return generic;
+
+  // Au plus 3 e-mails par heure vers la même boîte, quelle que soit l'IP (réponse identique)
+  if (!rateLimit(`forgot-email:${email}`, 3, 60 * 60 * 1000).ok) return generic;
 
   // Jeton valable 1 heure
   const token = crypto.randomBytes(32).toString("hex");

@@ -151,7 +151,7 @@ export const tr: DeepPartial<PublicMessages> = {
     backToLogin: "Girişe dön", resetTitle: "Yeni şifre", resetSubtitle: "Yeni bir şifre belirleyin", newPassword: "Yeni şifre",
     confirm: "Onayla", resetButton: "Şifreyi sıfırla", resetDone: "Şifre güncellendi! Giriş sayfasına yönlendiriliyorsunuz…",
     invalidLink: "Geçersiz bağlantı. Lütfen yeniden sıfırlama isteyin.", fillAll: "Lütfen tüm alanları doldurun.",
-    passwordsMismatch: "Şifreler eşleşmiyor", passwordTooShort: "Şifre en az 6 karakter olmalıdır.",
+    passwordsMismatch: "Şifreler eşleşmiyor", passwordTooShort: "Şifre en az 8 karakter olmalıdır.",
     genericError: "Bir hata oluştu. Lütfen tekrar deneyin.", wrongCredentials: "E-posta veya şifre hatalı",
     welcomeBack: "Tekrar hoş geldiniz", createYours: "Hesabınızı oluşturun",
     signinLead: "Kitaplarınıza ve favorilerinize ulaşmak için giriş yapın.",
@@ -164,7 +164,7 @@ export const tr: DeepPartial<PublicMessages> = {
   compte: {
     hello: "Merhaba", welcome: "Kişisel alanınıza hoş geldiniz", info: "Bilgiler", fullName: "Ad soyad", email: "E-posta",
     memberSince: "Üyelik tarihi", editProfile: "Profilimi düzenle", name: "Ad", currentPassword: "Mevcut şifre",
-    currentPasswordPlaceholder: "şifreyi değiştirmek için", newPassword: "Yeni şifre", newPasswordPlaceholder: "en az 6 karakter",
+    currentPasswordPlaceholder: "şifreyi değiştirmek için", newPassword: "Yeni şifre", newPasswordPlaceholder: "en az 8 karakter",
     save: "Kaydet", saving: "Kaydediliyor…", updated: "Profil güncellendi.", noChange: "Değişiklik yok.", favorites: "Favorilerim",
     noFavorites: "Henüz favori yok. Bir kitabı kendi sayfasından favorilerinize ekleyin.", downloads: "İndirdiklerim",
     noDownloads: "Henüz hiç kitap indirmediniz.", exploreCatalogue: "Kataloğu keşfet", logout: "Çıkış yap",

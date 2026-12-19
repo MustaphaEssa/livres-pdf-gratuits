@@ -157,7 +157,7 @@ export const ru: DeepPartial<PublicMessages> = {
     newPassword: "Новый пароль", confirm: "Подтвердить", resetButton: "Сбросить пароль",
     resetDone: "Пароль обновлён! Переходим ко входу…", invalidLink: "Неверная ссылка. Запросите сброс ещё раз.",
     fillAll: "Заполните все поля.", passwordsMismatch: "Пароли не совпадают",
-    passwordTooShort: "Пароль должен содержать не менее 6 символов.", genericError: "Произошла ошибка. Попробуйте ещё раз.",
+    passwordTooShort: "Пароль должен содержать не менее 8 символов.", genericError: "Произошла ошибка. Попробуйте ещё раз.",
     wrongCredentials: "Неверная почта или пароль", welcomeBack: "С возвращением", createYours: "Создайте аккаунт",
     signinLead: "Войдите, чтобы вернуться к своим книгам и избранному.", signupLead: "Создайте бесплатный аккаунт, чтобы сохранять книги и избранное.",
     landingSigninLead: "Войдите, чтобы открыть свои книги и избранное.", orEmail: "или по электронной почте", name: "Имя",
@@ -168,7 +168,7 @@ export const ru: DeepPartial<PublicMessages> = {
   compte: {
     hello: "Здравствуйте", welcome: "Добро пожаловать в личный кабинет", info: "Информация", fullName: "Полное имя", email: "Эл. почта",
     memberSince: "С нами с", editProfile: "Изменить профиль", name: "Имя", currentPassword: "Текущий пароль",
-    currentPasswordPlaceholder: "чтобы сменить пароль", newPassword: "Новый пароль", newPasswordPlaceholder: "мин. 6 символов",
+    currentPasswordPlaceholder: "чтобы сменить пароль", newPassword: "Новый пароль", newPasswordPlaceholder: "мин. 8 символов",
     save: "Сохранить", saving: "Сохранение…", updated: "Профиль обновлён.", noChange: "Изменений нет.", favorites: "Избранное",
     noFavorites: "В избранном пусто. Добавьте книгу в избранное на её карточке.", downloads: "Мои загрузки",
     noDownloads: "Вы ещё не скачали ни одной книги.", exploreCatalogue: "Открыть каталог", logout: "Выйти",

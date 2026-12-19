@@ -29,7 +29,14 @@ const nextConfig: NextConfig = {
       {
         // HTTPS imposé au navigateur pendant 1 an (HSTS)
         source: "/:path*",
-        headers: [{ key: "Strict-Transport-Security", value: "max-age=31536000" }],
+        headers: [
+          { key: "Strict-Transport-Security", value: "max-age=31536000" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          // Volontairement sans script-src : AdSense et Analytics chargent des domaines variables
+          { key: "Content-Security-Policy", value: "frame-ancestors 'self'; base-uri 'self'; object-src 'none'" },
+        ],
       },
       {
         // Couvertures, photos, PDF importés : 7 jours en cache navigateur (au lieu de
@@ -41,11 +48,11 @@ const nextConfig: NextConfig = {
     ];
   },
   images: {
+    // Uniquement nos images et les avatars Google : « ** » faisait de /_next/image
+    // un optimiseur ouvert à n'importe quel site (bande passante, CPU).
     remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "**",
-      },
+      { protocol: "https", hostname: new URL(SITE_URL).hostname },
+      { protocol: "https", hostname: "lh3.googleusercontent.com" },
     ],
     // Les couvertures/photos ne changent jamais → on cache les versions
     // optimisées 1 an (évite de re-optimiser à chaque visite, soulage le CPU VPS)

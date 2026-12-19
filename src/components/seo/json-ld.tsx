@@ -15,6 +15,11 @@ const BRAND_ALTERNATES = [
 
 const abs = (locale: Locale, url: string) => (url.startsWith("http") ? url : `${SITE_URL}${localizePath(locale, url)}`);
 
+/** JSON sûr dans une balise <script> : « < » échappé, un titre ne peut pas la refermer. */
+export function jsonLdString(data: object): string {
+  return JSON.stringify(data).replace(/</g, "\\u003c");
+}
+
 /**
  * Rend un ou plusieurs blocs JSON-LD (schema.org) dans la page.
  * Passez un objet unique ou un tableau d'objets.
@@ -27,7 +32,7 @@ export default function JsonLd({ data }: { data: object | object[] }) {
         <script
           key={i}
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(item) }}
+          dangerouslySetInnerHTML={{ __html: jsonLdString(item) }}
         />
       ))}
     </>

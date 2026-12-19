@@ -161,7 +161,7 @@ export const en: PublicMessages = {
     newPassword: "New password", confirm: "Confirm", resetButton: "Reset password",
     resetDone: "Password updated! Redirecting to sign in…", invalidLink: "Invalid link. Please request a new reset.",
     fillAll: "Please fill in all fields.", passwordsMismatch: "Passwords do not match",
-    passwordTooShort: "The password must be at least 6 characters long.", genericError: "Something went wrong. Please try again.",
+    passwordTooShort: "The password must be at least 8 characters long.", genericError: "Something went wrong. Please try again.",
     wrongCredentials: "Incorrect email or password", welcomeBack: "Welcome back", createYours: "Create your account",
     signinLead: "Sign in to find your books and favourites.", signupLead: "Create a free account to keep your books and favourites.",
     landingSigninLead: "Sign in to access your books and favourites.", orEmail: "or with your email", name: "Name",
@@ -172,7 +172,7 @@ export const en: PublicMessages = {
   compte: {
     hello: "Hello", welcome: "Welcome to your personal space", info: "Information", fullName: "Full name", email: "Email",
     memberSince: "Member since", editProfile: "Edit my profile", name: "Name", currentPassword: "Current password",
-    currentPasswordPlaceholder: "to change your password", newPassword: "New password", newPasswordPlaceholder: "min. 6 characters",
+    currentPasswordPlaceholder: "to change your password", newPassword: "New password", newPasswordPlaceholder: "min. 8 characters",
     save: "Save", saving: "Saving…", updated: "Profile updated.", noChange: "No changes.", favorites: "My favourites",
     noFavorites: "No favourites yet. Add a book to your favourites from its page.", downloads: "My downloads",
     noDownloads: "You haven't downloaded any books yet.", exploreCatalogue: "Explore the catalogue", logout: "Sign out",

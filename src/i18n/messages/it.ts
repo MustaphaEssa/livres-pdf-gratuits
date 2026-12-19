@@ -153,7 +153,7 @@ export const it: DeepPartial<PublicMessages> = {
     newPassword: "Nuova password", confirm: "Conferma", resetButton: "Reimposta la password",
     resetDone: "Password aggiornata! Reindirizzamento all'accesso…", invalidLink: "Link non valido. Richiedi una nuova reimpostazione.",
     fillAll: "Compila tutti i campi.", passwordsMismatch: "Le password non coincidono",
-    passwordTooShort: "La password deve contenere almeno 6 caratteri.", genericError: "Si è verificato un errore. Riprova.",
+    passwordTooShort: "La password deve contenere almeno 8 caratteri.", genericError: "Si è verificato un errore. Riprova.",
     wrongCredentials: "Email o password errati", welcomeBack: "Bentornato", createYours: "Crea il tuo account",
     signinLead: "Accedi per ritrovare i tuoi libri e preferiti.", signupLead: "Crea un account gratuito per conservare i tuoi libri e preferiti.",
     landingSigninLead: "Accedi per raggiungere i tuoi libri e preferiti.", orEmail: "oppure con la tua email", name: "Nome",
@@ -164,7 +164,7 @@ export const it: DeepPartial<PublicMessages> = {
   compte: {
     hello: "Ciao", welcome: "Benvenuto nel tuo spazio personale", info: "Informazioni", fullName: "Nome completo", email: "Email",
     memberSince: "Membro dal", editProfile: "Modifica il profilo", name: "Nome", currentPassword: "Password attuale",
-    currentPasswordPlaceholder: "per cambiare la password", newPassword: "Nuova password", newPasswordPlaceholder: "min. 6 caratteri",
+    currentPasswordPlaceholder: "per cambiare la password", newPassword: "Nuova password", newPasswordPlaceholder: "min. 8 caratteri",
     save: "Salva", saving: "Salvataggio…", updated: "Profilo aggiornato.", noChange: "Nessuna modifica.", favorites: "I miei preferiti",
     noFavorites: "Nessun preferito. Aggiungi un libro ai preferiti dalla sua scheda.", downloads: "I miei download",
     noDownloads: "Non hai ancora scaricato nessun libro.", exploreCatalogue: "Esplora il catalogo", logout: "Esci",

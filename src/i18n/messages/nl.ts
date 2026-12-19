@@ -152,7 +152,7 @@ export const nl: DeepPartial<PublicMessages> = {
     newPassword: "Nieuw wachtwoord", confirm: "Bevestigen", resetButton: "Wachtwoord opnieuw instellen",
     resetDone: "Wachtwoord bijgewerkt! Je wordt doorgestuurd naar inloggen…", invalidLink: "Ongeldige link. Vraag een nieuwe reset aan.",
     fillAll: "Vul alle velden in.", passwordsMismatch: "De wachtwoorden komen niet overeen",
-    passwordTooShort: "Het wachtwoord moet minstens 6 tekens bevatten.", genericError: "Er is iets misgegaan. Probeer het opnieuw.",
+    passwordTooShort: "Het wachtwoord moet minstens 8 tekens bevatten.", genericError: "Er is iets misgegaan. Probeer het opnieuw.",
     wrongCredentials: "Onjuist e-mailadres of wachtwoord", welcomeBack: "Welkom terug", createYours: "Maak je account aan",
     signinLead: "Log in om je boeken en favorieten terug te vinden.", signupLead: "Maak een gratis account om je boeken en favorieten te bewaren.",
     landingSigninLead: "Log in om je boeken en favorieten te openen.", orEmail: "of met je e-mail", name: "Naam",
@@ -163,7 +163,7 @@ export const nl: DeepPartial<PublicMessages> = {
   compte: {
     hello: "Hallo", welcome: "Welkom in je persoonlijke ruimte", info: "Gegevens", fullName: "Volledige naam", email: "E-mail",
     memberSince: "Lid sinds", editProfile: "Profiel bewerken", name: "Naam", currentPassword: "Huidig wachtwoord",
-    currentPasswordPlaceholder: "om het wachtwoord te wijzigen", newPassword: "Nieuw wachtwoord", newPasswordPlaceholder: "min. 6 tekens",
+    currentPasswordPlaceholder: "om het wachtwoord te wijzigen", newPassword: "Nieuw wachtwoord", newPasswordPlaceholder: "min. 8 tekens",
     save: "Opslaan", saving: "Opslaan…", updated: "Profiel bijgewerkt.", noChange: "Geen wijzigingen.", favorites: "Mijn favorieten",
     noFavorites: "Geen favorieten. Voeg een boek toe aan je favorieten via de boekpagina.", downloads: "Mijn downloads",
     noDownloads: "Je hebt nog geen boeken gedownload.", exploreCatalogue: "Ontdek de catalogus", logout: "Uitloggen",

@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { SITE_URL } from "@/lib/site";
-import { verifySessionToken, type SessionData } from "@/lib/auth";
+import type { SessionData } from "@/lib/auth";
+import { verifyUserSession } from "@/lib/user-session";
 
 // Jeton mobile : 90 jours (le jeton web, lui, dure 8 h)
 export const MOBILE_TOKEN_MAX_AGE = 60 * 60 * 24 * 90;
@@ -99,7 +100,7 @@ export async function getMobileUser(request: Request): Promise<SessionData | nul
   const header = request.headers.get("authorization") ?? "";
   const m = /^Bearer\s+(.+)$/i.exec(header);
   if (!m) return null;
-  return verifySessionToken(m[1], "user");
+  return verifyUserSession(m[1]);
 }
 
 export function intParam(value: string | null, def: number, min: number, max: number): number {

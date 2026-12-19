@@ -1,3 +1,4 @@
+import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { registerUser } from "@/lib/user-server";
@@ -12,10 +13,14 @@ export const runtime = "nodejs";
 const registerSchema = z.object({
   name: z.string().trim().min(2, "Nom trop court").max(100),
   email: z.string().email("Email invalide"),
-  password: z.string().min(6, "Le mot de passe doit contenir au moins 6 caractères"),
+  password: z.string().min(8, "Le mot de passe doit contenir au moins 8 caractères"),
 });
 
 export async function POST(request: Request) {
+  if (!rateLimit(`register:${clientIp(request)}`, 5, 60 * 60 * 1000).ok) {
+    return NextResponse.json({ error: "Trop de tentatives. Réessayez plus tard." }, { status: 429 });
+  }
+
   let body: unknown;
   try {
     body = await request.json();

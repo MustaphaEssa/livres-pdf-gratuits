@@ -1,3 +1,5 @@
+import { jsonLdString } from "@/components/seo/json-ld";
+import { ipFromHeaders } from "@/lib/rate-limit";
 import { languageLabel } from "@/lib/languages";
 import Link from "@/i18n/navigation";
 import { notFound } from "next/navigation";
@@ -145,8 +147,7 @@ export default async function BookPage({ params }: BookPageProps) {
   // Bio de l'auteur dans la langue de la page (vide si Wikipédia n'a pas d'article dans cette langue)
   const authorProfile = rawAuthorProfile && { ...rawAuthorProfile, bio: localizedBio(locale, rawAuthorProfile) };
 
-  const viewerIp =
-    hdrs.get("x-forwarded-for")?.split(",")[0]?.trim() || hdrs.get("x-real-ip") || "unknown";
+  const viewerIp = ipFromHeaders(hdrs);
   if (!isBot(hdrs.get("user-agent")) && shouldCountView(book.id, viewerIp)) {
     incrementViewCount(book.id).catch(() => {});
     recordView(deviceFromUA(hdrs.get("user-agent")), hdrs.get("user-agent"));
@@ -265,10 +266,10 @@ export default async function BookPage({ params }: BookPageProps) {
 
   return (
     <div className="ma">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(breadcrumbJsonLd) }} />
       {faqJsonLd && (
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(faqJsonLd) }} />
       )}
       <DesignHeader />
 

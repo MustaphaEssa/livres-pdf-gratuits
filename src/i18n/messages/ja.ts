@@ -153,7 +153,7 @@ export const ja: DeepPartial<PublicMessages> = {
     newPassword: "新しいパスワード", confirm: "確認", resetButton: "パスワードを再設定",
     resetDone: "パスワードを更新しました！ログインページに移動します…", invalidLink: "無効なリンクです。もう一度再設定をリクエストしてください。",
     fillAll: "すべての項目を入力してください。", passwordsMismatch: "パスワードが一致しません",
-    passwordTooShort: "パスワードは 6 文字以上で入力してください。", genericError: "エラーが発生しました。もう一度お試しください。",
+    passwordTooShort: "パスワードは 8 文字以上で入力してください。", genericError: "エラーが発生しました。もう一度お試しください。",
     wrongCredentials: "メールアドレスまたはパスワードが正しくありません", welcomeBack: "おかえりなさい", createYours: "アカウントを作成",
     signinLead: "ログインして本やお気に入りにアクセスしましょう。", signupLead: "無料アカウントを作成して、本やお気に入りを保存しましょう。",
     landingSigninLead: "ログインして本とお気に入りにアクセスしましょう。", orEmail: "またはメールアドレスで", name: "名前",
@@ -164,7 +164,7 @@ export const ja: DeepPartial<PublicMessages> = {
   compte: {
     hello: "こんにちは", welcome: "マイページへようこそ", info: "登録情報", fullName: "氏名", email: "メールアドレス",
     memberSince: "登録日", editProfile: "プロフィールを編集", name: "名前", currentPassword: "現在のパスワード",
-    currentPasswordPlaceholder: "パスワードを変更する場合", newPassword: "新しいパスワード", newPasswordPlaceholder: "6 文字以上",
+    currentPasswordPlaceholder: "パスワードを変更する場合", newPassword: "新しいパスワード", newPasswordPlaceholder: "8 文字以上",
     save: "保存", saving: "保存中…", updated: "プロフィールを更新しました。", noChange: "変更はありません。", favorites: "お気に入り",
     noFavorites: "お気に入りはまだありません。本の詳細ページからお気に入りに追加できます。", downloads: "ダウンロード履歴",
     noDownloads: "まだ本をダウンロードしていません。", exploreCatalogue: "カタログを見る", logout: "ログアウト",

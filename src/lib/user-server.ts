@@ -2,9 +2,9 @@ import "server-only";
 import { cookies } from "next/headers";
 import bcrypt from "bcryptjs";
 import prisma from "@/lib/db";
+import { verifyUserSession } from "@/lib/user-session";
 import {
   USER_SESSION_COOKIE,
-  verifySessionToken,
   type SessionData,
 } from "@/lib/auth";
 
@@ -17,7 +17,7 @@ export interface PublicUser {
 // Session utilisateur courante depuis le cookie
 export async function getUserSession(): Promise<SessionData | null> {
   const token = (await cookies()).get(USER_SESSION_COOKIE)?.value;
-  return verifySessionToken(token, "user");
+  return verifyUserSession(token);
 }
 
 export type RegisterResult =
@@ -86,9 +86,13 @@ export async function upsertGoogleUser(profile: {
 
   const byEmail = await prisma.user.findUnique({ where: { email } });
   if (byEmail) {
+    // L'adresse d'un compte e-mail n'a jamais été vérifiée : quelqu'un d'autre a pu le
+    // créer. Google prouve la propriété, donc l'ancien mot de passe et ses sessions tombent.
+    const reset = byEmail.password && !byEmail.googleId ? { password: null, passwordChangedAt: new Date() } : {};
     const updated = await prisma.user.update({
       where: { id: byEmail.id },
       data: {
+        ...reset,
         googleId: profile.googleId,
         image: byEmail.image ?? profile.image ?? null,
       },

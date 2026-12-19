@@ -10,7 +10,7 @@ export const runtime = "nodejs";
 const schema = z.object({
   name: z.string().trim().min(2, "Nom trop court").max(100),
   email: z.string().email("Email invalide"),
-  password: z.string().min(6, "Le mot de passe doit contenir au moins 6 caractères"),
+  password: z.string().min(8, "Le mot de passe doit contenir au moins 8 caractères"),
 });
 
 export async function POST(request: Request) {

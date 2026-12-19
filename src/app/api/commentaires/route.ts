@@ -1,3 +1,4 @@
+import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import prisma from "@/lib/db";
@@ -25,6 +26,10 @@ const schema = z.object({
 });
 
 export async function POST(request: Request) {
+  if (!rateLimit(`comment:${clientIp(request)}`, 5, 10 * 60 * 1000).ok) {
+    return NextResponse.json({ error: "Trop de tentatives. Réessayez plus tard." }, { status: 429 });
+  }
+
   let body: unknown;
   try {
     body = await request.json();

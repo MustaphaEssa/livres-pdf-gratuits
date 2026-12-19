@@ -3,6 +3,7 @@ import { z } from "zod";
 import prisma from "@/lib/db";
 import { getUserSession } from "@/lib/user-server";
 import { recomputeBookRating } from "@/lib/books";
+import { clientIp } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 
@@ -40,11 +41,6 @@ const DAY = 24 * 3600 * 1000;
 const HOUR = 3600 * 1000;
 const byIpBook = new Map<string, number>();
 const byIp = new Map<string, number[]>();
-
-function clientIp(request: Request): string {
-  const h = request.headers;
-  return (h.get("x-forwarded-for")?.split(",")[0] || h.get("x-real-ip") || "inconnu").trim();
-}
 
 function rateLimited(ip: string, bookId: string): boolean {
   const now = Date.now();

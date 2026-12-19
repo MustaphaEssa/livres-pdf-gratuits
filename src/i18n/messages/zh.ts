@@ -143,7 +143,7 @@ export const zh: DeepPartial<PublicMessages> = {
     forgotSent: "如果该邮箱存在账户，我们刚刚已发送重置链接。请同时检查垃圾邮件文件夹。",
     backToLogin: "返回登录", resetTitle: "新密码", resetSubtitle: "请设置新密码", newPassword: "新密码", confirm: "确认",
     resetButton: "重置密码", resetDone: "密码已更新！正在跳转到登录页…", invalidLink: "链接无效。请重新申请重置。",
-    fillAll: "请填写所有字段。", passwordsMismatch: "两次输入的密码不一致", passwordTooShort: "密码至少需要 6 个字符。",
+    fillAll: "请填写所有字段。", passwordsMismatch: "两次输入的密码不一致", passwordTooShort: "密码至少需要 8 个字符。",
     genericError: "出现错误，请重试。", wrongCredentials: "邮箱或密码错误", welcomeBack: "欢迎回来", createYours: "创建你的账户",
     signinLead: "登录以找回你的图书和收藏。", signupLead: "创建免费账户，保存你的图书和收藏。",
     landingSigninLead: "登录以访问你的图书和收藏。", orEmail: "或使用邮箱", name: "名字", emailPlaceholder: "you@email.com",
@@ -153,7 +153,7 @@ export const zh: DeepPartial<PublicMessages> = {
   compte: {
     hello: "你好", welcome: "欢迎来到你的个人空间", info: "个人信息", fullName: "全名", email: "电子邮箱", memberSince: "注册时间",
     editProfile: "编辑资料", name: "名字", currentPassword: "当前密码", currentPasswordPlaceholder: "用于修改密码",
-    newPassword: "新密码", newPasswordPlaceholder: "至少 6 个字符", save: "保存", saving: "保存中…", updated: "资料已更新。",
+    newPassword: "新密码", newPasswordPlaceholder: "至少 8 个字符", save: "保存", saving: "保存中…", updated: "资料已更新。",
     noChange: "没有更改。", favorites: "我的收藏", noFavorites: "暂无收藏。在图书详情页即可加入收藏。", downloads: "我的下载",
     noDownloads: "你还没有下载任何图书。", exploreCatalogue: "浏览书目", logout: "退出登录",
   },

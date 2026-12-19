@@ -43,9 +43,14 @@ export function resetRateLimit(key: string): void {
   store.delete(key);
 }
 
-// Extrait l'IP cliente depuis les en-têtes de la requête
+// IP du visiteur. X-Real-IP est écrit par nginx ($remote_addr) ; dans X-Forwarded-For,
+// seule la DERNIÈRE valeur vient de nginx, les précédentes sont fournies par le client.
+export function ipFromHeaders(headers: { get(name: string): string | null }): string {
+  const real = headers.get("x-real-ip")?.trim();
+  if (real) return real;
+  return headers.get("x-forwarded-for")?.split(",").pop()?.trim() || "unknown";
+}
+
 export function clientIp(request: Request): string {
-  const fwd = request.headers.get("x-forwarded-for");
-  if (fwd) return fwd.split(",")[0].trim();
-  return request.headers.get("x-real-ip") || "unknown";
+  return ipFromHeaders(request.headers);
 }

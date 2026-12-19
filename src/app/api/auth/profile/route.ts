@@ -15,7 +15,7 @@ export const runtime = "nodejs";
 const schema = z.object({
   name: z.string().trim().min(2).max(100).optional(),
   currentPassword: z.string().optional(),
-  newPassword: z.string().min(6).optional(),
+  newPassword: z.string().min(8).optional(),
 });
 
 export async function PATCH(request: Request) {
@@ -32,7 +32,9 @@ export async function PATCH(request: Request) {
   }
   const parsed = schema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json({ error: "Données invalides" }, { status: 400 });
+    const short = parsed.error.issues.some((i) => i.path[0] === "newPassword");
+    const message = short ? "Le mot de passe doit contenir au moins 8 caractères" : "Données invalides";
+    return NextResponse.json({ error: message }, { status: 400 });
   }
 
   const user = await prisma.user.findUnique({ where: { id: session.sub } });
@@ -40,7 +42,7 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ error: "Compte introuvable" }, { status: 404 });
   }
 
-  const data: { name?: string; password?: string } = {};
+  const data: { name?: string; password?: string; passwordChangedAt?: Date } = {};
 
   if (parsed.data.name) data.name = parsed.data.name;
 
@@ -70,6 +72,9 @@ export async function PATCH(request: Request) {
     }
   }
 
+  // Déconnecte les autres appareils ; celui-ci reçoit un nouveau cookie plus bas
+  if (data.password) data.passwordChangedAt = new Date();
+
   if (Object.keys(data).length === 0) {
     return NextResponse.json({ ok: true, unchanged: true });
   }
@@ -84,8 +89,8 @@ export async function PATCH(request: Request) {
     user: { name: updated.name, email: updated.email },
   });
 
-  // Rafraîchit le cookie de session si le nom a changé (il y est encodé)
-  if (data.name) {
+  // Nouveau cookie : le nom y est encodé, et un changement de mot de passe périme l'ancien
+  if (data.name || data.password) {
     const token = await createSessionToken(
       { id: updated.id, email: updated.email, name: updated.name },
       "user"

@@ -153,7 +153,7 @@ export const pt: DeepPartial<PublicMessages> = {
     newPassword: "Nova palavra-passe", confirm: "Confirmar", resetButton: "Repor a palavra-passe",
     resetDone: "Palavra-passe atualizada! A redirecionar para o início de sessão…", invalidLink: "Ligação inválida. Peça uma nova reposição.",
     fillAll: "Preencha todos os campos.", passwordsMismatch: "As palavras-passe não coincidem",
-    passwordTooShort: "A palavra-passe deve ter pelo menos 6 caracteres.", genericError: "Ocorreu um erro. Tente novamente.",
+    passwordTooShort: "A palavra-passe deve ter pelo menos 8 caracteres.", genericError: "Ocorreu um erro. Tente novamente.",
     wrongCredentials: "Email ou palavra-passe incorretos", welcomeBack: "Que bom vê-lo de novo", createYours: "Crie a sua conta",
     signinLead: "Inicie sessão para encontrar os seus livros e favoritos.", signupLead: "Crie uma conta gratuita para guardar os seus livros e favoritos.",
     landingSigninLead: "Inicie sessão para aceder aos seus livros e favoritos.", orEmail: "ou com o seu email", name: "Nome",
@@ -164,7 +164,7 @@ export const pt: DeepPartial<PublicMessages> = {
   compte: {
     hello: "Olá", welcome: "Bem-vindo ao seu espaço pessoal", info: "Informações", fullName: "Nome completo", email: "Email",
     memberSince: "Membro desde", editProfile: "Editar o meu perfil", name: "Nome", currentPassword: "Palavra-passe atual",
-    currentPasswordPlaceholder: "para alterar a palavra-passe", newPassword: "Nova palavra-passe", newPasswordPlaceholder: "mín. 6 caracteres",
+    currentPasswordPlaceholder: "para alterar a palavra-passe", newPassword: "Nova palavra-passe", newPasswordPlaceholder: "mín. 8 caracteres",
     save: "Guardar", saving: "A guardar…", updated: "Perfil atualizado.", noChange: "Sem alterações.", favorites: "Os meus favoritos",
     noFavorites: "Sem favoritos. Adicione um livro aos favoritos a partir da sua ficha.", downloads: "As minhas transferências",
     noDownloads: "Ainda não descarregou nenhum livro.", exploreCatalogue: "Explorar o catálogo", logout: "Terminar sessão",

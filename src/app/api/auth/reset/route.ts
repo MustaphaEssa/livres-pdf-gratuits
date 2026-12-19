@@ -1,3 +1,4 @@
+import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import prisma from "@/lib/db";
@@ -7,10 +8,14 @@ export const runtime = "nodejs";
 
 const schema = z.object({
   token: z.string().min(10),
-  password: z.string().min(6, "Le mot de passe doit contenir au moins 6 caractères"),
+  password: z.string().min(8, "Le mot de passe doit contenir au moins 8 caractères"),
 });
 
 export async function POST(request: Request) {
+  if (!rateLimit(`reset:${clientIp(request)}`, 10, 10 * 60 * 1000).ok) {
+    return NextResponse.json({ error: "Trop de tentatives. Réessayez plus tard." }, { status: 429 });
+  }
+
   let body: unknown;
   try {
     body = await request.json();
@@ -40,10 +45,11 @@ export async function POST(request: Request) {
   await prisma.$transaction([
     prisma.user.update({
       where: { id: record.userId },
-      data: { password: hashed },
+      data: { password: hashed, passwordChangedAt: new Date() },
     }),
-    prisma.passwordResetToken.update({
-      where: { id: record.id },
+    // Tous les liens en attente de ce compte deviennent inutilisables
+    prisma.passwordResetToken.updateMany({
+      where: { userId: record.userId, usedAt: null },
       data: { usedAt: new Date() },
     }),
   ]);

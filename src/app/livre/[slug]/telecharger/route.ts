@@ -1,3 +1,4 @@
+import { ipFromHeaders } from "@/lib/rate-limit";
 import { readFile } from "fs/promises";
 import path from "path";
 import { NextResponse } from "next/server";
@@ -57,8 +58,8 @@ export async function GET(
   // par les gestionnaires de téléchargement, seulement après un clic sur une page du
   // site (les robots déguisés appellent l'adresse directement), et une seule fois
   // par livre/IP/24 h. Le fichier est servi dans tous les cas.
-  const ipAddress =
-    h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || null;
+  const ip = ipFromHeaders(h);
+  const ipAddress = ip === "unknown" ? null : ip;
   const userAgent = h.get("user-agent");
   const range = h.get("range");
   const isPartial = !!range && !/^bytes=0-/.test(range);

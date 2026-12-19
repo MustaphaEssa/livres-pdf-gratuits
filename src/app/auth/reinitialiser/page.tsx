@@ -28,7 +28,7 @@ function ResetForm() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
-    if (password.length < 6) {
+    if (password.length < 8) {
       setError(t.auth.passwordTooShort);
       return;
     }

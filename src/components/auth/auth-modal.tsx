@@ -250,7 +250,7 @@ function AuthDialog({
       setLoading(false);
       return;
     }
-    if (mode === "signup" && password.length < 6) {
+    if (mode === "signup" && password.length < 8) {
       setError(t.auth.passwordTooShort);
       setLoading(false);
       return;

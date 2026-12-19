@@ -153,7 +153,7 @@ export const de: DeepPartial<PublicMessages> = {
     newPassword: "Neues Passwort", confirm: "Bestätigen", resetButton: "Passwort zurücksetzen",
     resetDone: "Passwort aktualisiert! Weiterleitung zur Anmeldung …", invalidLink: "Ungültiger Link. Bitte fordern Sie ein neues Zurücksetzen an.",
     fillAll: "Bitte füllen Sie alle Felder aus.", passwordsMismatch: "Die Passwörter stimmen nicht überein",
-    passwordTooShort: "Das Passwort muss mindestens 6 Zeichen lang sein.", genericError: "Ein Fehler ist aufgetreten. Bitte erneut versuchen.",
+    passwordTooShort: "Das Passwort muss mindestens 8 Zeichen lang sein.", genericError: "Ein Fehler ist aufgetreten. Bitte erneut versuchen.",
     wrongCredentials: "E-Mail oder Passwort falsch", welcomeBack: "Willkommen zurück", createYours: "Erstellen Sie Ihr Konto",
     signinLead: "Melden Sie sich an, um Ihre Bücher und Favoriten wiederzufinden.",
     signupLead: "Erstellen Sie ein kostenloses Konto, um Ihre Bücher und Favoriten zu behalten.",
@@ -165,7 +165,7 @@ export const de: DeepPartial<PublicMessages> = {
   compte: {
     hello: "Hallo", welcome: "Willkommen in Ihrem persönlichen Bereich", info: "Informationen", fullName: "Vollständiger Name",
     email: "E-Mail", memberSince: "Mitglied seit", editProfile: "Profil bearbeiten", name: "Name", currentPassword: "Aktuelles Passwort",
-    currentPasswordPlaceholder: "um das Passwort zu ändern", newPassword: "Neues Passwort", newPasswordPlaceholder: "mind. 6 Zeichen",
+    currentPasswordPlaceholder: "um das Passwort zu ändern", newPassword: "Neues Passwort", newPasswordPlaceholder: "mind. 8 Zeichen",
     save: "Speichern", saving: "Wird gespeichert …", updated: "Profil aktualisiert.", noChange: "Keine Änderungen.",
     favorites: "Meine Favoriten", noFavorites: "Keine Favoriten. Fügen Sie ein Buch über seine Seite zu Ihren Favoriten hinzu.",
     downloads: "Meine Downloads", noDownloads: "Sie haben noch kein Buch heruntergeladen.", exploreCatalogue: "Katalog entdecken",

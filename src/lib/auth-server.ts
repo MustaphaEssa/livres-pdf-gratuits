@@ -11,7 +11,11 @@ import {
 // Récupère la session admin courante depuis le cookie (server components / routes)
 export async function getSession(): Promise<SessionData | null> {
   const token = (await cookies()).get(ADMIN_SESSION_COOKIE)?.value;
-  return verifySessionToken(token, "admin");
+  const session = await verifySessionToken(token, "admin");
+  if (!session) return null;
+  // Un administrateur désactivé ou supprimé perd l'accès sans attendre l'expiration
+  const admin = await prisma.admin.findUnique({ where: { id: session.sub }, select: { isActive: true } });
+  return admin?.isActive ? session : null;
 }
 
 export interface VerifiedAdmin {
@@ -32,7 +36,7 @@ export async function verifyCredentials(
 
   if (!admin || !admin.isActive) return null;
 
-  const ok = await comparePassword(password, admin.password);
+  const ok = await bcrypt.compare(password, admin.password);
   if (!ok) return null;
 
   // Met à jour la date de dernière connexion (sans bloquer en cas d'erreur)
@@ -46,16 +50,6 @@ export async function verifyCredentials(
     name: admin.name,
     role: admin.role,
   };
-}
-
-// Compare un mot de passe clair à un hash. Tolère un éventuel mot de passe
-// stocké en clair (anciennes données) pour éviter un verrouillage total.
-async function comparePassword(plain: string, stored: string): Promise<boolean> {
-  const looksHashed = /^\$2[aby]\$/.test(stored);
-  if (looksHashed) {
-    return bcrypt.compare(plain, stored);
-  }
-  return plain === stored;
 }
 
 export function hashPassword(plain: string): Promise<string> {
