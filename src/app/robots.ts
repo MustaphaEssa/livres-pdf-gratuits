@@ -33,6 +33,11 @@ const AI_BOTS = [
   "CCBot",
 ];
 
+// Combinaisons de filtres du catalogue : nombre quasi infini d'URL. Un filtre seul reste
+// explorable ; dès qu'il y en a deux (ex. ?category=a&category=b), on bloque.
+const FILTERS = ["category", "language", "audio"];
+const COMBINED_FILTERS = FILTERS.flatMap((a) => FILTERS.map((b) => `/*?*${a}=*&${b}=`));
+
 export default function robots(): MetadataRoute.Robots {
   const disallow = [
           "/admin",
@@ -54,11 +59,15 @@ export default function robots(): MetadataRoute.Robots {
           "/*&q=",
           "/*?sort=",
           "/*&sort=",
+          ...COMBINED_FILTERS,
   ];
   return {
     rules: [
       { userAgent: "*", allow: "/", disallow },
       { userAgent: AI_BOTS, allow: "/", disallow },
+      // Robot Google hors recherche (usages internes) : très gourmand en bande passante.
+      // Sans effet sur l'indexation, assurée par Googlebot.
+      { userAgent: "GoogleOther", disallow: "/" },
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,
     host: SITE_URL,
