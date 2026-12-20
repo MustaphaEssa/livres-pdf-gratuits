@@ -17,13 +17,11 @@ const AI_BOTS = [
   "OAI-SearchBot",
   "ChatGPT-User",
   "GPTBot",
-  "ClaudeBot",
   "Claude-SearchBot",
   "Claude-User",
   "PerplexityBot",
   "Perplexity-User",
   "Google-Extended",
-  "Applebot",
   "Applebot-Extended",
   "Bingbot",
   "Googlebot-Image",
@@ -65,6 +63,9 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       { userAgent: "*", allow: "/", disallow },
       { userAgent: AI_BOTS, allow: "/", disallow },
+      // Les deux robots les plus bavards (plusieurs milliers de requêtes par jour) : on leur demande
+      // d'espacer leurs visites de 10 s. Google n'est volontairement pas concerné.
+      { userAgent: ["ClaudeBot", "Applebot"], allow: "/", disallow, crawlDelay: 10 },
       // Robot Google hors recherche (usages internes) : très gourmand en bande passante.
       // Sans effet sur l'indexation, assurée par Googlebot.
       { userAgent: "GoogleOther", disallow: "/" },
