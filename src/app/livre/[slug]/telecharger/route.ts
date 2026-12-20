@@ -9,6 +9,7 @@ import { slugify } from "@/lib/utils";
 import { isBot } from "@/lib/bot";
 import { shouldCountDownload } from "@/lib/view-throttle";
 import { hasDownloadClick } from "@/lib/download-click";
+import { isDownloadAbuse } from "@/lib/download-abuse";
 import { countToday } from "@/lib/stats";
 import { deviceFromUA } from "@/lib/device";
 
@@ -73,16 +74,21 @@ export async function GET(
         await countToday("dl:ignored", deviceFromUA(userAgent));
       }
     } else if (shouldCountDownload(book.id, visitor)) {
-      const session = await getUserSession();
-      try {
-        await registerDownload(book.id, {
-          ipAddress,
-          userAgent,
-          userId: session?.sub ?? null,
-        });
-      } catch (e) {
-        // On ne bloque pas le téléchargement si le comptage échoue
-        console.error("registerDownload error:", e);
+      if (await isDownloadAbuse(ipAddress, book.id)) {
+        // Aspirateur de catalogue (une IP, des dizaines de livres) : écarté comme les autres
+        await countToday("dl:ignored", deviceFromUA(userAgent));
+      } else {
+        const session = await getUserSession();
+        try {
+          await registerDownload(book.id, {
+            ipAddress,
+            userAgent,
+            userId: session?.sub ?? null,
+          });
+        } catch (e) {
+          // On ne bloque pas le téléchargement si le comptage échoue
+          console.error("registerDownload error:", e);
+        }
       }
     }
   }
