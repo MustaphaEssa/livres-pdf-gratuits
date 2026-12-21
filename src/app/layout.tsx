@@ -70,7 +70,10 @@ export async function generateMetadata(): Promise<Metadata> {
     keywords: t.meta.keywords,
     authors: [{ name: siteName }],
     // Site revendiqué sur Pinterest (nécessaire au flux /pinterest/<langue>.xml)
-    other: { "p:domain_verify": "9d950fe9df32c04a6bad45a225d47fb6" },
+    other: {
+      "p:domain_verify": "9d950fe9df32c04a6bad45a225d47fb6",
+      "google-adsense-account": "ca-pub-7266636103902620",
+    },
     // Ouverture depuis l'écran d'accueil d'un iPhone (voir app/manifest.ts)
     appleWebApp: { capable: true, title: "Livres PDF", statusBarStyle: "default" },
     openGraph: {
@@ -112,6 +115,13 @@ export default async function RootLayout({
   const rtl = isRtl(locale);
   return (
     <html lang={locale} dir={rtl ? "rtl" : "ltr"} suppressHydrationWarning>
+      <head>
+        <script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7266636103902620"
+          crossOrigin="anonymous"
+        />
+      </head>
       <body
         className={`${inter.variable} ${geist.variable} ${arabic.variable} ${serif.variable} ${amiri.variable} ${
           rtl ? "font-arabic" : "font-sans"
