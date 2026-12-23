@@ -2,6 +2,7 @@ import "server-only";
 import { writeFile, mkdir, readFile, stat } from "fs/promises";
 import path from "path";
 import prisma from "@/lib/db";
+import { epubCover } from "@/lib/epub-cover";
 import { slugify, bookSlug } from "@/lib/utils";
 import { titleKey } from "@/lib/text-key";
 import {
@@ -504,20 +505,22 @@ async function buildGutenbergFiles(
 
   // 2) EPUB (léger, direct Gutenberg) — auto-hébergé
   let epubUrl: string | null = null;
+  let largeCover: Buffer | null = null;
   try {
     const epubBuf = await fetchGutenberg([`/ebooks/${id}.epub.images`, `/cache/epub/${id}/pg${id}-images.epub`], 90000);
     if (epubBuf.length > 1000 && epubBuf.subarray(0, 2).toString("latin1") === "PK") {
       await writeFile(path.join(BOOKS_DIR, `${slug}.epub`), epubBuf);
       epubUrl = `/uploads/books/${slug}.epub`;
+      largeCover = await epubCover(epubBuf);
     }
   } catch {
     /* EPUB optionnel */
   }
 
-  // 3) Couverture générée par Gutenberg (rejette si minuscule/absente)
+  // 3) Couverture : la grande de l'EPUB, sinon la « medium » de Gutenberg (rejetée si minuscule/absente)
   let coverImage: string | null = null;
   try {
-    const imgBuf = await fetchGutenberg([`/cache/epub/${id}/pg${id}.cover.medium.jpg`], 30000);
+    const imgBuf = largeCover ?? (await fetchGutenberg([`/cache/epub/${id}/pg${id}.cover.medium.jpg`], 30000));
     const ext = imageExt(imgBuf);
     if (ext && imgBuf.length > 2000) {
       await mkdir(COVERS_DIR, { recursive: true });
