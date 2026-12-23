@@ -364,7 +364,11 @@ export default async function BookPage({ params }: BookPageProps) {
                   </a>
                 )}
                 <FavButton bookId={book.id} title={book.title} initialFavorited={isFavorited} isLoggedIn={isLoggedIn} />
-                <ShareButtons url={bookUrl} title={book.title} />
+                <ShareButtons
+                  url={bookUrl}
+                  title={book.title}
+                  pinImage={book.coverImage ? absoluteUrl(`/social/pinterest/${book.slug}.jpg`) : undefined}
+                />
               </div>
             </div>
           </section>
@@ -476,49 +480,40 @@ export default async function BookPage({ params }: BookPageProps) {
               </section>
             </div>
 
-            <aside className="detail-aside" aria-label={t.book.readOrDownload}>
+            {/* Un seul encadré court : les boutons Lire / PDF sont déjà dans le bandeau
+                (et dans la barre fixe sur mobile) */}
+            <aside className="detail-aside" aria-label={t.book.facts}>
               <div className="download-card">
-                <h2>{t.book.readOrDownload}</h2>
-                <div className="notice">
-                  <Icon d={I.shield} size={22} />
-                  <span>{t.book.publicDomainNotice}</span>
-                </div>
-
-                {hasPdf && (
-                  <Link className="btn btn-primary btn-xl" href={readerHref}>
-                    <Icon d={I.book} /> <ResumeLabel slug={book.slug} fallback={t.book.openReader} />
-                  </Link>
-                )}
-                {hasAudio && (
-                  <a className={`btn ${hasPdf ? "btn-outline" : "btn-primary"} btn-xl`} href="#ecouter">
-                    <Icon d={I.headphones} /> {t.book.listenOnline}
-                  </a>
-                )}
-
-                {hasPdf && (
-                  <>
-                    <div className="divider" />
-                    <div className="dl-block">
-                      <div className="row">
-                        <strong>PDF</strong>
-                        <span>{book.pdfSize ? formatFileSize(book.pdfSize) : ""}</span>
-                      </div>
-                      <p>{t.book.pdfOffline}</p>
-                      <a className="btn btn-outline btn-xl" href={downloadHref} data-download={book.slug} data-rate-trigger>
-                        <Icon d={I.download} /> {t.book.downloadPdf}
-                      </a>
+                <h2>{t.book.facts}</h2>
+                <dl className="facts">
+                  {book.publishedYear && (
+                    <div>
+                      <dt>{t.book.publication}</dt>
+                      <dd>{book.publishedYear}</dd>
                     </div>
-                  </>
-                )}
+                  )}
+                  <div>
+                    <dt>{t.book.formats}</dt>
+                    <dd>
+                      {[
+                        hasPdf && (book.pdfSize ? `PDF (${formatFileSize(book.pdfSize)})` : "PDF"),
+                        book.epubUrl && "EPUB",
+                        hasAudio && t.common.audio,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ") || "—"}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{t.book.license}</dt>
+                    <dd>{t.common.publicDomain}</dd>
+                  </div>
+                </dl>
 
                 {book.epubUrl && (
                   <>
                     <div className="divider" />
                     <div className="dl-block">
-                      <div className="row">
-                        <strong>EPUB</strong>
-                        <span>{t.book.epubDevice}</span>
-                      </div>
                       <p>{t.book.epubIdeal}</p>
                       <a className="btn btn-outline btn-xl" href={book.epubUrl} target="_blank" rel="noopener noreferrer" data-rate-trigger>
                         <Icon d={I.download} /> {t.book.downloadEpub}
@@ -535,6 +530,10 @@ export default async function BookPage({ params }: BookPageProps) {
                   </>
                 )}
 
+                <div className="notice">
+                  <Icon d={I.shield} size={22} />
+                  <span>{t.book.publicDomainNotice}</span>
+                </div>
                 <p className="small-note">
                   {t.book.problem} <Link href="/contact">{t.book.contactUs}</Link>.
                 </p>
@@ -553,52 +552,6 @@ export default async function BookPage({ params }: BookPageProps) {
                 isbn={book.isbn}
                 hasAudio={hasAudio || book.mediaType === "AUDIO"}
               />
-
-              <div className="facts-card">
-                <h2>{t.book.facts}</h2>
-                <dl className="facts">
-                  <div>
-                    <dt>{t.book.title}</dt>
-                    <dd dir="auto">{book.title}</dd>
-                  </div>
-                  <div>
-                    <dt>{t.book.author}</dt>
-                    <dd dir="auto">{authorLabel(t, book.author)}</dd>
-                  </div>
-                  {primaryCategory && (
-                    <div>
-                      <dt>{t.book.genre}</dt>
-                      <dd>{primaryCategoryLabel}</dd>
-                    </div>
-                  )}
-                  <div>
-                    <dt>{t.book.language}</dt>
-                    <dd>{langLabel}</dd>
-                  </div>
-                  {book.pageCount && (
-                    <div>
-                      <dt>{t.book.pages}</dt>
-                      <dd>{book.pageCount}</dd>
-                    </div>
-                  )}
-                  {book.publishedYear && (
-                    <div>
-                      <dt>{t.book.publication}</dt>
-                      <dd>{book.publishedYear}</dd>
-                    </div>
-                  )}
-                  <div>
-                    <dt>{t.book.formats}</dt>
-                    <dd>
-                      {[hasPdf && "PDF", book.epubUrl && "EPUB", hasAudio && t.common.audio].filter(Boolean).join(" · ") || "—"}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>{t.book.license}</dt>
-                    <dd>{t.common.publicDomain}</dd>
-                  </div>
-                </dl>
-              </div>
             </aside>
           </div>
 

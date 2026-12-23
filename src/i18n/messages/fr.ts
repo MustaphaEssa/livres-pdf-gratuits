@@ -86,7 +86,7 @@ export const fr: PublicMessages = {
   catalogue: {
     title: "Catalogue", intro: "Parcourez la bibliothèque et ouvrez la fiche d'un livre pour le lire ou le télécharger.",
     searchLabel: "Rechercher dans le catalogue", genres: "Genres", filters: "Filtres", language: "Langue", genre: "Genre",
-    format: "Format", withAudio: "Avec version audio", sortBy: "Trier par", sortRelevance: "Pertinence", sortTitle: "Titre A–Z",
+    format: "Format", withAudio: "Avec version audio", sortBy: "Trier par", sortRelevance: "Popularité", sortTitle: "Titre A–Z",
     sortAuthor: "Auteur A–Z", view: "Affichage", grid: "Grille", list: "Liste", noResults: "Aucun livre trouvé",
     noResultsHint: "Essayez un autre mot-clé ou retirez un filtre.",
   },

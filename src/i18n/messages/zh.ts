@@ -75,7 +75,7 @@ export const zh: DeepPartial<PublicMessages> = {
   catalogue: {
     title: "书目", intro: "浏览图书馆，打开图书详情页即可阅读或下载。",
     searchLabel: "在书目中搜索", genres: "类型", filters: "筛选", language: "语言", genre: "类型", format: "格式",
-    withAudio: "有有声版本", sortBy: "排序方式", sortRelevance: "相关度", sortTitle: "书名 A–Z", sortAuthor: "作者 A–Z",
+    withAudio: "有有声版本", sortBy: "排序方式", sortRelevance: "热门程度", sortTitle: "书名 A–Z", sortAuthor: "作者 A–Z",
     view: "显示方式", grid: "网格", list: "列表", noResults: "未找到图书", noResultsHint: "请尝试其他关键词或移除筛选条件。",
   },
   audio: {

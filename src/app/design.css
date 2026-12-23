@@ -357,6 +357,7 @@
 
   /* ---------- Catalogue : filtres + résultats ---------- */
   .catalogue-layout { display: grid; grid-template-columns: 264px 1fr; gap: 44px; align-items: start; }
+  .filters-toggle, .filters-done, .filters-backdrop { display: none; }
   .filters { position: sticky; top: 96px; display: flex; flex-direction: column; gap: 24px; padding: 22px; background: var(--sand-2); border-radius: 22px; }
   .filters fieldset { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; border: 0; }
   .filters fieldset + fieldset { padding-top: 20px; border-top: 1px solid var(--line); }
@@ -618,6 +619,12 @@
     .book-hero .actions .btn-primary, .book-hero .actions .btn-outline { flex: 1 1 100%; }
     .filters { flex-direction: column; gap: 20px; padding: 18px; }
     .filters fieldset { flex: none; }
+    /* Filtres en panneau du bas : les livres sont visibles dès l'ouverture */
+    .filters { display: none; }
+    .filters.is-open { display: flex; position: fixed; inset: auto 0 0 0; z-index: 101; max-height: 80vh; overflow-y: auto; border-radius: 22px 22px 0 0; box-shadow: 0 -12px 40px rgba(0,0,0,.22); }
+    .filters-backdrop { display: block; position: fixed; inset: 0; z-index: 100; border: 0; background: rgba(0,0,0,.42); }
+    .filters-toggle { display: inline-flex; }
+    .filters-done { display: flex; justify-content: center; position: sticky; bottom: 0; flex: none; }
     .grid-books, .like-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 14px; }
     .tile { padding: 12px 14px; min-width: 0; }
     .tile:last-child:nth-child(3) { flex-basis: 100%; border-inline-start: 0; border-top: 1px solid var(--line); }

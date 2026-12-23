@@ -77,7 +77,7 @@ export const ja: DeepPartial<PublicMessages> = {
   catalogue: {
     title: "カタログ", intro: "図書館を閲覧し、本の詳細ページを開いて読むかダウンロードしましょう。",
     searchLabel: "カタログを検索", genres: "ジャンル", filters: "絞り込み", language: "言語", genre: "ジャンル", format: "形式",
-    withAudio: "オーディオ版あり", sortBy: "並べ替え", sortRelevance: "関連度", sortTitle: "タイトル順", sortAuthor: "著者順",
+    withAudio: "オーディオ版あり", sortBy: "並べ替え", sortRelevance: "人気順", sortTitle: "タイトル順", sortAuthor: "著者順",
     view: "表示", grid: "グリッド", list: "リスト", noResults: "本が見つかりません",
     noResultsHint: "別のキーワードを試すか、絞り込みを解除してください。",
   },

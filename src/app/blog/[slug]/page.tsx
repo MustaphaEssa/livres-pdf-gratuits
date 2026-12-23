@@ -129,7 +129,7 @@ export default async function PostPage({ params }: Props) {
                 {post.author ? `${post.author} · ` : ""}
                 {formatDateLocale(locale, post.publishedAt ?? post.createdAt)}
               </p>
-              <ShareButtons url={shareUrl} title={post.title} size="sm" className="post-share" />
+              <ShareButtons url={shareUrl} title={post.title} size="sm" className="post-share" pinImage={postImage || undefined} />
             </div>
           </div>
 

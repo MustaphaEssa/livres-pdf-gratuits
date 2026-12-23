@@ -37,16 +37,16 @@ function parseState(sp: Record<string, string | string[] | undefined>): Catalogu
 }
 
 // Même recherche pour les métadonnées et la page : une seule requête par rendu.
-const runSearch = cache((key: string) => {
+const runSearch = cache((key: string, locale: string) => {
   const s = JSON.parse(key) as CatalogueState & { page: number };
-  return searchCatalogue({ q: s.q, categories: s.cats, languages: s.langs, audio: s.audio, sort: s.sort, page: s.page });
+  return searchCatalogue({ q: s.q, categories: s.cats, languages: s.langs, audio: s.audio, sort: s.sort, page: s.page, locale });
 });
 
 export async function generateMetadata({ searchParams }: Props) {
   const [{ locale, t }, state] = await Promise.all([getServerI18n(), searchParams.then(parseState)]);
   // Page au-delà de la dernière (?page=9999) → vraie redirection 307 vers la dernière page
   // (faite ici car les métadonnées sont résolues avant l'envoi de la page).
-  const { totalPages } = await runSearch(JSON.stringify(state));
+  const { totalPages } = await runSearch(JSON.stringify(state), locale);
   if (state.page > totalPages) redirect(localizePath(locale, catalogueHref(state, totalPages)));
   const filtered = !!(state.q || state.cats.length || state.langs.length || state.audio || state.sort !== "relevance");
   // Pages paginées : indexables (chacune liste d'autres livres). Recherches et
@@ -63,11 +63,8 @@ export async function generateMetadata({ searchParams }: Props) {
 
 export default async function CataloguePage({ searchParams }: Props) {
   const state = parseState(await searchParams);
-  const [{ locale, t }, result, facets] = await Promise.all([
-    getServerI18n(),
-    runSearch(JSON.stringify(state)),
-    getCatalogueFacets(),
-  ]);
+  const { locale, t } = await getServerI18n();
+  const [result, facets] = await Promise.all([runSearch(JSON.stringify(state), locale), getCatalogueFacets()]);
   if (state.page > result.totalPages) redirect(localizePath(locale, catalogueHref(state, result.totalPages)));
 
   return (

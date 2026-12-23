@@ -77,7 +77,7 @@ export const pt: DeepPartial<PublicMessages> = {
   catalogue: {
     title: "Catálogo", intro: "Explore a biblioteca e abra a ficha de um livro para o ler ou descarregar.",
     searchLabel: "Pesquisar no catálogo", genres: "Géneros", filters: "Filtros", language: "Idioma", genre: "Género", format: "Formato",
-    withAudio: "Com versão áudio", sortBy: "Ordenar por", sortRelevance: "Relevância", sortTitle: "Título A–Z", sortAuthor: "Autor A–Z",
+    withAudio: "Com versão áudio", sortBy: "Ordenar por", sortRelevance: "Popularidade", sortTitle: "Título A–Z", sortAuthor: "Autor A–Z",
     view: "Vista", grid: "Grelha", list: "Lista", noResults: "Nenhum livro encontrado",
     noResultsHint: "Experimente outra palavra-chave ou remova um filtro.",
   },

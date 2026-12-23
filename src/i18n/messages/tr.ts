@@ -76,7 +76,7 @@ export const tr: DeepPartial<PublicMessages> = {
   catalogue: {
     title: "Katalog", intro: "Kütüphaneye göz atın ve okumak ya da indirmek için bir kitabın sayfasını açın.",
     searchLabel: "Katalogda ara", genres: "Türler", filters: "Filtreler", language: "Dil", genre: "Tür", format: "Biçim",
-    withAudio: "Sesli sürümü olan", sortBy: "Sırala", sortRelevance: "İlgi düzeyi", sortTitle: "Başlık A–Z", sortAuthor: "Yazar A–Z",
+    withAudio: "Sesli sürümü olan", sortBy: "Sırala", sortRelevance: "Popülerlik", sortTitle: "Başlık A–Z", sortAuthor: "Yazar A–Z",
     view: "Görünüm", grid: "Izgara", list: "Liste", noResults: "Kitap bulunamadı",
     noResultsHint: "Başka bir anahtar kelime deneyin veya bir filtreyi kaldırın.",
   },

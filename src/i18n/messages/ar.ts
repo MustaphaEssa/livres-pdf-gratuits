@@ -77,7 +77,7 @@ export const ar: DeepPartial<PublicMessages> = {
   catalogue: {
     title: "الفهرس", intro: "تصفّح المكتبة وافتح بطاقة كتاب لقراءته أو تحميله.",
     searchLabel: "البحث في الفهرس", genres: "الأنواع", filters: "عوامل التصفية", language: "اللغة", genre: "النوع",
-    format: "الصيغة", withAudio: "مع نسخة صوتية", sortBy: "ترتيب حسب", sortRelevance: "الصلة", sortTitle: "العنوان أ–ي",
+    format: "الصيغة", withAudio: "مع نسخة صوتية", sortBy: "ترتيب حسب", sortRelevance: "الأكثر شعبية", sortTitle: "العنوان أ–ي",
     sortAuthor: "المؤلف أ–ي", view: "العرض", grid: "شبكة", list: "قائمة", noResults: "لم يُعثر على أي كتاب",
     noResultsHint: "جرّب كلمة أخرى أو أزل أحد عوامل التصفية.",
   },

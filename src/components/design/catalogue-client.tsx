@@ -47,6 +47,7 @@ export default function CatalogueClient({
   const [pending, startTransition] = useTransition();
   const [q, setQ] = useState(state.q);
   const [view, setView] = useState<"grid" | "list">("grid");
+  const [panel, setPanel] = useState(false); // panneau des filtres sur mobile
 
   const go = (next: Partial<CatalogueState>) =>
     startTransition(() => router.push(catalogueHref({ ...state, ...next }), { scroll: false }));
@@ -62,6 +63,7 @@ export default function CatalogueClient({
     return c ? categoryLabel(t, c) : slug;
   };
   const langs = sortLanguages(facets.languages);
+  const filterCount = state.cats.length + state.langs.length + (state.audio ? 1 : 0);
 
   return (
     <div className="wrap">
@@ -116,7 +118,8 @@ export default function CatalogueClient({
       </div>
 
       <div className="catalogue-layout">
-        <aside className="filters" aria-label={t.catalogue.filters}>
+        {panel && <button type="button" className="filters-backdrop" aria-label={t.common.close} onClick={() => setPanel(false)} />}
+        <aside id="filtres" className={`filters${panel ? " is-open" : ""}`} aria-label={t.catalogue.filters}>
           {langs.length > 0 && (
             <fieldset>
               <legend>{t.catalogue.language}</legend>
@@ -161,12 +164,25 @@ export default function CatalogueClient({
               <small>{formatNumber(locale, facets.audioCount)}</small>
             </label>
           </fieldset>
+          <button type="button" className="btn btn-primary filters-done" onClick={() => setPanel(false)}>
+            {plural(locale, t.common.books, total)}
+          </button>
         </aside>
 
         <div className="results" aria-busy={pending} style={{ opacity: pending ? 0.6 : 1, transition: "opacity .15s" }}>
           <div className="results-bar">
             <strong aria-live="polite">{plural(locale, t.common.books, total)}</strong>
             <div className="results-tools">
+              <button
+                type="button"
+                className="chip filters-toggle"
+                aria-expanded={panel}
+                aria-controls="filtres"
+                onClick={() => setPanel(true)}
+              >
+                {t.catalogue.filters}
+                {filterCount > 0 && ` (${filterCount})`}
+              </button>
               <label className="sr-only" htmlFor="sort">{t.catalogue.sortBy}</label>
               <select
                 id="sort"

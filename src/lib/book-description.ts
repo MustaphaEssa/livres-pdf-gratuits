@@ -46,6 +46,7 @@ const JUNK = [
   /original\s+(paper\s+)?wrappers/i,
   /errata\s+slip/i,
   /\bt\.\s?p\./i, // « t.p. » (title page) : notice bibliographique
+  /^\s*(on spine|half[- ]title|at head of title|bibliographical footnotes|fictitious imprint)/i,
   /frontispiece|leaves\s+of\s+plates|microform|microfilm/i,
   /includes\s+(bibliographical|index)/i,
   /\b\d+\s?cm\b/i,

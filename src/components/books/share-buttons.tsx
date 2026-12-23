@@ -14,11 +14,14 @@ export function ShareButtons({
   title,
   className = "",
   size = "lg",
+  pinImage,
 }: {
   url: string;
   title: string;
   className?: string;
   size?: "lg" | "sm";
+  /** Image à enregistrer sur Pinterest (adresse absolue) : affiche le bouton « Enregistrer ». */
+  pinImage?: string;
 }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
@@ -50,13 +53,16 @@ export function ShareButtons({
   };
 
   const fbHref = `https://www.facebook.com/sharer/sharer.php?u=${enc}`;
+  const pinHref = pinImage
+    ? `https://www.pinterest.com/pin/create/button/?url=${enc}&media=${encodeURIComponent(pinImage)}&description=${encT}`
+    : null;
   // Petite fenêtre de partage (reste sur la page) ; sinon le lien s'ouvre dans un onglet
-  const shareFacebook = (e: MouseEvent) => {
+  const openPopup = (href: string) => (e: MouseEvent) => {
     const w = 600;
     const h = 520;
     const left = Math.max(0, (window.screen.width - w) / 2);
     const top = Math.max(0, (window.screen.height - h) / 2);
-    const win = window.open(fbHref, "fb-share", `width=${w},height=${h},left=${left},top=${top},noopener`);
+    const win = window.open(href, "share", `width=${w},height=${h},left=${left},top=${top},noopener`);
     if (win) e.preventDefault();
   };
   const btnClass = size === "lg" ? "btn btn-light btn-lg" : "btn btn-light";
@@ -74,7 +80,7 @@ export function ShareButtons({
         target="_blank"
         rel="noopener noreferrer"
         className={`${btnClass} fb-share`}
-        onClick={shareFacebook}
+        onClick={openPopup(fbHref)}
         aria-label={`${t.common.share} : Facebook`}
         title={`${t.common.share} : Facebook`}
       >
@@ -82,6 +88,22 @@ export function ShareButtons({
           <path d="M14 8.5V6.6c0-.8.2-1.3 1.4-1.3H17V2.2c-.3 0-1.3-.2-2.4-.2-2.4 0-4 1.5-4 4.1v2.4H8v3.4h2.6V22H14V11.9h2.7l.4-3.4H14Z" />
         </svg>
       </a>
+      {pinHref && (
+        <a
+          href={pinHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={btnClass}
+          style={{ color: "#E60023" }}
+          onClick={openPopup(pinHref)}
+          aria-label={`${t.common.share} : Pinterest`}
+          title={`${t.common.share} : Pinterest`}
+        >
+          <svg width={20} height={20} viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+            <path d="M12 2a10 10 0 0 0-3.6 19.3c-.1-.8-.2-2 0-2.9l1.2-5s-.3-.6-.3-1.5c0-1.4.8-2.5 1.8-2.5.9 0 1.3.6 1.3 1.4 0 .9-.5 2.1-.8 3.3-.2 1 .5 1.8 1.5 1.8 1.8 0 3.1-1.9 3.1-4.6 0-2.4-1.7-4.1-4.2-4.1-2.8 0-4.5 2.1-4.5 4.3 0 .9.3 1.8.7 2.3.1.1.1.2.1.3l-.3 1.1c0 .2-.2.2-.4.1-1.2-.6-2-2.4-2-3.9 0-3.2 2.3-6.1 6.6-6.1 3.5 0 6.2 2.5 6.2 5.8 0 3.4-2.2 6.2-5.2 6.2-1 0-2-.5-2.3-1.1l-.6 2.4c-.2.9-.8 2-1.2 2.6A10 10 0 1 0 12 2Z" />
+          </svg>
+        </a>
+      )}
       <button
         type="button"
         className={btnClass}

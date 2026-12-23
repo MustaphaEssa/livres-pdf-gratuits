@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import prisma from "@/lib/db";
 import { localizePath } from "@/i18n/config";
 import { formatAuthorName } from "@/lib/utils";
-import { PINTEREST_RSS_ID, SOCIAL_TEXT, type SocialLang } from "@/lib/social-text";
+import { PINTEREST_RSS_ID, SOCIAL_TEXT, pinDescription, pinTitle, type SocialLang } from "@/lib/social-text";
+import { pageDescription } from "@/lib/book-description";
 
 export const dynamic = "force-dynamic";
 
@@ -28,22 +29,22 @@ export async function GET(_request: Request, { params }: { params: Promise<{ fil
   const lang = file.replace(/\.xml$/, "");
   if (!file.endsWith(".xml") || !Object.hasOwn(SOCIAL_TEXT, lang)) return new NextResponse("Introuvable", { status: 404 });
   const locale = lang as SocialLang;
-  const text = SOCIAL_TEXT[locale];
 
   const shares = await prisma.socialShare.findMany({
     where: { network: "pinterest", externalId: PINTEREST_RSS_ID, book: { language: locale, isPublished: true } },
     orderBy: { sharedAt: "desc" },
     take: ITEMS,
-    select: { sharedAt: true, book: { select: { slug: true, title: true, author: true } } },
+    select: { sharedAt: true, book: { select: { slug: true, title: true, author: true, description: true, language: true, pdfUrl: true, epubUrl: true } },
+    },
   });
   const items = shares.map(({ sharedAt, book }) => {
     const link = xml(`${SITE_URL}${localizePath(locale, `/livre/${book.slug}`)}`);
-    const author = formatAuthorName(book.author);
+    const pin = { ...book, author: formatAuthorName(book.author), description: pageDescription(locale, book) };
     return `<item>
-<title>${xml(book.title.slice(0, 100))}</title>
+<title>${xml(pinTitle(locale, pin))}</title>
 <link>${link}</link>
 <guid isPermaLink="true">${link}</guid>
-<description>${xml(`${text.pitch(author)} ${text.tags}`.slice(0, 500))}</description>
+<description>${xml(pinDescription(locale, pin))}</description>
 <pubDate>${sharedAt.toUTCString()}</pubDate>
 <media:content url="${xml(`${SITE_URL}/social/pinterest/${book.slug}.jpg`)}" medium="image" type="image/jpeg" width="1000" height="1500"/>
 </item>`;

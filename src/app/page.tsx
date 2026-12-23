@@ -9,7 +9,7 @@ import BookCover from "@/components/design/book-cover";
 import HeroSearch from "@/components/design/hero-search";
 import HeroArch from "@/components/design/hero-arch";
 import LangShelf from "@/components/design/lang-shelf";
-import ContinueReading, { ResumeChip } from "@/components/design/continue-reading";
+import ContinueReading from "@/components/design/continue-reading";
 import Icon, { I } from "@/components/design/icon";
 import { ZelligePattern } from "@/components/design/patterns";
 import JsonLd, { websiteLd, organizationLd, itemListLd, siteNavigationLd } from "@/components/seo/json-ld";
@@ -68,11 +68,11 @@ export default async function HomePage() {
   ) + (totalBooks >= 1000 ? "+" : "");
   const homeFaq = sc.homeFaq;
 
-  const [newest, langBooks, featured, categories, collections, authors, audiobooks, posts, settings] =
+  const [newest, langBooks, picks, categories, collections, authors, audiobooks, posts, settings] =
     await Promise.all([
       getLatestBooks(8),
       Promise.all(shelfLangs.map((l) => getBooksByLang(l.code, 8))),
-      getHomePicks(pageLang, 6),
+      getHomePicks(pageLang, 30),
       getCategoriesWithCounts(),
       getHomeCollections(4).then((cs) => cs.map((c) => localizeCollection(locale, c))),
       getTopAuthors(10),
@@ -81,8 +81,14 @@ export default async function HomePage() {
       getSiteSettings(),
     ]);
 
+  // L'arche montre les premiers titres ; « les classiques » en bas de page en montre
+  // d'autres, absents de l'arche et de l'étagère affichée à l'ouverture.
+  const featured = picks.slice(0, 5);
+  const shown = new Set([...featured, ...(pageLang ? (langBooks[0] ?? []) : newest)].map((b) => b.slug));
+  const classics = picks.filter((b) => !shown.has(b.slug)).slice(0, 6);
+
   // Arche « à la une » : données minimales sérialisables pour le composant client
-  const hero = featured.slice(0, 5).map((b) => ({
+  const hero = featured.map((b) => ({
     slug: b.slug,
     title: b.title,
     author: b.author,
@@ -108,7 +114,7 @@ export default async function HomePage() {
             ],
             locale
           ),
-          itemListLd(featured, t.home.featuredTitle, locale),
+          itemListLd(classics, t.home.featuredTitle, locale),
           {
             "@context": "https://schema.org",
             "@type": "FAQPage",
@@ -128,7 +134,6 @@ export default async function HomePage() {
           <section className="hero">
             <div className="hero-copy">
               <span className="pill-label">{t.home.pill}</span>
-              <ResumeChip />
               <h1>
                 {t.home.heroBefore}
                 <em>{t.home.heroEm}</em>
@@ -270,7 +275,7 @@ export default async function HomePage() {
               </Link>
             </div>
             <ol className="featured-list">
-              {featured.map((b, i) => (
+              {classics.map((b, i) => (
                 <li key={b.slug} className="featured-item">
                   <span className="featured-rank">{i + 1}</span>
                   <BookCover book={b} mini />

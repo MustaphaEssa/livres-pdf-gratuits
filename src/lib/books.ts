@@ -699,6 +699,8 @@ export interface CatalogueParams {
   audio?: boolean;
   sort?: CatalogueSort;
   page?: number;
+  /** Langue de l'interface : ses livres passent en premier (tri par popularité, sans filtre de langue). */
+  locale?: string;
 }
 
 const hasAudioWhere: Prisma.BookWhereInput = {
@@ -741,18 +743,27 @@ export async function searchCatalogue(params: CatalogueParams) {
         ? [{ author: "asc" }, { title: "asc" }]
         : sort === "newest"
           ? [{ createdAt: "desc" }]
-          : [{ downloadCount: "desc" }, { viewCount: "desc" }, { id: "asc" }];
+          : [{ popularity: "desc" }, { downloadCount: "desc" }, { viewCount: "desc" }, { id: "asc" }];
 
   const total = await prisma.book.count({ where });
   const totalPages = Math.max(1, Math.ceil(total / CATALOGUE_PAGE_SIZE));
   const page = Math.min(Math.max(1, params.page ?? 1), totalPages);
-  const books = await prisma.book.findMany({
-    where,
-    select: catalogueSelect,
-    orderBy,
-    skip: (page - 1) * CATALOGUE_PAGE_SIZE,
-    take: CATALOGUE_PAGE_SIZE,
-  });
+  const skip = (page - 1) * CATALOGUE_PAGE_SIZE;
+  const find = (w: Prisma.BookWhereInput, from: number, take: number) =>
+    prisma.book.findMany({ where: w, select: catalogueSelect, orderBy, skip: from, take });
+
+  if (sort !== "relevance" || languages.length || !params.locale) {
+    return { books: await find(where, skip, CATALOGUE_PAGE_SIZE), total, page, totalPages };
+  }
+  // D'abord les livres dans la langue de l'interface, puis les autres : deux listes
+  // mises bout à bout pour que la pagination reste juste.
+  const own: Prisma.BookWhereInput = { AND: [where, { language: params.locale }] };
+  const ownTotal = await prisma.book.count({ where: own });
+  const books = skip < ownTotal ? await find(own, skip, CATALOGUE_PAGE_SIZE) : [];
+  if (books.length < CATALOGUE_PAGE_SIZE) {
+    const others: Prisma.BookWhereInput = { AND: [where, { NOT: { language: params.locale } }] };
+    books.push(...(await find(others, Math.max(0, skip - ownTotal), CATALOGUE_PAGE_SIZE - books.length)));
+  }
   return { books, total, page, totalPages };
 }
 

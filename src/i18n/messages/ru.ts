@@ -78,7 +78,7 @@ export const ru: DeepPartial<PublicMessages> = {
   catalogue: {
     title: "Каталог", intro: "Просматривайте библиотеку и открывайте карточку книги, чтобы читать или скачать её.",
     searchLabel: "Поиск по каталогу", genres: "Жанры", filters: "Фильтры", language: "Язык", genre: "Жанр", format: "Формат",
-    withAudio: "С аудиоверсией", sortBy: "Сортировка", sortRelevance: "По релевантности", sortTitle: "Название А–Я",
+    withAudio: "С аудиоверсией", sortBy: "Сортировка", sortRelevance: "По популярности", sortTitle: "Название А–Я",
     sortAuthor: "Автор А–Я", view: "Вид", grid: "Сетка", list: "Список", noResults: "Книги не найдены",
     noResultsHint: "Попробуйте другое слово или уберите фильтр.",
   },

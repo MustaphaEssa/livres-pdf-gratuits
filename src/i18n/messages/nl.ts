@@ -77,7 +77,7 @@ export const nl: DeepPartial<PublicMessages> = {
   catalogue: {
     title: "Catalogus", intro: "Blader door de bibliotheek en open een boekpagina om te lezen of te downloaden.",
     searchLabel: "Zoeken in de catalogus", genres: "Genres", filters: "Filters", language: "Taal", genre: "Genre", format: "Formaat",
-    withAudio: "Met audioversie", sortBy: "Sorteren op", sortRelevance: "Relevantie", sortTitle: "Titel A–Z", sortAuthor: "Auteur A–Z",
+    withAudio: "Met audioversie", sortBy: "Sorteren op", sortRelevance: "Populariteit", sortTitle: "Titel A–Z", sortAuthor: "Auteur A–Z",
     view: "Weergave", grid: "Raster", list: "Lijst", noResults: "Geen boeken gevonden",
     noResultsHint: "Probeer een ander trefwoord of verwijder een filter.",
   },

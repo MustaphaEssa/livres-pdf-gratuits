@@ -15,7 +15,8 @@
 import { PrismaClient } from "@prisma/client";
 import { formatAuthorName } from "../src/lib/utils";
 import { localizePath } from "../src/i18n/config";
-import { PINTEREST_RSS_ID, SOCIAL_TEXT } from "../src/lib/social-text";
+import { PINTEREST_RSS_ID, SOCIAL_TEXT, pinAlt, pinDescription, pinTitle, type PinBook } from "../src/lib/social-text";
+import { pageDescription } from "../src/lib/book-description";
 import { accessToken, hasTokens, OAUTH_VARS } from "./social/oauth";
 
 const prisma = new PrismaClient();
@@ -38,6 +39,7 @@ interface Item {
   lang: Lang;
   link: string; // fiche du livre dans sa langue
   image: string; // JPEG au format du réseau
+  pin: PinBook; // titre, description et texte alternatif Pinterest
 }
 
 const cut = (text: string, max: number) => (text.length <= max ? text : `${text.slice(0, max - 1).trimEnd()}…`);
@@ -88,9 +90,9 @@ async function publishPinterest(item: Item): Promise<string> {
     headers: { Authorization: `Bearer ${await accessToken("pinterest")}`, "Content-Type": "application/json" },
     body: JSON.stringify({
       board_id: process.env.PINTEREST_BOARD_ID,
-      title: cut(item.title, 100),
-      description: cut(`${TEXT[item.lang].pitch(item.author)} ${TEXT[item.lang].tags}`, 500),
-      alt_text: cut(`${item.title} — ${item.author}`, 500),
+      title: pinTitle(item.lang, item.pin),
+      description: pinDescription(item.lang, item.pin),
+      alt_text: pinAlt(item.lang, item.pin),
       link: item.link,
       media_source: { source_type: "image_url", url: item.image },
     }),
@@ -207,7 +209,7 @@ async function shareOn(network: Network) {
       where: { isPublished: true, language: lang, coverImage: { not: null }, socialShares: { none: { network } } },
       orderBy: [{ popularity: "desc" }, { downloadCount: "desc" }, { createdAt: "asc" }],
       take: 40,
-      select: { id: true, slug: true, title: true, author: true },
+      select: { id: true, slug: true, title: true, author: true, description: true, language: true, pdfUrl: true, epubUrl: true },
     });
     for (const book of candidates.filter((b) => latinTitle(b.title))) {
       const item: Item = {
@@ -216,6 +218,7 @@ async function shareOn(network: Network) {
         lang,
         link: `${SITE_URL}${localizePath(lang, `/livre/${book.slug}`)}`,
         image: `${SITE_URL}/social/${network}/${book.slug}.jpg`,
+        pin: { ...book, author: formatAuthorName(book.author), description: pageDescription(lang, book) },
       };
       if (DRY_RUN) {
         console.log(`--- [test ${network}] ---\n${caption(item)}\n\nlien : ${item.link}\nimage : ${item.image}`);
