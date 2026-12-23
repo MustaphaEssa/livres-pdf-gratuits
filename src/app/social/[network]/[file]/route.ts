@@ -5,6 +5,7 @@ import sharp from "sharp";
 import prisma from "@/lib/db";
 import { formatAuthorName } from "@/lib/utils";
 import { pinFormats, shortAuthor } from "@/lib/social-text";
+import { renderSlide, slideCount } from "@/lib/tiktok";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -36,6 +37,15 @@ function pinBand(width: number, french: boolean, formats: string, author: string
 
 const notFound = () => new NextResponse("Introuvable", { status: 404 });
 
+const jpeg = (image: Buffer) =>
+  new NextResponse(new Uint8Array(image), {
+    headers: {
+      "Content-Type": "image/jpeg",
+      "Cache-Control": "public, max-age=86400",
+      "X-Robots-Tag": "noindex",
+    },
+  });
+
 async function loadCover(cover: string): Promise<Buffer> {
   if (/^https?:\/\//i.test(cover)) {
     const res = await fetch(cover, { signal: AbortSignal.timeout(15_000) });
@@ -49,17 +59,29 @@ async function loadCover(cover: string): Promise<Buffer> {
 }
 
 /** /social/<réseau>/<slug>.jpg : couverture d'un livre prête à publier (JPEG). */
-export async function GET(_request: Request, { params }: { params: Promise<{ network: string; file: string }> }) {
+export async function GET(request: Request, { params }: { params: Promise<{ network: string; file: string }> }) {
   const { network, file } = await params;
   const size = Object.hasOwn(FORMATS, network) ? FORMATS[network] : null;
   if (!size || !file.endsWith(".jpg")) return notFound();
   const book = await prisma.book.findFirst({
     where: { slug: file.slice(0, -4), isPublished: true },
-    select: { coverImage: true, author: true, language: true, pdfUrl: true, epubUrl: true },
+    select: {
+      coverImage: true, author: true, language: true, pdfUrl: true, epubUrl: true,
+      slug: true, title: true, description: true, descriptionSource: true,
+      categories: { select: { category: { select: { name: true } } } },
+    },
   });
   if (!book?.coverImage) return notFound();
 
+  // ?slide=1 à 4 : image du carrousel TikTok
+  const slide = Number(new URL(request.url).searchParams.get("slide") ?? 0);
+
   try {
+    if (network === "tiktok" && slide) {
+      const lang = book.language === "en" ? "en" : "fr";
+      if (!Number.isInteger(slide) || slide < 1 || slide > slideCount(lang, book)) return notFound();
+      return jpeg(await renderSlide(slide, lang, book, await loadCover(book.coverImage)));
+    }
     const { width, height } = size;
     const band = network === "pinterest" ? BAND : 0;
     const cover = await sharp(await loadCover(book.coverImage))
@@ -83,13 +105,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ net
       ])
       .jpeg({ quality: 88 })
       .toBuffer();
-    return new NextResponse(new Uint8Array(image), {
-      headers: {
-        "Content-Type": "image/jpeg",
-        "Cache-Control": "public, max-age=86400",
-        "X-Robots-Tag": "noindex",
-      },
-    });
+    return jpeg(image);
   } catch (e) {
     console.error("image sociale:", file, e instanceof Error ? e.message : e);
     return notFound();

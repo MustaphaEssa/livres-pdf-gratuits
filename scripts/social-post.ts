@@ -11,18 +11,23 @@
  *
  * Variables : voir .env.example et docs/partage-social.md.
  * Mode test, sans identifiants ni publication : SOCIAL_DRY_RUN=1
+ * Essai TikTok avec les images (2 FR, 1 EN) : ajouter SOCIAL_DRY_DIR=<dossier>
  */
 import { PrismaClient } from "@prisma/client";
+import { readFile, writeFile } from "fs/promises";
+import path from "path";
 import { formatAuthorName } from "../src/lib/utils";
 import { localizePath } from "../src/i18n/config";
 import { PINTEREST_RSS_ID, SOCIAL_TEXT, pinAlt, pinDescription, pinTitle, type PinBook } from "../src/lib/social-text";
 import { pageDescription } from "../src/lib/book-description";
+import { KNOWN_AUTHORS, TIKTOK_WEIGHT, cleanTitle, renderSlide, slideCount, tiktokCaption, tiktokEligible, type TikTokBook, type TikTokLang } from "../src/lib/tiktok";
 import { accessToken, hasTokens, OAUTH_VARS } from "./social/oauth";
 
 const prisma = new PrismaClient();
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://livrespdfgratuits.com";
 const SITE_NAME = new URL(SITE_URL).host;
 const DRY_RUN = process.env.SOCIAL_DRY_RUN === "1";
+const DRY_DIR = DRY_RUN ? process.env.SOCIAL_DRY_DIR : undefined;
 const HOUR = 60 * 60 * 1000;
 
 // Pinterest lit lui-même /pinterest/<langue>.xml : ni application approuvée ni jeton
@@ -40,6 +45,7 @@ interface Item {
   link: string; // fiche du livre dans sa langue
   image: string; // JPEG au format du réseau
   pin: PinBook; // titre, description et texte alternatif Pinterest
+  tiktok?: { title: string; caption: string; images: string[] };
 }
 
 const cut = (text: string, max: number) => (text.length <= max ? text : `${text.slice(0, max - 1).trimEnd()}…`);
@@ -113,8 +119,8 @@ async function publishTikTok(item: Item): Promise<string> {
       "Content-Type": "application/json; charset=UTF-8",
     },
     body: JSON.stringify({
-      post_info: { title: cut(item.title, 90), description: cut(caption(item), 4000) },
-      source_info: { source: "PULL_FROM_URL", photo_cover_index: 0, photo_images: [item.image] },
+      post_info: { title: cut(item.tiktok!.title, 90), description: cut(item.tiktok!.caption, 4000) },
+      source_info: { source: "PULL_FROM_URL", photo_cover_index: 0, photo_images: item.tiktok!.images },
       post_mode: "MEDIA_UPLOAD",
       media_type: "PHOTO",
     }),
@@ -150,7 +156,7 @@ const NETWORKS: Record<
   },
   tiktok: {
     perDay: 2, // TikTok limite les brouillons en attente à 5 par 24 h
-    langs: "en",
+    langs: "fr,en",
     missing: () => [
       ...OAUTH_VARS.tiktok.filter((v) => !process.env[v]),
       ...(hasTokens("tiktok") ? [] : ["connexion (social-auth.ts tiktok)"]),
@@ -174,6 +180,16 @@ async function reachable(url: string) {
   } catch {
     return false;
   }
+}
+
+/** Essai à blanc : écrit les images et la légende d'un livre dans SOCIAL_DRY_DIR. */
+async function preview(lang: TikTokLang, book: TikTokBook & { coverImage?: string | null }) {
+  const cover = await readFile(path.join(process.cwd(), "public", (book.coverImage ?? "").replace(/^\/+/, "")));
+  const count = slideCount(lang, book);
+  for (let n = 1; n <= (count === 1 ? 0 : count); n++) {
+    await writeFile(path.join(DRY_DIR!, `${lang}-${book.slug.slice(0, 40)}-${n}.jpg`), await renderSlide(n, lang, book, cover));
+  }
+  console.log(`--- [test tiktok/${lang}] ${book.slug} (${count} image(s)) ---\n${tiktokCaption(lang, book)}\n`);
 }
 
 async function shareOn(network: Network) {
@@ -204,14 +220,52 @@ async function shareOn(network: Network) {
   }
 
   const served = (lang: Lang) => today.filter((s) => s.book.language === lang).length;
-  for (const lang of [...langs].sort((a, b) => served(a) - served(b))) {
+  const isTikTok = network === "tiktok";
+  // TikTok : 2 posts FR pour 1 EN, comptés sur les derniers envois (le quota du jour est trop petit)
+  const recent = isTikTok
+    ? await prisma.socialShare.findMany({
+        where: { network },
+        orderBy: { sharedAt: "desc" },
+        take: 50,
+        select: { book: { select: { language: true, title: true } } },
+      })
+    : [];
+  const turn = (lang: Lang) =>
+    isTikTok
+      ? recent.slice(0, 2).filter((s) => s.book.language === lang).length / TIKTOK_WEIGHT[lang as TikTokLang]
+      : served(lang);
+  const already = new Set(recent.map((s) => cleanTitle(s.book.title).toLowerCase()));
+
+  for (const lang of [...langs].sort((a, b) => turn(a) - turn(b))) {
     const candidates = await prisma.book.findMany({
-      where: { isPublished: true, language: lang, coverImage: { not: null }, socialShares: { none: { network } } },
-      orderBy: [{ popularity: "desc" }, { downloadCount: "desc" }, { createdAt: "asc" }],
-      take: 40,
-      select: { id: true, slug: true, title: true, author: true, description: true, language: true, pdfUrl: true, epubUrl: true },
+      where: {
+        isPublished: true,
+        language: lang,
+        coverImage: { not: null },
+        socialShares: { none: { network } },
+        ...(isTikTok ? { OR: KNOWN_AUTHORS.map((a) => ({ author: { contains: a, mode: "insensitive" as const } })) } : {}),
+      },
+      orderBy: isTikTok
+        ? [{ downloadCount: "desc" }, { viewCount: "desc" }, { popularity: "desc" }]
+        : [{ popularity: "desc" }, { downloadCount: "desc" }, { createdAt: "asc" }],
+      take: isTikTok ? 400 : 40,
+      select: {
+        id: true, slug: true, title: true, author: true, description: true, language: true, pdfUrl: true, epubUrl: true,
+        descriptionSource: true, coverImage: true, categories: { select: { category: { select: { name: true } } } },
+      },
     });
-    for (const book of candidates.filter((b) => latinTitle(b.title))) {
+    const usable = candidates.filter((b) => latinTitle(b.title));
+    const list = isTikTok
+      ? usable
+          .filter((b) => tiktokEligible(b) && !already.has(cleanTitle(b.title).toLowerCase()))
+          // Les livres qui ont de quoi faire un carrousel d'abord
+          .sort((a, b) => slideCount(lang as TikTokLang, b) - slideCount(lang as TikTokLang, a))
+      : usable;
+    if (isTikTok && DRY_DIR) {
+      for (const book of list.slice(0, TIKTOK_WEIGHT[lang as TikTokLang])) await preview(lang as TikTokLang, book);
+      continue;
+    }
+    for (const book of list) {
       const item: Item = {
         title: book.title,
         author: formatAuthorName(book.author),
@@ -220,8 +274,17 @@ async function shareOn(network: Network) {
         image: `${SITE_URL}/social/${network}/${book.slug}.jpg`,
         pin: { ...book, author: formatAuthorName(book.author), description: pageDescription(lang, book) },
       };
+      if (isTikTok) {
+        const count = slideCount(lang as TikTokLang, book);
+        item.tiktok = {
+          title: cleanTitle(book.title),
+          caption: tiktokCaption(lang as TikTokLang, book),
+          images: count === 1 ? [item.image] : Array.from({ length: count }, (_, i) => `${item.image}?slide=${i + 1}`),
+        };
+        item.image = item.tiktok.images[0];
+      }
       if (DRY_RUN) {
-        console.log(`--- [test ${network}] ---\n${caption(item)}\n\nlien : ${item.link}\nimage : ${item.image}`);
+        console.log(`--- [test ${network}] ---\n${item.tiktok?.caption ?? caption(item)}\n\nlien : ${item.link}\nimage : ${item.tiktok?.images.join("\n        ") ?? item.image}`);
         return;
       }
       // Couverture absente ou illisible : livre suivant, sans bloquer les prochains passages
