@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import prisma from "@/lib/db";
-import { fetchImageData, OG_SIZE } from "@/lib/og";
-import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { coverData, OG_SIZE } from "@/lib/og";
+import { SITE_NAME } from "@/lib/site";
 
 export const runtime = "nodejs";
 export const revalidate = 86400;
@@ -27,11 +27,7 @@ export async function GET() {
     });
     // Ordre voulu (et non celui de la base)
     const books = CLASSICS.map((slug) => rows.find((r) => r.slug === slug)).filter((b) => !!b) as typeof rows;
-    const urls = books
-      .map((b) => b.coverImage!)
-      .filter((u) => /\.(jpe?g|png)(\?|$)/i.test(u))
-      .map((u) => (u.startsWith("http") ? u : `${SITE_URL}${u}`));
-    const data = await Promise.all(urls.map((u) => fetchImageData(u)));
+    const data = await Promise.all(books.map((b) => coverData(b.coverImage!)));
     covers = data.filter((d): d is string => !!d).slice(0, 5);
   } catch (e) {
     console.error("og-image: couvertures indisponibles", e);

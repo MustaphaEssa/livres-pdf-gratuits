@@ -112,10 +112,8 @@ export function organizationLd(sameAs: string[] = []) {
 export function siteNavigationLd(links: { name: string; url: string }[], locale: Locale = DEFAULT_LOCALE) {
   return {
     "@context": "https://schema.org",
-    "@type": "ItemList",
-    itemListElement: links.map((l, i) => ({
+    "@graph": links.map((l) => ({
       "@type": "SiteNavigationElement",
-      position: i + 1,
       name: l.name,
       url: abs(locale, l.url),
     })),

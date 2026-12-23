@@ -3,6 +3,23 @@ import { SITE_URL, SITE_NAME } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
+/** Auteurs les plus connus (classés par leur livre le plus populaire), avec portrait et biographie. */
+async function popularAuthors(limit: number) {
+  const top = await prisma.book.groupBy({
+    by: ["authorSlug"],
+    where: { isPublished: true, authorSlug: { not: null } },
+    _max: { popularity: true },
+    orderBy: { _max: { popularity: "desc" } },
+    take: limit * 3,
+  });
+  const slugs = top.map((t) => t.authorSlug!);
+  const rows = await prisma.author.findMany({
+    where: { slug: { in: slugs }, image: { not: null }, bio: { not: null } },
+    select: { slug: true, name: true },
+  });
+  return rows.sort((a, b) => slugs.indexOf(a.slug) - slugs.indexOf(b.slug)).slice(0, limit);
+}
+
 // llms.txt : résumé du site pour les moteurs de réponse IA (ChatGPT, Claude, Perplexity, Gemini…).
 // https://llmstxt.org
 export async function GET() {
@@ -24,12 +41,7 @@ export async function GET() {
         orderBy: { updatedAt: "desc" },
         take: 20,
       }),
-      prisma.author.findMany({
-        where: { image: { not: null }, bio: { not: null } },
-        select: { slug: true, name: true },
-        orderBy: { name: "asc" },
-        take: 30,
-      }),
+      popularAuthors(30),
       prisma.post.findMany({
         where: { isPublished: true },
         select: { slug: true, title: true },

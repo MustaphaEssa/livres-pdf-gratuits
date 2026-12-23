@@ -1,3 +1,5 @@
+import { readFile } from "fs/promises";
+import path from "path";
 import { ImageResponse } from "next/og";
 
 // Cartes Open Graph / Twitter 1200×630 générées à la volée (next/og, sans dépendance).
@@ -26,6 +28,28 @@ export async function fetchImageData(url: string): Promise<string | null> {
     const buf = Buffer.from(await res.arrayBuffer());
     if (buf.length > 4_000_000) return null;
     return `data:${type};base64,${buf.toString("base64")}`;
+  } catch {
+    return null;
+  }
+}
+
+const UPLOADS = path.join(process.cwd(), "public", "uploads");
+
+/**
+ * Couverture d'un livre → data URL. Les fichiers locaux (/uploads/…) sont lus sur le disque :
+ * passer par HTTP échouait (adresse interne du serveur) et dépendrait de Cloudflare.
+ */
+export async function coverData(cover: string): Promise<string | null> {
+  if (cover.startsWith("http")) return fetchImageData(cover);
+  const file = path.join(process.cwd(), "public", cover.split("?")[0]);
+  if (!file.startsWith(UPLOADS + path.sep)) return null;
+  try {
+    const buf = await readFile(file);
+    if (buf.length > 4_000_000) return null;
+    // Type d'après le contenu : l'extension est parfois trompeuse
+    const type =
+      buf[0] === 0xff && buf[1] === 0xd8 ? "image/jpeg" : buf.toString("latin1", 1, 4) === "PNG" ? "image/png" : null;
+    return type ? `data:${type};base64,${buf.toString("base64")}` : null;
   } catch {
     return null;
   }

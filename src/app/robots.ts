@@ -13,22 +13,19 @@ function exact(path: string): string[] {
 // on évite en plus d'y dépenser du budget de crawl.
 // Robots de recherche IA (citations et réponses) : explicitement autorisés, avec les mêmes
 // interdictions que pour les autres robots (un groupe nommé ignore le groupe « * »).
+// Les robots d'ENTRAÎNEMENT (GPTBot, ClaudeBot, Google-Extended, CCBot…) n'y figurent pas :
+// Cloudflare les bloque et ajoute leurs « Disallow: / » en tête de ce fichier.
 const AI_BOTS = [
   "OAI-SearchBot",
   "ChatGPT-User",
-  "GPTBot",
   "Claude-SearchBot",
   "Claude-User",
   "PerplexityBot",
   "Perplexity-User",
-  "Google-Extended",
-  "Applebot-Extended",
   "Bingbot",
   "Googlebot-Image",
   "DuckAssistBot",
-  "Meta-ExternalAgent",
   "MistralAI-User",
-  "CCBot",
 ];
 
 // Combinaisons de filtres du catalogue : nombre quasi infini d'URL. Un filtre seul reste
@@ -63,9 +60,9 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       { userAgent: "*", allow: "/", disallow },
       { userAgent: AI_BOTS, allow: "/", disallow },
-      // Les deux robots les plus bavards (plusieurs milliers de requêtes par jour) : on leur demande
-      // d'espacer leurs visites de 10 s. Google n'est volontairement pas concerné.
-      { userAgent: ["ClaudeBot", "Applebot"], allow: "/", disallow, crawlDelay: 10 },
+      // Robot très bavard (plusieurs milliers de requêtes par jour) : on lui demande d'espacer
+      // ses visites de 10 s. Google n'est volontairement pas concerné.
+      { userAgent: "Applebot", allow: "/", disallow, crawlDelay: 10 },
       // Robot Google hors recherche (usages internes) : très gourmand en bande passante.
       // Sans effet sur l'indexation, assurée par Googlebot.
       { userAgent: "GoogleOther", disallow: "/" },
