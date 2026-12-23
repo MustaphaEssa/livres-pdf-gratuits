@@ -23,6 +23,9 @@ export const RTL_LANGS = new Set(["ar", "he", "fa", "ur"]);
 
 export const isLangCode = (v: string) => /^[a-z]{2,3}$/.test(v);
 
+/** Langues proposées dans les formulaires de l'admin (code + nom dans la langue). */
+export const BOOK_LANGUAGES = Object.entries(KNOWN).map(([code, label]) => ({ code, label }));
+
 /** Nom d'une langue dans la langue elle-même (« Español », « Deutsch »…). */
 export function languageLabel(code: string | null | undefined): string {
   if (!code) return "—";

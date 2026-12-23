@@ -11,6 +11,7 @@ import {
 } from "@/lib/books";
 import { saveUpload } from "@/lib/uploads-server";
 import { slugify } from "@/lib/utils";
+import { isLangCode } from "@/lib/languages";
 
 export const runtime = "nodejs";
 
@@ -99,7 +100,8 @@ export async function PATCH(
   if (typeof body.seoTitle === "string") data.seoTitle = body.seoTitle.trim() || null;
   if (typeof body.seoDescription === "string")
     data.seoDescription = body.seoDescription.replace(/\s+/g, " ").trim() || null;
-  if (typeof body.language === "string") data.language = body.language;
+  // Forme de code de langue seulement (2 ou 3 lettres minuscules) ; sinon on garde la valeur actuelle.
+  if (typeof body.language === "string" && isLangCode(body.language)) data.language = body.language;
   if (typeof body.isbn === "string") data.isbn = body.isbn || null;
   if (typeof body.publisher === "string") data.publisher = body.publisher || null;
   if (body.publishedYear !== undefined)

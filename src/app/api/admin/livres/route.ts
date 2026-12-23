@@ -3,6 +3,7 @@ import { getSession } from "@/lib/auth-server";
 import { createBook, slugExists } from "@/lib/books";
 import { saveUpload, getPdfPageCount } from "@/lib/uploads-server";
 import { slugify } from "@/lib/utils";
+import { isLangCode } from "@/lib/languages";
 import prisma from "@/lib/db";
 import type { Prisma } from "@prisma/client";
 
@@ -201,7 +202,7 @@ export async function POST(request: Request) {
       pdfSize: savedPdf.size,
       pageCount: pageCountAuto ?? pageCountField,
       coverImage,
-      language: String(form.get("language") || "fr"),
+      language: isLangCode(String(form.get("language"))) ? String(form.get("language")) : "fr",
       publishedYear: num(form.get("publishedYear")),
       isbn: String(form.get("isbn") || "") || null,
       publisher: String(form.get("publisher") || "") || null,

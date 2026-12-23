@@ -22,6 +22,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { useI18n } from "@/components/i18n-provider";
+import { BOOK_LANGUAGES } from "@/lib/languages";
 
 interface CategoryOption {
   name: string;
@@ -375,8 +376,11 @@ export default function AddBookPage() {
                           onChange={(e) => setFormData({ ...formData, language: e.target.value })}
                           className="w-full h-10 px-3 rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm"
                         >
-                          <option value="fr">Français</option>
-                          <option value="en">English</option>
+                          {BOOK_LANGUAGES.map((l) => (
+                            <option key={l.code} value={l.code}>
+                              {l.label}
+                            </option>
+                          ))}
                         </select>
                       </div>
 
