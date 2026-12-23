@@ -1,4 +1,5 @@
 import { Prisma } from "@prisma/client";
+import { accentInsensitiveIds } from "@/lib/accent-search";
 import prisma from "@/lib/db";
 import { slugify } from "@/lib/utils";
 import { isLowValueBook } from "@/lib/book-quality";
@@ -725,8 +726,8 @@ export async function searchCatalogue(params: CatalogueParams) {
   if (term) {
     and.push({
       OR: [
-        { title: { contains: term, mode: "insensitive" } },
-        { author: { contains: term, mode: "insensitive" } },
+        // Titre ou auteur, avec ou sans accents
+        { id: { in: await accentInsensitiveIds(term) } },
         { categories: { some: { category: { name: { contains: term, mode: "insensitive" } } } } },
       ],
     });

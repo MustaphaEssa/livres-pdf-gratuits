@@ -161,7 +161,8 @@ async function main() {
       const link = `${SITE_URL}${localizePath(lang, `/livre/${book.slug}`)}`;
       // Seulement un vrai résumé, dans la langue du post (pas une note de catalogue)
       const description = pageDescription(lang, book);
-      const msg = bookCaption({ ...book, description, author: formatAuthorName(book.author) }, lang, link);
+      // utm : Analytics distingue ces visites (l'appli Facebook les classe sinon en « Direct »)
+      const msg = bookCaption({ ...book, description, author: formatAuthorName(book.author) }, lang, `${link}?utm_source=facebook&utm_medium=social`);
       const fbId = await share(msg, link, book.coverImage);
       if (!fbId) return;
       if (!DRY_RUN) await prisma.book.update({ where: { id: book.id }, data: { fbPostedAt: new Date() } });

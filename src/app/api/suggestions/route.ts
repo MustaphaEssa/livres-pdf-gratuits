@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/db";
+import { accentInsensitiveIds } from "@/lib/accent-search";
 
 export const runtime = "nodejs";
 
@@ -13,10 +14,7 @@ export async function GET(request: Request) {
       where: {
         isPublished: true,
         mediaType: "PDF",
-        OR: [
-          { title: { contains: q, mode: "insensitive" } },
-          { author: { contains: q, mode: "insensitive" } },
-        ],
+        id: { in: await accentInsensitiveIds(q) }, // titre ou auteur, avec ou sans accents
       },
       select: { slug: true, title: true, author: true, coverImage: true, language: true },
       orderBy: [{ downloadCount: "desc" }, { viewCount: "desc" }],

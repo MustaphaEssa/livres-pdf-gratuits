@@ -15,6 +15,10 @@ const nextConfig: NextConfig = {
         destination: `${SITE_URL}/uploads/:path*`,
         statusCode: 301,
       },
+      // Anciennes fiches retirées (404 dans la Search Console) → l'équivalent le plus proche
+      { source: "/livre/candide", destination: "/livre/candide-ou-l-optimisme-brivox", statusCode: 301 },
+      { source: "/livre/oeuvres-completes-de-victor-hugo-01hugo", destination: "/auteur/victor-hugo", statusCode: 301 },
+      { source: "/livre/uvres-completes-de-alfred-de-musset", destination: "/auteur/alfred-de-musset", statusCode: 301 },
     ];
   },
   async headers() {
