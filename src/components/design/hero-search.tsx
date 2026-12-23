@@ -179,15 +179,31 @@ export default function HeroSearch() {
       </div>
       <div className="chips">
         <span className="chips-label">{t.search.tryLabel}</span>
-        {t.search.examples.map((e) => (
-          <Link key={e} className="chip" href={`/catalogue?q=${encodeURIComponent(e)}`}>
-            {e}
-          </Link>
-        ))}
+        {t.search.examples.map((e) => {
+          const { label, href } = exampleLink(e, t.categories);
+          return (
+            <Link key={e} className="chip" href={href}>
+              {label}
+            </Link>
+          );
+        })}
         <a className="chip chip-surprise" href={localHref("/livre-au-hasard")} rel="nofollow">
           <Icon d={I.shuffle} size={17} /> {t.search.surprise}
         </a>
       </div>
     </div>
   );
+}
+
+/**
+ * Exemple de recherche → lien. « libellé|requête » affiche le libellé et cherche la requête
+ * (ex. un nom d'auteur écrit en arabe, cherché en lettres latines comme en base).
+ * Un libellé de genre traduit (« Poésie », « شعر ») ouvre le filtre de ce genre au lieu
+ * d'une recherche texte, qui ne trouverait que le nom du genre stocké en base.
+ */
+function exampleLink(e: string, categories: Record<string, string>) {
+  const [label, query = label] = e.split("|");
+  const q = query.trim().toLowerCase();
+  const slug = Object.keys(categories).find((k) => categories[k].toLowerCase() === q);
+  return { label, href: slug ? `/catalogue?category=${slug}` : `/catalogue?q=${encodeURIComponent(query.trim())}` };
 }

@@ -47,7 +47,7 @@ export const ar: DeepPartial<PublicMessages> = {
   home: {
     pill: "مكتبة حرة · ملك عام",
     heroBefore: "آلاف الكتب، ", heroEm: "مجانًا", heroAfter: " ودون حساب.",
-    heroLead: "ابحث عن كتاب كلاسيكي بالعربية أو الفرنسية أو الإنجليزية أو الإسبانية… افتح بطاقته، ثم اقرأه على الإنترنت أو حمّله بصيغة PDF/EPUB أو استمع إليه.",
+    heroLead: "ابحث عن كتاب كلاسيكي بالفرنسية أو الإنجليزية أو الإسبانية… افتح بطاقته، ثم اقرأه على الإنترنت أو حمّله بصيغة PDF/EPUB أو استمع إليه.",
     shelfEyebrow: "مختارات", shelfTitle: "ابدأ بكتاب كلاسيكي", newest: "الجديد", seeAllCatalogue: "عرض الفهرس كاملًا",
     listsEyebrow: "قوائم القراءة", listsTitle: "مجموعات ترشدك", allCollections: "كل المجموعات",
     exploreEyebrow: "استكشف", genresTitle: "تصفّح حسب النوع", allCatalogue: "الفهرس كاملًا",
@@ -68,7 +68,7 @@ export const ar: DeepPartial<PublicMessages> = {
     modeTitle: "العنوان أو المؤلف", modeDesc: "صف كتابًا", descPlaceholder: "مثال: رواية عن حياة عمال المناجم في القرن التاسع عشر",
     suggestions: "اقتراحات", noMatch: "لا يوجد عنوان أو مؤلف لـ «{q}». جرّب الفهرس الكامل.",
     allResults: "كل النتائج لـ «{q}»", tryLabel: "جرّب:",
-    examples: ["نجيب محفوظ", "جبران خليل جبران", "شعر", "فلسفة"], surprise: "فاجئني",
+    examples: ["فيكتور هوغو|Victor Hugo", "جوزيف كونراد|Conrad", "شعر", "فلسفة"], surprise: "فاجئني",
   },
   arch: {
     roledesc: "عرض دوّار", label: "كتب مميّزة", show: "عرض {title}", kicker: "مميّز", read: "اقرأ",
