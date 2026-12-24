@@ -131,6 +131,7 @@ export const nl: DeepPartial<PublicMessages> = {
     flipBook: "Geanimeerde boekmodus (Flip Book)", single: "Enkele pagina", double: "Dubbele pagina", textSelect: "Tekstselectie",
     fullscreen: "Volledig scherm", download: "PDF downloaden", close: "Sluiten (Esc)", noOutline: "Deze PDF heeft geen inhoudsopgave.",
     cannotDisplay: "Deze PDF kan niet worden weergegeven.", progress: "Voortgang", prevKey: "Vorige (←)", nextKey: "Volgende (→)",
+    endTitle: "Je hebt „{title}” uitgelezen", endLead: "Goed gedaan! Wat lees je hierna?", endNext: "Hierna lezen", endRestart: "Opnieuw lezen vanaf het begin", endBackToBook: "Naar de boekpagina", retry: "Opnieuw proberen", errorHelp: "Het bestand kon niet worden geladen. Probeer het opnieuw of download de PDF om hem op je apparaat te lezen.", searchTab: "Zoeken", searchPlaceholder: "Zoeken in het boek", searchClear: "Zoekopdracht wissen", searchHint: "Typ minstens 2 letters.", searchProgress: "Zoeken… pagina {n} / {total}", searchNone: "Geen resultaten in dit boek.", searchResults: { one: "{n} resultaat", other: "{n} resultaten" },
   },
   reviews: {
     pending: "Bedankt! Je reactie wordt na controle gepubliceerd.", promptTitle: "Vond je dit boek leuk?", promptHint: "Beoordeel het met één klik.",

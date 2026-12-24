@@ -131,6 +131,7 @@ export const tr: DeepPartial<PublicMessages> = {
     double: "Çift sayfa", textSelect: "Metin seçimi", fullscreen: "Tam ekran", download: "PDF indir", close: "Kapat (Esc)",
     noOutline: "Bu PDF'de içindekiler yok.", cannotDisplay: "Bu PDF görüntülenemiyor.", progress: "İlerleme",
     prevKey: "Önceki (←)", nextKey: "Sonraki (→)",
+    endTitle: "“{title}” kitabını bitirdiniz", endLead: "Tebrikler! Sırada ne okuyacaksınız?", endNext: "Sıradaki okumalar", endRestart: "Baştan yeniden oku", endBackToBook: "Kitap sayfasına dön", retry: "Tekrar dene", errorHelp: "Dosya yüklenemedi. Tekrar deneyin ya da cihazınızda okumak için PDF'yi indirin.", searchTab: "Ara", searchPlaceholder: "Kitapta ara", searchClear: "Aramayı temizle", searchHint: "En az 2 harf yazın.", searchProgress: "Aranıyor… sayfa {n} / {total}", searchNone: "Bu kitapta sonuç yok.", searchResults: { one: "{n} sonuç", other: "{n} sonuç" },
   },
   reviews: {
     pending: "Teşekkürler! Yorumunuz incelendikten sonra yayınlanacak.", promptTitle: "Bu kitabı beğendiniz mi?", promptHint: "Tek tıkla puan verin.",

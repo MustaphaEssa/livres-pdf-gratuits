@@ -126,6 +126,7 @@ export const zh: DeepPartial<PublicMessages> = {
     flipBook: "翻书动画模式（Flip Book）", single: "单页", double: "双页", textSelect: "选择文本", fullscreen: "全屏",
     download: "下载 PDF", close: "关闭（Esc）", noOutline: "此 PDF 没有目录。", cannotDisplay: "无法显示此 PDF。",
     progress: "进度", prevKey: "上一页（←）", nextKey: "下一页（→）",
+    endTitle: "您已读完《{title}》", endLead: "太棒了！接下来读什么？", endNext: "接下来读", endRestart: "从头再读", endBackToBook: "返回图书页面", retry: "重试", errorHelp: "无法加载文件。请重试，或下载 PDF 在您的设备上阅读。", searchTab: "搜索", searchPlaceholder: "在书中搜索", searchClear: "清除搜索", searchHint: "请至少输入 2 个字。", searchProgress: "搜索中… 第 {n} / {total} 页", searchNone: "本书中没有结果。", searchResults: { other: "{n} 个结果" },
   },
   reviews: {
     pending: "谢谢！您的评论将在审核后发布。", promptTitle: "喜欢这本书吗？", promptHint: "一键为它评分。",

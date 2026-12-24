@@ -145,6 +145,7 @@ export const fr: PublicMessages = {
     double: "Double page", textSelect: "Sélection de texte", fullscreen: "Plein écran", download: "Télécharger le PDF",
     close: "Fermer (Échap)", noOutline: "Pas de sommaire dans ce PDF.", cannotDisplay: "Impossible d'afficher ce PDF.",
     progress: "Progression", prevKey: "Précédent (←)", nextKey: "Suivant (→)",
+    endTitle: "Vous avez terminé « {title} »", endLead: "Bravo ! Et maintenant, que lire ?", endNext: "À lire ensuite", endRestart: "Relire depuis le début", endBackToBook: "Voir la fiche du livre", retry: "Réessayer", errorHelp: "Le fichier n'a pas pu être chargé. Réessayez, ou téléchargez le PDF pour le lire sur votre appareil.", searchTab: "Rechercher", searchPlaceholder: "Rechercher dans le livre", searchClear: "Effacer la recherche", searchHint: "Tapez au moins 2 lettres.", searchProgress: "Recherche… page {n} / {total}", searchNone: "Aucun résultat dans ce livre.", searchResults: { one: "{n} résultat", other: "{n} résultats" },
   },
   reviews: {
     pending: "Merci ! Votre commentaire sera publié après validation.", promptTitle: "Ce livre vous a plu ?", promptHint: "Donnez-lui une note en un clic.",

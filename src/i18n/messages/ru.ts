@@ -136,6 +136,7 @@ export const ru: DeepPartial<PublicMessages> = {
     flipBook: "Анимированная книга (Flip Book)", single: "Одна страница", double: "Разворот", textSelect: "Выделение текста",
     fullscreen: "Во весь экран", download: "Скачать PDF", close: "Закрыть (Esc)", noOutline: "В этом PDF нет оглавления.",
     cannotDisplay: "Не удалось открыть этот PDF.", progress: "Прогресс", prevKey: "Назад (←)", nextKey: "Далее (→)",
+    endTitle: "Вы дочитали «{title}»", endLead: "Отлично! Что прочитаете дальше?", endNext: "Читать дальше", endRestart: "Читать сначала", endBackToBook: "К странице книги", retry: "Повторить", errorHelp: "Не удалось загрузить файл. Повторите попытку или скачайте PDF, чтобы читать на своём устройстве.", searchTab: "Поиск", searchPlaceholder: "Поиск по книге", searchClear: "Очистить поиск", searchHint: "Введите не менее 2 букв.", searchProgress: "Поиск… страница {n} / {total}", searchNone: "В этой книге ничего не найдено.", searchResults: { one: "{n} результат", few: "{n} результата", many: "{n} результатов", other: "{n} результата" },
   },
   reviews: {
     pending: "Спасибо! Ваш комментарий будет опубликован после проверки.", promptTitle: "Вам понравилась эта книга?", promptHint: "Оцените её одним кликом.",

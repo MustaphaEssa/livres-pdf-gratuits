@@ -48,13 +48,53 @@ export async function lastTextPage(pdf: PDFDocumentProxy) {
   }
 }
 
-/** Examine quelques pages : un scan sans reconnaissance de texte reste en images. */
-export async function hasUsableText(pdf: PDFDocumentProxy) {
+/**
+ * Page d'avertissement ajoutée par Google Livres en tête de ses scans (« Usage guidelines »,
+ * « À propos de ce livre »…). Elle porte beaucoup de texte même quand le livre n'en a pas.
+ */
+export function isGoogleNotice(text: string) {
+  return (
+    /books\.google\.|Google Book Search|Google Recherche de Livres|Google Buchsuche|Ricerca Libri di Google|Búsqueda de libros de Google|Google Livros/i.test(
+      text
+    ) && text.length > 400
+  );
+}
+
+/**
+ * Première page du livre lui-même : saute les pages d'avertissement de Google Livres
+ * (une à trois au début du fichier). 1 si le PDF n'en a pas.
+ */
+export async function firstContentPage(pdf: PDFDocumentProxy) {
+  const max = Math.min(3, pdf.numPages - 1);
+  let first = 1;
+  for (let p = 1; p <= max; p++) {
+    const text = await pageText(pdf, p).catch(() => "");
+    if (!isGoogleNotice(text)) break;
+    first = p + 1;
+  }
+  return first;
+}
+
+/**
+ * Examine quelques pages du livre : un scan sans reconnaissance de texte reste en images.
+ * Les pages d'avertissement de Google Livres ne comptent pas, et il faut du texte sur au
+ * moins deux pages examinées (une page de titre ou une préface seule ne suffit pas).
+ */
+export async function hasUsableText(pdf: PDFDocumentProxy, from = 1) {
   const n = pdf.numPages;
-  const sample = [...new Set([2, 10, Math.ceil(n / 2), Math.ceil(n / 2) + 1].map((p) => Math.min(n, p)))];
+  const mid = Math.ceil((from + n) / 2);
+  const sample = [
+    ...new Set([from + 1, from + 9, mid, mid + 1].map((p) => Math.max(from, Math.min(n, p)))),
+  ];
   let chars = 0;
-  for (const p of sample) chars += (await pageText(pdf, p).catch(() => "")).length;
-  return chars > 200;
+  let pagesWithText = 0;
+  for (const p of sample) {
+    const text = await pageText(pdf, p).catch(() => "");
+    if (isGoogleNotice(text)) continue;
+    chars += text.length;
+    if (text.length >= MIN_CHARS * 4) pagesWithText++;
+  }
+  return chars > 200 && pagesWithText >= Math.min(2, sample.length);
 }
 
 // Texte déjà extrait, gardé le temps que le livre est ouvert
@@ -98,6 +138,8 @@ interface Props {
   aspect: number;
   onPage: (page: number) => void;
   labels: { previous: string; loading: string; scanNote: string; page: (n: number) => string };
+  /** Affiché sous la dernière page, une fois tout le livre chargé (fin de livre) */
+  footer?: ReactNode;
 }
 
 /**
@@ -116,6 +158,7 @@ export function TextView({
   aspect,
   onPage,
   labels,
+  footer,
 }: Props) {
   const [start] = useState(() => Math.max(1, Math.min(numPages, startPage)));
   const [range, setRange] = useState({ from: start, to: Math.min(numPages, start + CHUNK - 1) });
@@ -288,6 +331,7 @@ export function TextView({
           <Loader2 className="h-5 w-5 animate-spin" /> {labels.loading}
         </div>
       )}
+      {!loading && range.to === numPages && footer}
     </div>
   );
 }

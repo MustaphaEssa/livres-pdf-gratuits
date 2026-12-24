@@ -131,6 +131,7 @@ export const it: DeepPartial<PublicMessages> = {
     flipBook: "Modalità libro animato (Flip Book)", single: "Pagina singola", double: "Doppia pagina", textSelect: "Selezione del testo",
     fullscreen: "Schermo intero", download: "Scarica il PDF", close: "Chiudi (Esc)", noOutline: "Questo PDF non ha un indice.",
     cannotDisplay: "Impossibile visualizzare questo PDF.", progress: "Avanzamento", prevKey: "Precedente (←)", nextKey: "Successivo (→)",
+    endTitle: "Hai finito «{title}»", endLead: "Complimenti! Cosa leggerai adesso?", endNext: "Da leggere dopo", endRestart: "Rileggi dall'inizio", endBackToBook: "Vai alla scheda del libro", retry: "Riprova", errorHelp: "Impossibile caricare il file. Riprova oppure scarica il PDF per leggerlo sul tuo dispositivo.", searchTab: "Cerca", searchPlaceholder: "Cerca nel libro", searchClear: "Cancella la ricerca", searchHint: "Digita almeno 2 lettere.", searchProgress: "Ricerca… pagina {n} / {total}", searchNone: "Nessun risultato in questo libro.", searchResults: { one: "{n} risultato", other: "{n} risultati" },
   },
   reviews: {
     pending: "Grazie! Il tuo commento sarà pubblicato dopo la verifica.", promptTitle: "Ti è piaciuto questo libro?", promptHint: "Valutalo con un clic.",

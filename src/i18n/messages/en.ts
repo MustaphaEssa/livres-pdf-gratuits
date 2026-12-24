@@ -140,6 +140,7 @@ export const en: PublicMessages = {
     textSelect: "Text selection", fullscreen: "Full screen", download: "Download PDF", close: "Close (Esc)",
     noOutline: "No table of contents in this PDF.", cannotDisplay: "Unable to display this PDF.", progress: "Progress",
     prevKey: "Previous (←)", nextKey: "Next (→)",
+    endTitle: "You've finished “{title}”", endLead: "Well done! What will you read next?", endNext: "Read next", endRestart: "Read again from the start", endBackToBook: "Back to the book page", retry: "Try again", errorHelp: "The file couldn't be loaded. Try again, or download the PDF to read it on your device.", searchTab: "Search", searchPlaceholder: "Search in the book", searchClear: "Clear search", searchHint: "Type at least 2 letters.", searchProgress: "Searching… page {n} / {total}", searchNone: "No results in this book.", searchResults: { one: "{n} result", other: "{n} results" },
   },
   reviews: {
     pending: "Thank you! Your comment will be published after review.", promptTitle: "Did you enjoy this book?", promptHint: "Rate it in one click.",

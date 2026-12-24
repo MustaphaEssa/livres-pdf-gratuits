@@ -131,6 +131,7 @@ export const ja: DeepPartial<PublicMessages> = {
     flipBook: "ページめくりモード（Flip Book）", single: "単ページ", double: "見開き", textSelect: "テキスト選択",
     fullscreen: "全画面", download: "PDF をダウンロード", close: "閉じる（Esc）", noOutline: "この PDF には目次がありません。",
     cannotDisplay: "この PDF を表示できません。", progress: "進捗", prevKey: "前へ（←）", nextKey: "次へ（→）",
+    endTitle: "「{title}」を読み終えました", endLead: "おめでとうございます！次は何を読みますか？", endNext: "次に読む本", endRestart: "最初から読み直す", endBackToBook: "本のページに戻る", retry: "再試行", errorHelp: "ファイルを読み込めませんでした。もう一度お試しいただくか、PDF をダウンロードしてお使いの端末でお読みください。", searchTab: "検索", searchPlaceholder: "本の中を検索", searchClear: "検索をクリア", searchHint: "2 文字以上入力してください。", searchProgress: "検索中… {n} / {total} ページ", searchNone: "この本には見つかりませんでした。", searchResults: { other: "{n} 件" },
   },
   reviews: {
     pending: "ありがとうございます！コメントは確認後に公開されます。", promptTitle: "この本は気に入りましたか？", promptHint: "ワンクリックで評価しましょう。",

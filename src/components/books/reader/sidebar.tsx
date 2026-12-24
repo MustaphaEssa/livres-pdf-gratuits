@@ -2,11 +2,13 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Outline, Thumbnail } from "react-pdf";
-import { Images, List, Bookmark, Loader2, X } from "lucide-react";
+import { Images, List, Bookmark, Loader2, Search, X } from "lucide-react";
+import type { PDFDocumentProxy } from "pdfjs-dist";
+import { SearchPanel } from "./search-panel";
 import { useI18n } from "@/components/i18n-provider";
 import { fmt } from "@/i18n/format";
 
-export type SidebarTab = "pages" | "outline" | "bookmarks";
+export type SidebarTab = "pages" | "outline" | "bookmarks" | "search";
 
 const THUMB_W = 112;
 
@@ -25,6 +27,8 @@ interface Props {
   bookmarks?: number[];
   onRemoveBookmark?: (page: number) => void;
   loader: ReactNode;
+  /** Recherche dans le texte : seulement pour les PDF qui en contiennent */
+  search?: { pdf: PDFDocumentProxy; query: string; setQuery: (q: string) => void };
 }
 
 /** Panneau latéral à onglets : miniatures (virtualisées), sommaire du PDF, marque-pages. */
@@ -41,6 +45,7 @@ export function Sidebar({
   bookmarks,
   onRemoveBookmark,
   loader,
+  search,
 }: Props) {
   const { t } = useI18n();
   const r = t.reader;
@@ -53,11 +58,12 @@ export function Sidebar({
     { id: "outline", label: r.outlineTab, icon: <List className="h-4 w-4" /> },
   ];
   if (bookmarks) tabs.push({ id: "bookmarks", label: r.bookmarksTab, icon: <Bookmark className="h-4 w-4" /> });
+  if (search) tabs.push({ id: "search", label: r.searchTab, icon: <Search className="h-4 w-4" /> });
 
   return (
     <aside
       aria-label={r.sidePanel}
-      className={`flex w-[200px] shrink-0 flex-col border-e border-(--rd-border) bg-(--rd-surface) ${
+      className={`flex ${tab === "search" ? "w-[280px] max-w-[85vw]" : "w-[200px]"} shrink-0 flex-col border-e border-(--rd-border) bg-(--rd-surface) ${
         overlay ? "absolute inset-y-0 start-0 z-30 shadow-2xl" : ""
       }`}
     >
@@ -93,7 +99,16 @@ export function Sidebar({
         )}
       </div>
 
-      {tab === "pages" ? (
+      {tab === "search" && search && numPages > 0 ? (
+        <SearchPanel
+          pdf={search.pdf}
+          numPages={numPages}
+          current={shown[0] ?? 1}
+          goTo={pick}
+          query={search.query}
+          setQuery={search.setQuery}
+        />
+      ) : tab === "pages" || tab === "search" ? (
         numPages > 0 ? (
           <ThumbList numPages={numPages} aspect={aspect} active={shown} onPick={pick} />
         ) : (

@@ -37,7 +37,14 @@ interface Props {
   signedIn: boolean;
   reportHref?: string;
   /** Mobile : zoom et téléchargement, absents de la barre d'outils */
-  mobileTools?: { zoomLabel: string; zoomIn: () => void; zoomOut: () => void; downloadHref: string };
+  mobileTools?: {
+    zoomLabel: string;
+    zoomIn: () => void;
+    zoomOut: () => void;
+    downloadHref: string;
+    /** Marque le clic (comptage des téléchargements) */
+    downloadSlug?: string;
+  };
   /** Mode texte, proposé si le fichier contient du texte */
   text?: { on: boolean; toggle: (on: boolean) => void };
 }
@@ -256,7 +263,7 @@ export function SettingsPanel({
           {mobileTools && (
             <a
               href={mobileTools.downloadHref}
-              download
+              data-download={mobileTools.downloadSlug}
               className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-(--rd-accent) text-sm font-semibold text-white"
             >
               <Download className="h-4 w-4" /> {r.download}

@@ -101,6 +101,7 @@ export interface PublicMessages {
     fitPage: string; fitWidth: string; zoomOut: string; zoomIn: string; flipBook: string; single: string;
     double: string; textSelect: string; fullscreen: string; download: string; close: string;
     noOutline: string; cannotDisplay: string; progress: string; prevKey: string; nextKey: string;
+    endTitle: string; endLead: string; endNext: string; endRestart: string; endBackToBook: string; retry: string; errorHelp: string; searchTab: string; searchPlaceholder: string; searchClear: string; searchHint: string; searchProgress: string; searchNone: string; searchResults: Plural;
     flipHint: string; flipHintTouch: string; gotIt: string;
     back: string; sidePanel: string; settings: string; closePanel: string; layout: string; layoutScroll: string; layoutSingle: string; layoutDouble: string; flip: string; flipDesc: string; sound: string; soundDesc: string; soundToggle: string; wakeLock: string; wakeLockDesc: string; pageColor: string; themeLight: string; themeSepia: string; themeDark: string; size: string; zoomLevel: string; zoomValue: string; savedHere: string; savedAccount: string; reportPages: string; reportPagesSubject: string; reportPagesBody: string; bookmarksTab: string; addBookmark: string; removeBookmark: string; noBookmarks: string; noBookmarksHint: string; pageOf: string; saveFailed: string; outlineHelp: string;
   };

@@ -32,16 +32,27 @@ import {
   Volume2,
   VolumeX,
   Type,
+  Search,
+  RotateCcw,
 } from "lucide-react";
 import { isSignedIn, onReadingChange } from "@/lib/reading-progress";
 import { useReaderSettings, ZOOM_STEPS, TEXT_SIZES, type ReaderLayout, type ReaderZoom } from "./reader/settings";
 import { SettingsPanel } from "./reader/settings-panel";
-import { TextView, isGeneratedPdf, lastTextPage, hasUsableText, type PdfTextInfo } from "./reader/text-view";
+import {
+  TextView,
+  isGeneratedPdf,
+  lastTextPage,
+  hasUsableText,
+  firstContentPage,
+  type PdfTextInfo,
+} from "./reader/text-view";
 import { Sidebar, type SidebarTab } from "./reader/sidebar";
 import { useBookmarks } from "./reader/bookmarks";
 import { playPageSound, unlockPageSound } from "./reader/page-sound";
 import { useWakeLock, wakeLockSupported } from "./reader/wake-lock";
 import { RTL_LANGS } from "@/lib/languages";
+import { EndScreen } from "./reader/end-screen";
+import type { CoverBook } from "@/components/design/book-cover";
 
 // Le typage strict de react-pageflip exige toutes les props ; on l'assouplit.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -78,6 +89,11 @@ interface PdfViewerProps {
   reportHref?: string;
   onClose: () => void;
   initialPage?: number;
+  /** Première ouverture du livre (ni lien #page=N ni reprise) : on saute les pages
+   *  d'avertissement de Google Livres pour ouvrir sur le livre lui-même. */
+  freshStart?: boolean;
+  /** Livres proposés à la fin du livre (même auteur, puis livres proches) */
+  endBooks?: CoverBook[];
   onPageChange?: (page: number, total: number) => void;
 }
 
@@ -196,6 +212,8 @@ export function PdfViewer({
   reportHref,
   onClose,
   initialPage = 1,
+  freshStart = false,
+  endBooks = [],
   onPageChange,
 }: PdfViewerProps) {
   const { t } = useI18n();
@@ -217,6 +235,14 @@ export function PdfViewer({
   const [hasOutline, setHasOutline] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0); // nouvel essai d'ouverture du PDF
+  const autoRetried = useRef(false);
+  const [loadPct, setLoadPct] = useState<number | null>(null); // chargement du fichier, en %
+  const [endOpen, setEndOpen] = useState(false); // fin du livre (modes paginés)
+  const [searchQuery, setSearchQuery] = useState("");
+  // Écran tactile : toucher le centre masque / affiche les barres (lecture immersive)
+  const [bars, setBars] = useState(true);
+  const [touch] = useState(() => window.matchMedia("(pointer: coarse)").matches);
   const [aspect, setAspect] = useState(1.414); // hauteur/largeur d'une page (A4 par défaut)
   const [natW, setNatW] = useState(595); // largeur naturelle d'une page, en points PDF (A4)
   const pdfDocRef = useRef<import("pdfjs-dist").PDFDocumentProxy | null>(null);
@@ -229,6 +255,8 @@ export function PdfViewer({
   const onPageChangeRef = useRef(onPageChange);
   onPageChangeRef.current = onPageChange;
 
+  // Téléchargement : même adresse que la fiche (compté, protégé contre les abus)
+  const downloadHref = slug ? `/livre/${slug}/telecharger` : pdfUrl;
   const mobile = vw < 640; // barre d'outils réduite, réglages en panneau du bas
   const narrow = vw < 768; // pas de double page : une seule page à la fois
   // ---------- Mode texte ----------
@@ -237,9 +265,11 @@ export function PdfViewer({
   const [phone] = useState(
     () => window.innerWidth < 640 || (window.innerHeight < 500 && window.matchMedia("(pointer: coarse)").matches)
   );
-  // Sans choix du lecteur : sur téléphone, pour les livres au texte fiable
-  const textOn = !!textInfo?.hasText && (settings.textMode ?? (phone && textInfo.clean));
+  // Sans choix du lecteur : pour les livres au texte fiable (PDF générés par le site), sur
+  // tous les écrans : leur mise en page imprimée donne un texte minuscule en « page entière »
+  const textOn = !!textInfo?.hasText && (settings.textMode ?? textInfo.clean);
   const textPending = !textInfo && settings.textMode === true;
+  const canSearch = !!textInfo?.hasText; // recherche : PDF avec du texte
   const [textJump, setTextJump] = useState(0); // nouveau saut : le texte repart de la page voulue
   // Deux pages côte à côte demandent de la place : une seule sur petit écran
   const layout: ReaderLayout = textOn
@@ -634,6 +664,12 @@ export function PdfViewer({
   }, [flip, rtl, rowOf, pageNumber, rows, goTo]);
   const goNext = useCallback(() => {
     if (flip) {
+      // Dernière page déjà visible : fin du livre
+      const visible = pagesAtSlot(flipCurRef.current, flipPortraitRef.current);
+      if (numPagesRef.current && Math.max(0, ...visible) >= numPagesRef.current) {
+        setEndOpen(true);
+        return;
+      }
       try {
         const pf = flipRef.current?.pageFlip();
         if (rtl) pf?.flipPrev();
@@ -645,7 +681,8 @@ export function PdfViewer({
     }
     const r = rowOf(pageNumber);
     if (r + 1 < rows.length) goTo(rows[r + 1][0]);
-  }, [flip, rtl, rowOf, pageNumber, rows, goTo]);
+    else if (paged && rows.length) setEndOpen(true);
+  }, [flip, rtl, rowOf, pageNumber, rows, goTo, paged, pagesAtSlot]);
   // Gauche / droite à l'écran : sens du livre
   const goLeft = rtl ? goNext : goPrev;
   const goRight = rtl ? goPrev : goNext;
@@ -667,6 +704,17 @@ export function PdfViewer({
     if (first && first !== pageNumberRef.current) syncPage(first);
   }, [paged, flip, rows, rowOf, syncPage]);
 
+  const restart = useCallback(() => {
+    setEndOpen(false);
+    goTo(1);
+  }, [goTo]);
+
+  const openSearch = useCallback(() => {
+    setTab("search");
+    setSidebar(true);
+    setBars(true);
+  }, []);
+
   const toggleFullscreen = useCallback(() => {
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     else rootRef.current?.requestFullscreen?.().catch(() => {});
@@ -676,6 +724,12 @@ export function PdfViewer({
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null;
+      // Ctrl/⌘ + F : recherche dans le livre (la recherche du navigateur ne voit pas les pages dessinées)
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f" && canSearch) {
+        e.preventDefault();
+        openSearch();
+        return;
+      }
       if (el?.closest?.('input, select, textarea, [role="dialog"]')) return;
       if (e.altKey || e.ctrlKey || e.metaKey) return; // laisse Ctrl/⌘ + / − au navigateur
       const area = areaRef.current;
@@ -731,22 +785,36 @@ export function PdfViewer({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [goLeft, goRight, goNext, goTo, zoomStep, update, onClose, flip, sidebar, narrow]);
+  }, [goLeft, goRight, goNext, goTo, zoomStep, update, onClose, flip, sidebar, narrow, canSearch, openSearch]);
 
   // Balayage horizontal pour tourner la page (une / deux pages ; le livre animé gère le sien)
-  const touchRef = useRef<{ x: number; y: number } | null>(null);
+  // Toucher simple (écran tactile) : bords gauche / droit = page précédente / suivante en
+  // mode page ; centre = masquer / afficher les barres, dans tous les modes.
+  const touchRef = useRef<{ x: number; y: number; t: number } | null>(null);
   const onTouchStart = useCallback((e: React.TouchEvent) => {
     if (e.touches.length !== 1) return (touchRef.current = null);
-    touchRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    touchRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
   }, []);
   const onTouchEnd = useCallback(
     (e: React.TouchEvent) => {
       const start = touchRef.current;
       touchRef.current = null;
       const el = areaRef.current;
-      if (!start || !el || !paged || flip) return;
+      if (!start || !el) return;
       const dx = e.changedTouches[0].clientX - start.x;
       const dy = e.changedTouches[0].clientY - start.y;
+      // Toucher bref et immobile, hors bouton ou lien
+      if (Math.abs(dx) < 10 && Math.abs(dy) < 10 && Date.now() - start.t < 350) {
+        if ((e.target as HTMLElement).closest?.("button, a, input, select, textarea")) return;
+        const box = el.getBoundingClientRect();
+        const x = (e.changedTouches[0].clientX - box.left) / box.width;
+        if (paged && !flip && x < 0.25) goLeft();
+        else if (paged && !flip && x > 0.75) goRight();
+        // (pas en Feuilleter : le livre animé tourne la page au toucher)
+        else if (!flip && x >= 0.25 && x <= 0.75) setBars((v) => !v);
+        return;
+      }
+      if (!paged || flip) return;
       if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
       if (el.scrollWidth > el.clientWidth + 2) return; // page zoomée : on la fait glisser
       if (dx < 0) goRight();
@@ -754,6 +822,11 @@ export function PdfViewer({
     },
     [paged, flip, goLeft, goRight]
   );
+  // Barres toujours visibles quand un panneau s'ouvre
+  useEffect(() => {
+    if (panel || sidebar || endOpen) setBars(true);
+  }, [panel, sidebar, endOpen]);
+  const barsHidden = touch && !bars;
 
   // Son de page à chaque changement (pas en défilement continu : trop fréquent)
   const soundPageRef = useRef(pageNumber);
@@ -784,6 +857,32 @@ export function PdfViewer({
     <div className="flex items-center gap-2 py-24 text-(--rd-muted)">
       <Loader2 className="h-5 w-5 animate-spin" /> {t.reader.loading}
     </div>
+  );
+  // Ouverture du fichier : pourcentage reçu (utile pour les gros scans)
+  const fileLoader = (
+    <div className="flex flex-col items-center gap-3 py-24 text-(--rd-muted)">
+      <div className="flex items-center gap-2">
+        <Loader2 className="h-5 w-5 animate-spin" /> {t.reader.loading}
+        {loadPct !== null && <span className="tabular-nums">{loadPct} %</span>}
+      </div>
+      {loadPct !== null && (
+        <div className="h-1 w-48 overflow-hidden rounded-full bg-(--rd-border)">
+          <div className="h-full bg-(--rd-accent) transition-[width]" style={{ width: `${loadPct}%` }} />
+        </div>
+      )}
+    </div>
+  );
+  const endScreen = (overlay: boolean) => (
+    <EndScreen
+      title={title}
+      slug={slug}
+      books={endBooks}
+      onRestart={restart}
+      onBack={onClose}
+      overlay={overlay}
+      open={overlay ? endOpen : true}
+      onDismiss={() => setEndOpen(false)}
+    />
   );
   // Page blanche à la bonne taille pendant le rendu : rien ne saute à l'écran
   const pagePlaceholder = <div className="rd-page bg-white" style={{ width: pageWidth, height: slotH }} />;
@@ -849,7 +948,9 @@ export function PdfViewer({
       </div>
 
       {/* Barre d'outils */}
-      <header className="flex items-center gap-1 border-b border-(--rd-border) bg-(--rd-surface) px-2 py-2 sm:gap-1.5 sm:px-3">
+      <header
+        className={`${barsHidden ? "hidden" : "flex"} items-center gap-1 border-b border-(--rd-border) bg-(--rd-surface) px-2 py-2 sm:gap-1.5 sm:px-3`}
+      >
         <button type="button" onClick={onClose} title={t.reader.back} aria-label={t.reader.back} className={iconBtn}>
           <ArrowLeft className="h-5 w-5 rtl:rotate-180" />
         </button>
@@ -901,6 +1002,18 @@ export function PdfViewer({
           {/* Zoom (dans le panneau de réglages sur mobile) */}
           <div className="hidden items-center gap-1 md:flex">{zoomControls(textOn)}</div>
 
+          {canSearch && (
+            <button
+              type="button"
+              onClick={() => (sidebar && tab === "search" ? setSidebar(false) : openSearch())}
+              title={`${t.reader.searchTab} (Ctrl+F)`}
+              aria-label={t.reader.searchTab}
+              aria-pressed={sidebar && tab === "search"}
+              className={`${iconBase} hidden md:inline-flex ${sidebar && tab === "search" ? activeBtn : ""}`}
+            >
+              <Search className="h-4 w-4" />
+            </button>
+          )}
           {textInfo?.hasText && (
             <button
               type="button"
@@ -984,8 +1097,8 @@ export function PdfViewer({
             {fullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
           </button>
           <a
-            href={pdfUrl}
-            download
+            href={downloadHref}
+            data-download={slug}
             title={t.reader.download}
             aria-label={t.reader.download}
             className="ms-1 hidden h-9 shrink-0 items-center gap-1.5 rounded-lg bg-[#2d3fa6] px-3 text-sm font-semibold text-white hover:bg-[#25348a] sm:inline-flex"
@@ -997,22 +1110,30 @@ export function PdfViewer({
       </header>
 
       <Document
+        key={attempt}
         file={pdfUrl}
         options={PDF_OPTIONS}
+        onLoadProgress={({ loaded, total }) => {
+          if (total > 0) setLoadPct(Math.min(99, Math.round((loaded / total) * 100)));
+        }}
         onLoadSuccess={async (pdf) => {
           pdfDocRef.current = pdf;
           setError(null);
+          setLoadPct(null);
           const generated = await isGeneratedPdf(pdf);
           // PDF générés : les pages vides de la fin ne comptent pas
           const total = generated ? await lastTextPage(pdf) : pdf.numPages;
+          // Scans Google Livres : le livre commence après les pages d'avertissement
+          const first = generated ? 1 : await firstContentPage(pdf).catch(() => 1);
           if (pdfDocRef.current !== pdf) return;
           if (generated) setTextInfo({ hasText: true, clean: true });
           else
-            hasUsableText(pdf)
+            hasUsableText(pdf, first)
               .catch(() => false)
               .then((hasText) => setTextInfo({ hasText, clean: false }));
           setNumPages(total);
-          const start = Math.min(pageNumberRef.current, total);
+          const wanted = freshStart && pageNumberRef.current === 1 ? first : pageNumberRef.current;
+          const start = Math.min(wanted, total);
           if (start !== pageNumberRef.current) {
             setPageNumber(start);
             setPageInput(String(start));
@@ -1033,6 +1154,13 @@ export function PdfViewer({
         }}
         onLoadError={(e) => {
           setError(e.message);
+          setLoadPct(null);
+          // Coupure réseau ou source lente : un nouvel essai automatique, une seule fois
+          if (e.name !== "InvalidPDFException" && !autoRetried.current) {
+            autoRetried.current = true;
+            setTimeout(() => setAttempt((a) => a + 1), 1500);
+            return;
+          }
           // Fichier reçu mais illisible (une coupure réseau donne une autre erreur)
           if (e.name === "InvalidPDFException" && slug) {
             fetch("/api/mesure/fichier", { method: "POST", body: JSON.stringify({ slug }), keepalive: true }).catch(
@@ -1040,10 +1168,35 @@ export function PdfViewer({
             );
           }
         }}
-        loading={<div className="flex w-full flex-1 items-center justify-center">{pageLoader}</div>}
+        loading={<div className="flex w-full flex-1 items-center justify-center">{fileLoader}</div>}
         error={
-          <div className="flex w-full flex-1 items-center justify-center py-24 text-center text-(--rd-muted)">
-            {t.reader.cannotDisplay}
+          <div className="flex w-full flex-1 flex-col items-center justify-center gap-4 px-6 py-24 text-center">
+            <p className="text-base font-medium">{t.reader.cannotDisplay}</p>
+            <p className="max-w-sm text-sm text-(--rd-muted)">{t.reader.errorHelp}</p>
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setError(null);
+                  setAttempt((a) => a + 1);
+                }}
+                className="inline-flex h-10 items-center gap-2 rounded-full border border-(--rd-border) bg-(--rd-surface) px-4 text-sm font-medium hover:bg-(--rd-hover)"
+              >
+                <RotateCcw className="h-4 w-4" /> {t.reader.retry}
+              </button>
+              <a
+                href={downloadHref}
+                data-download={slug}
+                className="inline-flex h-10 items-center gap-2 rounded-full bg-[#2d3fa6] px-4 text-sm font-semibold text-white hover:bg-[#25348a]"
+              >
+                <Download className="h-4 w-4" /> {t.reader.download}
+              </a>
+            </div>
+            {reportHref && (
+              <a href={reportHref} className="text-xs text-(--rd-muted) underline underline-offset-2 hover:text-(--rd-text)">
+                {t.reader.reportPages}
+              </a>
+            )}
           </div>
         }
         className="relative flex min-h-0 flex-1"
@@ -1062,6 +1215,11 @@ export function PdfViewer({
             bookmarks={bookmarks}
             onRemoveBookmark={toggleBookmark}
             loader={pageLoader}
+            search={
+              canSearch && pdfDocRef.current
+                ? { pdf: pdfDocRef.current, query: searchQuery, setQuery: setSearchQuery }
+                : undefined
+            }
           />
         )}
 
@@ -1095,6 +1253,7 @@ export function PdfViewer({
               language={language}
               aspect={aspect}
               onPage={syncPage}
+              footer={endScreen(false)}
               labels={{
                 previous: t.reader.prevPages,
                 loading: t.reader.loading,
@@ -1151,6 +1310,7 @@ export function PdfViewer({
                       ))}
                 </div>
               ))}
+              {range[1] >= rows.length - 1 && <div className="w-full max-w-[720px]">{endScreen(false)}</div>}
             </div>
           ) : (
             <div className="flex justify-center">{pageLoader}</div>
@@ -1199,13 +1359,13 @@ export function PdfViewer({
       </Document>
 
       {/* Barre basse flottante (une page, deux pages, Feuilleter) */}
-      {(paged || flip) && (
+      {(paged || flip) && !barsHidden && (
         <footer className="flex justify-center px-3 pb-3 pt-1">
           <div dir="ltr" className="flex w-full max-w-[760px] items-center gap-2 rounded-full border border-(--rd-border) bg-(--rd-surface) px-2 py-1.5 shadow-lg shadow-black/10 sm:gap-3">
             <button
               type="button"
               onClick={goLeft}
-              disabled={rtl ? atEnd : atStart}
+              disabled={rtl ? !numPages : atStart}
               className={`${iconBtn} rounded-full`}
               title={rtl ? t.reader.nextKey : t.reader.prevKey}
               aria-label={rtl ? t.reader.nextKey : t.reader.prevKey}
@@ -1232,7 +1392,7 @@ export function PdfViewer({
             <button
               type="button"
               onClick={goRight}
-              disabled={rtl ? atStart : atEnd}
+              disabled={rtl ? atStart : !numPages}
               className={`${iconBtn} rounded-full`}
               title={rtl ? t.reader.prevKey : t.reader.nextKey}
               aria-label={rtl ? t.reader.prevKey : t.reader.nextKey}
@@ -1242,6 +1402,8 @@ export function PdfViewer({
           </div>
         </footer>
       )}
+
+      {(paged || flip) && endScreen(true)}
 
       <SettingsPanel
         open={panel}
@@ -1257,7 +1419,7 @@ export function PdfViewer({
         text={textInfo?.hasText ? { on: textOn, toggle: (on) => update({ textMode: on }) } : undefined}
         mobileTools={
           narrow
-            ? { zoomLabel, zoomIn: () => zoomStep(1), zoomOut: () => zoomStep(-1), downloadHref: pdfUrl }
+            ? { zoomLabel, zoomIn: () => zoomStep(1), zoomOut: () => zoomStep(-1), downloadHref, downloadSlug: slug }
             : undefined
         }
       />

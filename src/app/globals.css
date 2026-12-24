@@ -180,6 +180,12 @@ body {
 .reader .pdf-outline li {
   color: var(--rd-text);
 }
+/* react-pdf enveloppe « Chargement… » et l'erreur dans un bloc à lui : on le centre */
+.reader > .react-pdf__Document > .react-pdf__message {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
 
 /* Focus styles */
 :focus-visible {

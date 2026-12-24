@@ -135,6 +135,7 @@ export const ar: DeepPartial<PublicMessages> = {
     flipBook: "وضع الكتاب المتحرك (Flip Book)", single: "صفحة واحدة", double: "صفحتان", textSelect: "تحديد النص",
     fullscreen: "ملء الشاشة", download: "تحميل PDF", close: "إغلاق (Esc)", noOutline: "لا يحتوي ملف PDF هذا على فهرس.",
     cannotDisplay: "تعذّر عرض ملف PDF هذا.", progress: "التقدم", prevKey: "السابق (←)", nextKey: "التالي (→)",
+    endTitle: "أنهيت قراءة «{title}»", endLead: "أحسنت! ماذا ستقرأ بعد ذلك؟", endNext: "اقرأ بعد ذلك", endRestart: "أعد القراءة من البداية", endBackToBook: "العودة إلى صفحة الكتاب", retry: "إعادة المحاولة", errorHelp: "تعذّر تحميل الملف. أعد المحاولة أو نزّل ملف PDF لقراءته على جهازك.", searchTab: "بحث", searchPlaceholder: "ابحث في الكتاب", searchClear: "مسح البحث", searchHint: "اكتب حرفين على الأقل.", searchProgress: "جارٍ البحث… الصفحة {n} / {total}", searchNone: "لا توجد نتائج في هذا الكتاب.", searchResults: { zero: "لا نتائج", one: "نتيجة واحدة", two: "نتيجتان", few: "{n} نتائج", many: "{n} نتيجة", other: "{n} نتيجة" },
   },
   reviews: {
     pending: "شكرًا! سيُنشر تعليقك بعد المراجعة.", promptTitle: "هل أعجبك هذا الكتاب؟", promptHint: "قيّمه بنقرة واحدة.",

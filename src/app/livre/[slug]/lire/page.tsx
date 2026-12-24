@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getBookBySlug } from "@/lib/books";
+import { getBookBySlug, getBookSuggestions } from "@/lib/books";
 import { ReaderClient } from "@/components/books/reader-client";
 import { getServerI18n } from "@/i18n/server";
 import { fmt } from "@/i18n/format";
@@ -25,6 +25,15 @@ export default async function ReadPage({ params }: Props) {
   const [book, { locale, t }, settings] = await Promise.all([getBookBySlug(slug), getServerI18n(), getSiteSettings()]);
   if (!book || !book.isPublished || !book.pdfUrl) notFound();
 
+  // Fin du livre : même auteur d'abord, puis livres proches dans la même langue
+  const suggestions = await getBookSuggestions(book, 6).catch(() => null);
+  const endBooks = suggestions
+    ? [...suggestions.sameAuthor, ...suggestions.similar, ...suggestions.genre]
+        .filter((b, i, all) => all.findIndex((x) => x.id === b.id) === i)
+        .slice(0, 6)
+        .map((b) => ({ slug: b.slug, title: b.title, author: b.author, coverImage: b.coverImage, language: b.language }))
+    : [];
+
   // « Signaler des pages manquantes ou floues » : e-mail prérempli (titre + lien du livre)
   const reportEmail = settings.email || "contact@livrespdfgratuits.com";
   const bookUrl = `${SITE_URL}${localizePath(locale, `/livre/${book.slug}`)}`;
@@ -43,6 +52,7 @@ export default async function ReadPage({ params }: Props) {
       coverImage={book.coverImage}
       language={book.language}
       reportHref={reportHref}
+      endBooks={endBooks}
     />
   );
 }

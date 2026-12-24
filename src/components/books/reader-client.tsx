@@ -7,6 +7,7 @@ import { useI18n } from "@/components/i18n-provider";
 import { Loader2 } from "lucide-react";
 import { getReading, saveReading, syncReading } from "@/lib/reading-progress";
 import { useReadingBeacon } from "@/lib/reading-beacon";
+import type { CoverBook } from "@/components/design/book-cover";
 
 const PdfViewer = dynamic(
   () => import("@/components/books/pdf-viewer").then((m) => m.PdfViewer),
@@ -40,6 +41,7 @@ export function ReaderClient({
   coverImage,
   language,
   reportHref,
+  endBooks,
 }: {
   pdfUrl: string;
   title: string;
@@ -48,9 +50,12 @@ export function ReaderClient({
   coverImage?: string | null;
   language?: string | null;
   reportHref?: string;
+  endBooks?: CoverBook[];
 }) {
   const router = useRouter();
   const [initialPage, setInitialPage] = useState<number | null>(null);
+  // Ni lien #page=N ni lecture en cours : le lecteur peut sauter l'avertissement Google
+  const [freshStart, setFreshStart] = useState(false);
 
   // Détermine la page de départ : hash d'URL prioritaire, sinon reprise locale.
   // Connecté : on attend la position du compte (au plus 1,5 s) pour reprendre là où
@@ -64,7 +69,10 @@ export function ReaderClient({
       return;
     }
     Promise.race([syncReading(), new Promise((r) => setTimeout(r, 1500))]).then(() => {
-      if (!cancelled) setInitialPage(getReading(slug)?.page ?? 1);
+      if (cancelled) return;
+      const saved = getReading(slug)?.page;
+      setFreshStart(!saved || saved === 1);
+      setInitialPage(saved ?? 1);
     });
     return () => {
       cancelled = true;
@@ -109,6 +117,8 @@ export function ReaderClient({
       language={language}
       reportHref={reportHref}
       initialPage={initialPage}
+      freshStart={freshStart}
+      endBooks={endBooks}
       onPageChange={onPageChange}
       onClose={onClose}
     />
