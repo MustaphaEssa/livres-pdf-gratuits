@@ -72,10 +72,17 @@ const FLIP_STYLE = {}; // objet stable : react-pageflip est mémoïsé sur ses p
 const FLIP_KEEP = 12; // pages gardées en image de part et d'autre de la page courante
 // Le livre animé ne reçoit qu'une fenêtre de pages autour de la page courante (qui
 // avance avec la lecture) : il reste léger quelle que soit la longueur du livre.
-const FLIP_WINDOW = 10;
+// Recentrer la fenêtre reconstruit le livre (à-coup visible) : une fenêtre large le fait
+// rarement (toutes les ~10 doubles pages au lieu de toutes les 2). Les pages hors de
+// FLIP_KEEP ne sont que des cadres vides : 30 pages restent légères.
+const FLIP_WINDOW = 30;
+const FLIP_BACK = 6; // pages gardées avant la page courante après un recentrage
 const HINT_KEY = "reader:flipHint";
 const RENDER_AHEAD = 2; // pages dessinées au-delà de l'écran (défilement continu)
 const PT_TO_PX = 4 / 3; // 100 % = taille réelle (1 pt PDF = 4/3 px CSS)
+// Page voisine dessinée en coulisse : invisible et sans place. Pas de position hors écran :
+// en écriture de droite à gauche (interface arabe), elle créait un défilement de 100 000 px.
+const HIDDEN_PAGE = { position: "absolute", top: 0, left: 0, width: 0, height: 0, overflow: "hidden", visibility: "hidden" } as const;
 
 interface PdfViewerProps {
   pdfUrl: string;
@@ -103,8 +110,8 @@ interface PdfViewerProps {
  * par une page de gauche, comme 2–3, 4–5… dans un livre ouvert.
  */
 function flipBaseFor(c: number) {
-  if (c < FLIP_WINDOW - 3) return 0;
-  let b = c - 3;
+  if (c < FLIP_WINDOW - 4) return 0;
+  let b = c - FLIP_BACK;
   if (b % 2 === 0) b -= 1;
   return Math.max(1, b);
 }
@@ -172,7 +179,7 @@ const FlipPage = memo(
         <div className="rd-page relative overflow-hidden bg-white" style={{ width: w, height: h }}>
           {n === 0 ? null : src ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={src} alt={alt} draggable={false} style={{ width: w, height: h, display: "block" }} />
+            <img src={src} alt={alt} draggable={false} decoding="async" style={{ width: w, height: h, display: "block" }} />
           ) : (
             <div className="flex h-full items-center justify-center text-[#c9bfae]">
               <Loader2 className="h-5 w-5 animate-spin" />
@@ -411,6 +418,20 @@ export function PdfViewer({
   const flipBaseRef = useRef(0);
   flipBaseRef.current = flipBase;
   const flippingRef = useRef(false); // animation en cours : on ne rend rien
+  // Livre en reconstruction (fenêtre recentrée) : un appui pendant ce temps est gardé et
+  // joué dès que le nouveau livre est prêt, au lieu d'être perdu
+  const rebuildingRef = useRef(false);
+  const pendingFlipRef = useRef<"next" | "prev" | null>(null);
+  const markRebuilding = () => {
+    rebuildingRef.current = true;
+    // Sécurité : si le nouveau livre ne signale pas qu'il est prêt, on n'attend pas plus
+    setTimeout(() => {
+      if (!rebuildingRef.current) return;
+      rebuildingRef.current = false;
+      runPendingFlipRef.current();
+    }, 1500);
+  };
+  const runPendingFlipRef = useRef<() => void>(() => {});
   const [store] = useState(createImageStore);
   const [hint, setHint] = useState(false);
 
@@ -515,10 +536,53 @@ export function PdfViewer({
       const local = flipCurRef.current - base;
       if ((local < 2 && base > 0) || (local > len - 4 && base + len < slotsRef.current)) {
         const next = flipBaseFor(flipCurRef.current);
-        if (next !== base) setFlipBase(next);
+        if (next !== base) {
+          markRebuilding();
+          setFlipBase(next);
+          return;
+        }
+      }
+      runPendingFlip();
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [pump]
+  );
+  /** Joue l'appui gardé pendant une animation ou une reconstruction du livre. */
+  const runPendingFlip = useCallback(() => {
+    const dir = pendingFlipRef.current;
+    if (!dir) return;
+    const pf = flipRef.current?.pageFlip();
+    if (!pf || flippingRef.current || rebuildingRef.current) return;
+    pendingFlipRef.current = null;
+    try {
+      if (dir === "next") pf.flipNext();
+      else pf.flipPrev();
+    } catch {
+      /* ignore */
+    }
+  }, []);
+  runPendingFlipRef.current = runPendingFlip;
+  // Nouveau livre prêt (après un recentrage) : on rejoue l'appui en attente
+  const onFlipInit = useCallback(() => {
+    rebuildingRef.current = false;
+    requestAnimationFrame(() => runPendingFlip());
+  }, [runPendingFlip]);
+  /** Tourne la page du livre animé, ou garde l'appui si le livre est occupé. */
+  const flipTurn = useCallback(
+    (dir: "next" | "prev") => {
+      const pf = flipRef.current?.pageFlip();
+      if (!pf || flippingRef.current || rebuildingRef.current) {
+        pendingFlipRef.current = dir;
+        return;
+      }
+      try {
+        if (dir === "next") pf.flipNext();
+        else pf.flipPrev();
+      } catch {
+        /* ignore */
       }
     },
-    [pump]
+    []
   );
 
   // Pages de la fenêtre : ne changent qu'avec la fenêtre ou la taille, jamais à chaque page
@@ -622,8 +686,11 @@ export function PdfViewer({
         const c = Math.max(0, slotOf(target));
         flipCurRef.current = c;
         const base = flipBaseFor(c);
-        if (base !== flipBaseRef.current) setFlipBase(base);
-        else {
+        pendingFlipRef.current = null;
+        if (base !== flipBaseRef.current) {
+          markRebuilding();
+          setFlipBase(base);
+        } else {
           try {
             flipRef.current?.pageFlip().turnToPage(c - base);
           } catch {
@@ -648,20 +715,25 @@ export function PdfViewer({
   );
 
   const curRow = rows.length ? rows[Math.min(rows.length - 1, rowOf(pageNumber))] : [pageNumber];
+  // Modes paginés : rangée affichée + rangées voisines dessinées à l'avance (cachées)
+  const nearRows = useMemo(() => {
+    if (!rows.length) return [] as { n: number; shown: boolean }[];
+    const r = Math.min(rows.length - 1, rowOf(pageNumber));
+    const out: { n: number; shown: boolean }[] = [];
+    for (const rr of [r - 1, r, r + 1]) {
+      if (rr < 0 || rr >= rows.length) continue;
+      for (const n of rows[rr]) out.push({ n, shown: rr === r });
+    }
+    return out;
+  }, [rows, rowOf, pageNumber]);
   const goPrev = useCallback(() => {
     if (flip) {
-      try {
-        const pf = flipRef.current?.pageFlip();
-        if (rtl) pf?.flipNext();
-        else pf?.flipPrev();
-      } catch {
-        /* ignore */
-      }
+      flipTurn(rtl ? "next" : "prev");
       return;
     }
     const r = rowOf(pageNumber);
     goTo(r > 0 ? rows[r - 1][0] : 1);
-  }, [flip, rtl, rowOf, pageNumber, rows, goTo]);
+  }, [flip, rtl, rowOf, pageNumber, rows, goTo, flipTurn]);
   const goNext = useCallback(() => {
     if (flip) {
       // Dernière page déjà visible : fin du livre
@@ -670,19 +742,13 @@ export function PdfViewer({
         setEndOpen(true);
         return;
       }
-      try {
-        const pf = flipRef.current?.pageFlip();
-        if (rtl) pf?.flipPrev();
-        else pf?.flipNext();
-      } catch {
-        /* ignore */
-      }
+      flipTurn(rtl ? "prev" : "next");
       return;
     }
     const r = rowOf(pageNumber);
     if (r + 1 < rows.length) goTo(rows[r + 1][0]);
     else if (paged && rows.length) setEndOpen(true);
-  }, [flip, rtl, rowOf, pageNumber, rows, goTo, paged, pagesAtSlot]);
+  }, [flip, rtl, rowOf, pageNumber, rows, goTo, paged, pagesAtSlot, flipTurn]);
   // Gauche / droite à l'écran : sens du livre
   const goLeft = rtl ? goNext : goPrev;
   const goRight = rtl ? goPrev : goNext;
@@ -1285,17 +1351,26 @@ export function PdfViewer({
                   style={FLIP_STYLE}
                   onFlip={onFlip}
                   onChangeState={onFlipState}
+                  onInit={onFlipInit}
                 >
                   {flipPages}
                 </FlipBook>
               </div>
             </div>
           ) : paged && area.w > 0 && rows.length > 0 ? (
-            // Une page / deux pages : seules les pages affichées sont dessinées
-            <div className="flex min-h-full min-w-full">
+            // Une page / deux pages : les pages affichées, plus celles d'avant et d'après
+            // dessinées en coulisse (cachées) : en tournant la page, elles sont déjà prêtes
+            // au lieu d'une page blanche le temps du dessin.
+            <div className="relative flex min-h-full min-w-full">
               <div className={`m-auto flex items-start ${rtl ? "flex-row-reverse" : ""}`} style={{ gap }}>
-                {curRow.map((n) => (
-                  <Page key={`p-${n}-${pageWidth}`} pageNumber={n} {...pageProps} />
+                {nearRows.map(({ n, shown: visible }) => (
+                  <div
+                    key={`w-${n}-${pageWidth}`}
+                    aria-hidden={visible ? undefined : true}
+                    style={visible ? undefined : HIDDEN_PAGE}
+                  >
+                    <Page pageNumber={n} {...pageProps} />
+                  </div>
                 ))}
               </div>
             </div>
