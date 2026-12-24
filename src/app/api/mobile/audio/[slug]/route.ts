@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import prisma from "@/lib/db";
+import prisma, { bySlug } from "@/lib/db";
 import { detailSelect, serializeBook, bad } from "@/lib/mobile";
 import { parseAudioTracks } from "@/lib/books";
 
@@ -9,8 +9,8 @@ export const dynamic = "force-dynamic";
 // Pistes d'un livre audio (URL Internet Archive, lues en streaming par l'app).
 export async function GET(_req: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const b = await prisma.book.findUnique({
-    where: { slug },
+  const b = await prisma.book.findFirst({
+    where: bySlug(slug),
     select: { ...detailSelect, isPublished: true, audioTracks: true, audioDuration: true },
   });
   if (!b || !b.isPublished) return bad("Livre introuvable", 404);

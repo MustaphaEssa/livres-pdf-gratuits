@@ -18,6 +18,7 @@ interface CategoryOption {
 
 interface FormState {
   title: string;
+  shortTitle: string;
   slug: string;
   author: string;
   description: string;
@@ -65,6 +66,7 @@ export default function EditBookPage() {
         const { book } = await res.json();
         setForm({
           title: book.title ?? "",
+          shortTitle: book.shortTitle ?? "",
           slug: book.slug ?? "",
           author: book.author ?? "",
           description: book.description ?? "",
@@ -121,6 +123,7 @@ export default function EditBookPage() {
         // Envoi multipart (nouvelle couverture + métadonnées)
         const body = new FormData();
         body.append("title", form.title);
+        body.append("shortTitle", form.shortTitle);
         body.append("slug", form.slug);
         body.append("author", form.author);
         body.append("description", form.description);
@@ -201,6 +204,11 @@ export default function EditBookPage() {
                     onChange={(e) => update({ title: e.target.value })}
                     required
                   />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium mb-1">Titre court (facultatif)</label>
+                  <Input value={form.shortTitle} onChange={(e) => update({ shortTitle: e.target.value })} />
+                  <p className="text-xs text-slate-500 mt-1">Affiché à la place du titre complet sur le site et dans Google.</p>
                 </div>
                 <div>
                   <label className="block text-sm font-medium mb-1">{t.admin.fSlug} *</label>

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth-server";
-import prisma from "@/lib/db";
+import { adminPrisma as prisma } from "@/lib/db";
 import type { Device } from "@/lib/device";
 import { buildSeries, isoDay, periodFrom, seriesTotal, toShares } from "@/lib/stats";
 import type { ReaderStats } from "@/lib/stats-types";

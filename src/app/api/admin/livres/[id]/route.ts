@@ -57,7 +57,7 @@ export async function PATCH(
     }
     // Champs texte
     for (const key of [
-      "title", "author", "slug", "description", "seoTitle", "seoDescription", "language",
+      "title", "shortTitle", "author", "slug", "description", "seoTitle", "seoDescription", "language",
       "isbn", "publisher", "publishedYear", "pageCount", "categorySlug",
     ]) {
       const v = form.get(key);
@@ -94,6 +94,7 @@ export async function PATCH(
   const data: UpdateBookInput = {};
   if (newCoverUrl) data.coverImage = newCoverUrl;
   if (typeof body.title === "string") data.title = body.title.trim();
+  if (typeof body.shortTitle === "string") data.shortTitle = body.shortTitle.trim() || null;
   if (typeof body.author === "string") data.author = body.author.trim();
   if (typeof body.description === "string")
     data.description = body.description || null;

@@ -86,7 +86,7 @@ export interface PublicMessages {
     downloadPdf: string; listen: string; about: string; listenOnline: string; theAuthor: string; allTheirBooks: string;
     sameAuthor: string; moreOf: string; reviews: string; readOrDownload: string; publicDomainNotice: string;
     openReader: string; pdfOffline: string; epubDevice: string; epubIdeal: string; downloadEpub: string;
-    sendKindle: string; problem: string; contactUs: string; report: string; dmcaPolicy: string; facts: string;
+    sendKindle: string; problem: string; contactUs: string; report: string; edition: string; dmcaPolicy: string; facts: string;
     title: string; author: string; genre: string; publication: string; formats: string; license: string;
     similar: string; reportSubject: string; reportBody: string;
     favAdd: string; favIn: string; favReason: string; favReasonGeneric: string;

@@ -13,7 +13,7 @@
  * Mode test, sans identifiants ni publication : SOCIAL_DRY_RUN=1
  * Essai TikTok avec les images (2 FR, 1 EN) : ajouter SOCIAL_DRY_DIR=<dossier>
  */
-import { PrismaClient } from "@prisma/client";
+import { prisma } from "../src/lib/db"; // titres courts quand ils existent
 import { readFile, writeFile } from "fs/promises";
 import path from "path";
 import { formatAuthorName } from "../src/lib/utils";
@@ -23,7 +23,6 @@ import { pageDescription } from "../src/lib/book-description";
 import { KNOWN_AUTHORS, TIKTOK_WEIGHT, cleanTitle, renderSlide, slideCount, tiktokCaption, tiktokEligible, type TikTokBook, type TikTokLang } from "../src/lib/tiktok";
 import { accessToken, hasTokens, OAUTH_VARS } from "./social/oauth";
 
-const prisma = new PrismaClient();
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://livrespdfgratuits.com";
 const SITE_NAME = new URL(SITE_URL).host;
 const DRY_RUN = process.env.SOCIAL_DRY_RUN === "1";

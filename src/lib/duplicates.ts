@@ -1,5 +1,5 @@
 import "server-only";
-import prisma from "@/lib/db";
+import { adminPrisma as prisma } from "@/lib/db";
 import { matchKey, titleKey, authorKey } from "@/lib/text-key";
 
 /**

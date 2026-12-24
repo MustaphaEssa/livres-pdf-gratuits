@@ -44,6 +44,7 @@ export default function AddBookPage() {
 
   const [formData, setFormData] = useState({
     title: "",
+    shortTitle: "",
     author: "",
     slug: "",
     description: "",
@@ -121,6 +122,7 @@ export default function AddBookPage() {
     try {
       const body = new FormData();
       body.append("title", formData.title);
+      body.append("shortTitle", formData.shortTitle);
       body.append("author", formData.author);
       body.append("slug", formData.slug);
       body.append("description", formData.description);
@@ -323,6 +325,16 @@ export default function AddBookPage() {
                         onChange={(e) => setFormData({ ...formData, title: e.target.value })}
                         placeholder={t.admin.fTitlePh}
                         required
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+                        Titre court (facultatif)
+                      </label>
+                      <Input
+                        value={formData.shortTitle}
+                        onChange={(e) => setFormData({ ...formData, shortTitle: e.target.value })}
                       />
                     </div>
 

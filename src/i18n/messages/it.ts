@@ -112,7 +112,7 @@ export const it: DeepPartial<PublicMessages> = {
     publicDomainNotice: "Questo libro è di pubblico dominio: puoi leggerlo, scaricarlo e condividerlo liberamente.",
     openReader: "Apri il lettore", pdfOffline: "Leggibile offline su tutti i tuoi dispositivi.", epubDevice: "e-reader / mobile",
     epubIdeal: "Ideale per e-reader, Kindle e smartphone.", downloadEpub: "Scarica l'EPUB", sendKindle: "Invia a Kindle",
-    problem: "Problemi ad aprire il file?", contactUs: "Contattaci", report: "Segnala questo libro", dmcaPolicy: "(politica DMCA)",
+    problem: "Problemi ad aprire il file?", contactUs: "Contattaci", report: "Segnala questo libro", edition: "Edizione", dmcaPolicy: "(politica DMCA)",
     facts: "Scheda del libro", title: "Titolo", author: "Autore", genre: "Genere", publication: "Pubblicazione", formats: "Formati",
     license: "Licenza", similar: "Libri simili", reportSubject: "Segnalazione: {title}",
     reportBody: "Buongiorno,\n\nvorrei segnalare questo libro:\n{title}\n{url}\n\nMotivo della segnalazione:\n",

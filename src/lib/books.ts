@@ -1,6 +1,6 @@
 import { Prisma } from "@prisma/client";
 import { accentInsensitiveIds } from "@/lib/accent-search";
-import prisma from "@/lib/db";
+import prisma, { adminPrisma, bySlug } from "@/lib/db";
 import { slugify } from "@/lib/utils";
 import { isLowValueBook } from "@/lib/book-quality";
 import { isGenericAuthor } from "@/i18n/format";
@@ -34,7 +34,10 @@ const bookWithCategories = Prisma.validator<Prisma.BookDefaultArgs>()({
   },
 });
 
-export type BookWithCategories = Prisma.BookGetPayload<typeof bookWithCategories>;
+export type BookWithCategories = Prisma.BookGetPayload<typeof bookWithCategories> & {
+  /** Titre complet, présent sur les lectures publiques (voir lib/db) */
+  fullTitle?: string;
+};
 
 function orderByFor(sort: SortOption): Prisma.BookOrderByWithRelationInput {
   switch (sort) {
@@ -352,10 +355,12 @@ async function getAuthorsWithCountsRaw(): Promise<
 export async function getBookBySlug(
   slug: string
 ): Promise<BookWithCategories | null> {
-  return prisma.book.findUnique({
+  const book = await prisma.book.findUnique({
     where: { slug, isPublished: true },
     include: bookWithCategories.include,
   });
+  // Ancienne adresse : la page redirige vers book.slug
+  return book ?? prisma.book.findFirst({ where: { oldSlugs: { has: slug }, isPublished: true }, include: bookWithCategories.include });
 }
 
 // Catégories avec le nombre de livres publiés dans chacune
@@ -460,6 +465,7 @@ export function parseAudioTracks(raw: string | null | undefined): AudioTrackItem
 export interface CreateBookInput {
   slug: string;
   title: string;
+  shortTitle?: string | null;
   author: string;
   description?: string | null;
   pdfUrl: string;
@@ -484,7 +490,7 @@ export async function createBook(
 
   let categoryConnect: Prisma.BookCategoryCreateNestedManyWithoutBookInput | undefined;
   if (categorySlug) {
-    const category = await prisma.category.findUnique({
+    const category = await adminPrisma.category.findUnique({
       where: { slug: categorySlug },
     });
     if (category) {
@@ -492,7 +498,7 @@ export async function createBook(
     }
   }
 
-  return prisma.book.create({
+  return adminPrisma.book.create({
     data: {
       ...data,
       authorSlug: data.author ? slugify(data.author) : null,
@@ -506,13 +512,14 @@ export async function createBook(
 // Vérifie si un slug de livre est déjà pris (optionnellement en excluant un id)
 export async function slugExists(slug: string, exceptId?: string): Promise<boolean> {
   const count = await prisma.book.count({
-    where: { slug, ...(exceptId ? { id: { not: exceptId } } : {}) },
+    where: { ...bySlug(slug), ...(exceptId ? { id: { not: exceptId } } : {}) },
   });
   return count > 0;
 }
 
 export interface UpdateBookInput {
   title?: string;
+  shortTitle?: string | null;
   author?: string;
   slug?: string;
   description?: string | null;
@@ -544,18 +551,18 @@ export async function updateBook(
 
   // Remplace la catégorie si fournie
   if (categorySlug !== undefined) {
-    const category = await prisma.category.findUnique({
+    const category = await adminPrisma.category.findUnique({
       where: { slug: categorySlug },
     });
-    await prisma.bookCategory.deleteMany({ where: { bookId: id } });
+    await adminPrisma.bookCategory.deleteMany({ where: { bookId: id } });
     if (category) {
-      await prisma.bookCategory.create({
+      await adminPrisma.bookCategory.create({
         data: { bookId: id, categoryId: category.id },
       });
     }
   }
 
-  return prisma.book.update({
+  return adminPrisma.book.update({
     where: { id },
     data: dataWithAuthorSlug,
     include: bookWithCategories.include,
@@ -582,7 +589,7 @@ export async function recomputeBookRating(bookId: string): Promise<void> {
 export async function getBookById(
   id: string
 ): Promise<BookWithCategories | null> {
-  return prisma.book.findUnique({
+  return adminPrisma.book.findUnique({
     where: { id },
     include: bookWithCategories.include,
   });
@@ -590,12 +597,12 @@ export async function getBookById(
 
 // Supprime un livre
 export async function deleteBook(id: string): Promise<BookWithCategories | null> {
-  const book = await prisma.book.findUnique({
+  const book = await adminPrisma.book.findUnique({
     where: { id },
     include: bookWithCategories.include,
   });
   if (!book) return null;
-  await prisma.book.delete({ where: { id } });
+  await adminPrisma.book.delete({ where: { id } });
   return book;
 }
 

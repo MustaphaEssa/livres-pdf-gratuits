@@ -2,7 +2,7 @@ import { jsonLdString } from "@/components/seo/json-ld";
 import { ipFromHeaders } from "@/lib/rate-limit";
 import { languageLabel } from "@/lib/languages";
 import Link from "@/i18n/navigation";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import DesignHeader from "@/components/design/header";
 import DesignFooter from "@/components/design/footer";
 import MobileTabbar from "@/components/design/mobile-tabbar";
@@ -130,6 +130,8 @@ export default async function BookPage({ params }: BookPageProps) {
   const { slug } = await params;
   const book = await getBookBySlug(slug);
   if (!book) notFound();
+  // Ancienne adresse → nouvelle, dans la même langue
+  if (book.slug !== slug) permanentRedirect(localizePath((await getServerI18n()).locale, `/livre/${book.slug}`));
 
   const bookMediaType = book.mediaType === "AUDIO" ? "AUDIO" : "PDF";
   const [hdrs, { locale, t }, suggestions, rawAuthorProfile, settings, session] =
@@ -310,6 +312,11 @@ export default async function BookPage({ params }: BookPageProps) {
                 {hasAudio && <span className="badge badge-audio-tag">{t.common.audio}</span>}
               </div>
               <h1 dir="auto">{book.title}</h1>
+              {book.fullTitle && book.fullTitle !== book.title && (
+                <p className="small-note" dir="auto">
+                  {t.book.edition} : {book.fullTitle}
+                </p>
+              )}
               <div className="byline">
                 <span>{t.book.by}</span>
                 <Link

@@ -112,7 +112,7 @@ export const ja: DeepPartial<PublicMessages> = {
     publicDomainNotice: "この本はパブリックドメインです。自由に読み、ダウンロードし、共有できます。",
     openReader: "リーダーを開く", pdfOffline: "すべての端末でオフラインで読めます。", epubDevice: "電子書籍リーダー / スマホ",
     epubIdeal: "電子書籍リーダー、Kindle、スマートフォンに最適。", downloadEpub: "EPUB をダウンロード", sendKindle: "Kindle に送る",
-    problem: "ファイルが開けませんか？", contactUs: "お問い合わせ", report: "この本を報告", dmcaPolicy: "（DMCA ポリシー）",
+    problem: "ファイルが開けませんか？", contactUs: "お問い合わせ", report: "この本を報告", edition: "版", dmcaPolicy: "（DMCA ポリシー）",
     facts: "書誌情報", title: "タイトル", author: "著者", genre: "ジャンル", publication: "刊行", formats: "形式",
     license: "ライセンス", similar: "似ている本", reportSubject: "報告：{title}",
     reportBody: "こんにちは。\n\nこの本について報告します：\n{title}\n{url}\n\n報告の理由：\n",

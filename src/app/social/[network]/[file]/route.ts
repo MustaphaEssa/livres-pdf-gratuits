@@ -2,7 +2,7 @@ import { readFile } from "fs/promises";
 import path from "path";
 import { NextResponse } from "next/server";
 import sharp from "sharp";
-import prisma from "@/lib/db";
+import prisma, { bySlug } from "@/lib/db";
 import { formatAuthorName } from "@/lib/utils";
 import { pinFormats, shortAuthor } from "@/lib/social-text";
 import { renderSlide, slideCount } from "@/lib/tiktok";
@@ -64,7 +64,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ netw
   const size = Object.hasOwn(FORMATS, network) ? FORMATS[network] : null;
   if (!size || !file.endsWith(".jpg")) return notFound();
   const book = await prisma.book.findFirst({
-    where: { slug: file.slice(0, -4), isPublished: true },
+    where: { ...bySlug(file.slice(0, -4)), isPublished: true },
     select: {
       coverImage: true, author: true, language: true, pdfUrl: true, epubUrl: true,
       slug: true, title: true, description: true, descriptionSource: true,

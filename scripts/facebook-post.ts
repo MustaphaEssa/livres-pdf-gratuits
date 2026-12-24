@@ -21,13 +21,12 @@
  *
  * Lancer : ./node_modules/.bin/tsx scripts/facebook-post.ts
  */
-import { PrismaClient } from "@prisma/client";
+import { prisma } from "../src/lib/db"; // titres courts quand ils existent
 import { formatAuthorName } from "../src/lib/utils";
 import { pageDescription } from "../src/lib/book-description";
 import { localizePath } from "../src/i18n/config";
 import { bookCaption, FB_LANGS, type FbLang } from "../src/lib/facebook-text";
 
-const prisma = new PrismaClient();
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://livrespdfgratuits.com";
 const PAGE_ID = process.env.FACEBOOK_PAGE_ID;
 const TOKEN = process.env.FACEBOOK_PAGE_TOKEN;

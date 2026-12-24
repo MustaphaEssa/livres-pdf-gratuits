@@ -40,6 +40,10 @@ model Book {
   id            String   @id @default(cuid())
   slug          String   @unique
   title         String
+  // Titre court affiché à la place du titre complet (scripts/short-titles.ts ou admin)
+  shortTitle    String?
+  // Anciennes adresses après un changement de slug : redirigées vers la nouvelle
+  oldSlugs      String[] @default([])
   author        String
   authorSlug    String?  // pour les pages/liens par auteur
   description   String?

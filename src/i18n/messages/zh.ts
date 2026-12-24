@@ -108,7 +108,7 @@ export const zh: DeepPartial<PublicMessages> = {
     publicDomainNotice: "本书属于公版作品：你可以自由阅读、下载和分享。",
     openReader: "打开阅读器", pdfOffline: "可在所有设备上离线阅读。", epubDevice: "电子阅读器 / 手机",
     epubIdeal: "适合电子阅读器、Kindle 和手机。", downloadEpub: "下载 EPUB", sendKindle: "发送到 Kindle",
-    problem: "无法打开文件？", contactUs: "联系我们", report: "举报此书", dmcaPolicy: "（DMCA 政策）",
+    problem: "无法打开文件？", contactUs: "联系我们", report: "举报此书", edition: "版本", dmcaPolicy: "（DMCA 政策）",
     facts: "图书信息", title: "书名", author: "作者", genre: "类型", publication: "出版", formats: "格式",
     license: "许可", similar: "类似图书", reportSubject: "举报：{title}",
     reportBody: "您好：\n\n我想举报这本书：\n{title}\n{url}\n\n举报原因：\n",

@@ -1,7 +1,7 @@
 import "server-only";
 import { writeFile, mkdir, readFile, stat } from "fs/promises";
 import path from "path";
-import prisma from "@/lib/db";
+import { adminPrisma as prisma } from "@/lib/db";
 import { epubCover } from "@/lib/epub-cover";
 import { slugify, bookSlug } from "@/lib/utils";
 import { titleKey } from "@/lib/text-key";

@@ -61,6 +61,7 @@ export async function sitemapEntries(): Promise<Entry[]> {
           updatedAt: true,
           language: true,
           title: true,
+          fullTitle: true,
           descriptionSource: true,
           popularity: true,
           popularityData: true,

@@ -33,9 +33,11 @@ export interface QualityFields {
   popularity?: number | null;
   popularityData?: unknown;
   downloadCount?: number | null;
+  fullTitle?: string;
 }
 
 export function isLowValueBook(b: QualityFields): boolean {
   if (/^(http|editorial)/.test(b.descriptionSource ?? "")) return false;
-  return NON_BOOK.some((re) => re.test(b.title));
+  // Sur le titre complet : le titre court peut avoir perdu « catalogue », « bulletin »…
+  return NON_BOOK.some((re) => re.test(b.fullTitle ?? b.title));
 }

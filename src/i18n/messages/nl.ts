@@ -112,7 +112,7 @@ export const nl: DeepPartial<PublicMessages> = {
     publicDomainNotice: "Dit boek behoort tot het publieke domein: je mag het vrij lezen, downloaden en delen.",
     openReader: "Lezer openen", pdfOffline: "Offline leesbaar op al je apparaten.", epubDevice: "e-reader / mobiel",
     epubIdeal: "Ideaal voor e-readers, Kindle en telefoons.", downloadEpub: "EPUB downloaden", sendKindle: "Naar Kindle sturen",
-    problem: "Problemen met het openen van het bestand?", contactUs: "Neem contact op", report: "Dit boek melden", dmcaPolicy: "(DMCA-beleid)",
+    problem: "Problemen met het openen van het bestand?", contactUs: "Neem contact op", report: "Dit boek melden", edition: "Uitgave", dmcaPolicy: "(DMCA-beleid)",
     facts: "Boekgegevens", title: "Titel", author: "Auteur", genre: "Genre", publication: "Publicatie", formats: "Formaten",
     license: "Licentie", similar: "Vergelijkbare boeken", reportSubject: "Melding: {title}",
     reportBody: "Hallo,\n\nIk wil dit boek melden:\n{title}\n{url}\n\nReden van de melding:\n",

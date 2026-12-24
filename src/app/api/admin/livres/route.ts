@@ -4,7 +4,7 @@ import { createBook, slugExists } from "@/lib/books";
 import { saveUpload, getPdfPageCount } from "@/lib/uploads-server";
 import { slugify } from "@/lib/utils";
 import { isLangCode } from "@/lib/languages";
-import prisma from "@/lib/db";
+import { adminPrisma as prisma } from "@/lib/db";
 import type { Prisma } from "@prisma/client";
 
 export const runtime = "nodejs";
@@ -196,6 +196,7 @@ export async function POST(request: Request) {
     const book = await createBook({
       slug,
       title,
+      shortTitle: String(form.get("shortTitle") || "").trim() || null,
       author,
       description: String(form.get("description") || "") || null,
       pdfUrl: savedPdf.url,

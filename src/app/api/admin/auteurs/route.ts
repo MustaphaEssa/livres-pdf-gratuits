@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth-server";
-import prisma from "@/lib/db";
+import { adminPrisma as prisma } from "@/lib/db";
 import { formatAuthorName, slugify } from "@/lib/utils";
 import { upsertAuthorProfile } from "@/lib/import-archive";
 

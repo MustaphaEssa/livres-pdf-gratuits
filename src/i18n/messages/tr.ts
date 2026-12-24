@@ -111,7 +111,7 @@ export const tr: DeepPartial<PublicMessages> = {
     publicDomainNotice: "Bu kitap kamu malıdır: özgürce okuyabilir, indirebilir ve paylaşabilirsiniz.",
     openReader: "Okuyucuyu aç", pdfOffline: "Tüm cihazlarınızda çevrimdışı okunabilir.", epubDevice: "e-okuyucu / mobil",
     epubIdeal: "E-okuyucular, Kindle ve telefonlar için ideal.", downloadEpub: "EPUB indir", sendKindle: "Kindle'a gönder",
-    problem: "Dosyayı açmakta sorun mu yaşıyorsunuz?", contactUs: "Bize yazın", report: "Bu kitabı bildir", dmcaPolicy: "(DMCA politikası)",
+    problem: "Dosyayı açmakta sorun mu yaşıyorsunuz?", contactUs: "Bize yazın", report: "Bu kitabı bildir", edition: "Baskı", dmcaPolicy: "(DMCA politikası)",
     facts: "Kitap bilgileri", title: "Başlık", author: "Yazar", genre: "Tür", publication: "Yayın yılı", formats: "Biçimler",
     license: "Lisans", similar: "Benzer kitaplar", reportSubject: "Bildirim: {title}",
     reportBody: "Merhaba,\n\nBu kitabı bildirmek istiyorum:\n{title}\n{url}\n\nBildirim nedeni:\n",

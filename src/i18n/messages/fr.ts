@@ -123,7 +123,7 @@ export const fr: PublicMessages = {
     openReader: "Ouvrir le lecteur", pdfOffline: "Lisible hors ligne sur tous vos appareils.", epubDevice: "liseuse / mobile",
     epubIdeal: "Idéal pour liseuses, Kindle et téléphones.", downloadEpub: "Télécharger l'EPUB", sendKindle: "Envoyer vers Kindle",
     problem: "Un souci pour ouvrir le fichier ?", contactUs: "Contactez-nous", report: "Signaler ce livre",
-    dmcaPolicy: "(politique DMCA)", facts: "Fiche du livre", title: "Titre", author: "Auteur", genre: "Genre",
+    edition: "Édition", dmcaPolicy: "(politique DMCA)", facts: "Fiche du livre", title: "Titre", author: "Auteur", genre: "Genre",
     publication: "Publication", formats: "Formats", license: "Licence", similar: "Des livres comme celui-ci",
     reportSubject: "Signalement : {title}",
     reportBody: "Bonjour,\n\nJe souhaite signaler ce livre :\n{title}\n{url}\n\nMotif du signalement :\n",

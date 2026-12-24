@@ -120,7 +120,7 @@ export const en: PublicMessages = {
     publicDomainNotice: "This book is in the public domain: you can read, download and share it freely.",
     openReader: "Open the reader", pdfOffline: "Readable offline on all your devices.", epubDevice: "e-reader / mobile",
     epubIdeal: "Ideal for e-readers, Kindle and phones.", downloadEpub: "Download EPUB", sendKindle: "Send to Kindle",
-    problem: "Trouble opening the file?", contactUs: "Contact us", report: "Report this book", dmcaPolicy: "(DMCA policy)",
+    problem: "Trouble opening the file?", contactUs: "Contact us", report: "Report this book", edition: "Edition", dmcaPolicy: "(DMCA policy)",
     facts: "Book details", title: "Title", author: "Author", genre: "Genre", publication: "Published", formats: "Formats",
     license: "Licence", similar: "Books like this one", reportSubject: "Report: {title}",
     reportBody: "Hello,\n\nI would like to report this book:\n{title}\n{url}\n\nReason:\n",

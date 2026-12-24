@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import prisma from "@/lib/db";
+import prisma, { bySlug } from "@/lib/db";
 import { deviceFromUA } from "@/lib/device";
 import { recordView } from "@/lib/stats";
 import {
@@ -21,7 +21,7 @@ export async function GET(
 ) {
   const { slug } = await params;
   const book = await prisma.book.findFirst({
-    where: { AND: [readableWhere, { slug }] },
+    where: { AND: [readableWhere, bySlug(slug)] },
     select: detailSelect,
   });
   if (!book) return bad("Livre introuvable", 404);

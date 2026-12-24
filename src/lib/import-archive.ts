@@ -3,7 +3,7 @@ import { Prisma } from "@prisma/client";
 import { fetchAuthorProfile, fetchBioTranslations } from "@/lib/author-bios";
 import { writeFile, mkdir, statfs } from "fs/promises";
 import path from "path";
-import prisma from "@/lib/db";
+import { adminPrisma as prisma } from "@/lib/db";
 import { slugify, bookSlug } from "@/lib/utils";
 import { titleKey } from "@/lib/text-key";
 

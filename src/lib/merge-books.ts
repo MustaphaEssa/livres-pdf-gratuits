@@ -1,7 +1,7 @@
 import "server-only";
 import { unlink } from "fs/promises";
 import path from "path";
-import prisma from "@/lib/db";
+import { adminPrisma as prisma } from "@/lib/db";
 import { titleKey, authorKey } from "@/lib/text-key";
 
 /**

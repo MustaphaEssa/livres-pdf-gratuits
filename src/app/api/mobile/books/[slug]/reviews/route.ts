@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import prisma from "@/lib/db";
+import prisma, { bySlug } from "@/lib/db";
 import { bad, getMobileUser, readableWhere } from "@/lib/mobile";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 
@@ -33,7 +33,7 @@ export async function POST(
 
   const { slug } = await params;
   const book = await prisma.book.findFirst({
-    where: { AND: [readableWhere, { slug }] },
+    where: { AND: [readableWhere, bySlug(slug)] },
     select: { id: true },
   });
   if (!book) return bad("Livre introuvable", 404);

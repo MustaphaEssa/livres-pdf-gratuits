@@ -117,7 +117,7 @@ export const ru: DeepPartial<PublicMessages> = {
     publicDomainNotice: "Эта книга находится в общественном достоянии: её можно свободно читать, скачивать и распространять.",
     openReader: "Открыть читалку", pdfOffline: "Читается офлайн на любых устройствах.", epubDevice: "электронная книга / телефон",
     epubIdeal: "Идеально для электронных книг, Kindle и телефонов.", downloadEpub: "Скачать EPUB", sendKindle: "Отправить на Kindle",
-    problem: "Не открывается файл?", contactUs: "Напишите нам", report: "Пожаловаться на книгу", dmcaPolicy: "(политика DMCA)",
+    problem: "Не открывается файл?", contactUs: "Напишите нам", report: "Пожаловаться на книгу", edition: "Издание", dmcaPolicy: "(политика DMCA)",
     facts: "О книге", title: "Название", author: "Автор", genre: "Жанр", publication: "Год издания", formats: "Форматы",
     license: "Лицензия", similar: "Похожие книги", reportSubject: "Жалоба: {title}",
     reportBody: "Здравствуйте!\n\nХочу пожаловаться на эту книгу:\n{title}\n{url}\n\nПричина:\n",

@@ -112,7 +112,7 @@ export const de: DeepPartial<PublicMessages> = {
     publicDomainNotice: "Dieses Buch ist gemeinfrei: Sie dürfen es frei lesen, herunterladen und teilen.",
     openReader: "Reader öffnen", pdfOffline: "Offline lesbar auf all Ihren Geräten.", epubDevice: "E-Reader / Handy",
     epubIdeal: "Ideal für E-Reader, Kindle und Smartphones.", downloadEpub: "EPUB herunterladen", sendKindle: "An Kindle senden",
-    problem: "Probleme beim Öffnen der Datei?", contactUs: "Kontaktieren Sie uns", report: "Dieses Buch melden", dmcaPolicy: "(DMCA-Richtlinie)",
+    problem: "Probleme beim Öffnen der Datei?", contactUs: "Kontaktieren Sie uns", report: "Dieses Buch melden", edition: "Ausgabe", dmcaPolicy: "(DMCA-Richtlinie)",
     facts: "Buchdetails", title: "Titel", author: "Autor", genre: "Genre", publication: "Erscheinungsjahr", formats: "Formate",
     license: "Lizenz", similar: "Ähnliche Bücher", reportSubject: "Meldung: {title}",
     reportBody: "Hallo,\n\nich möchte dieses Buch melden:\n{title}\n{url}\n\nGrund der Meldung:\n",

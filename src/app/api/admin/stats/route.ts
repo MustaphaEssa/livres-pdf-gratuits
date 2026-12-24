@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth-server";
-import prisma from "@/lib/db";
+import { adminPrisma as prisma } from "@/lib/db";
 import { browserFromUA, deviceFromUA, mobileOsFromUA, osFromUA, type MobileOs } from "@/lib/device";
 import { buildSeries, isoDay, mobileBreakdown, periodFrom, periodTotals, seriesTotal, toShares, type MobileEntry } from "@/lib/stats";
 import type { DashboardStats, FileErrorRow, Metric } from "@/lib/stats-types";

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth-server";
-import prisma from "@/lib/db";
+import { adminPrisma as prisma } from "@/lib/db";
 import { findDuplicateGroups } from "@/lib/duplicates";
 import { deleteBookFiles } from "@/lib/cleanup";
 

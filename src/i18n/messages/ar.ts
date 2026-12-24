@@ -116,7 +116,7 @@ export const ar: DeepPartial<PublicMessages> = {
     publicDomainNotice: "هذا الكتاب ملك عام: يمكنك قراءته وتحميله ومشاركته بحرية.",
     openReader: "فتح القارئ", pdfOffline: "يُقرأ دون اتصال على جميع أجهزتك.", epubDevice: "قارئ إلكتروني / جوال",
     epubIdeal: "مثالي للقارئات الإلكترونية وKindle والهواتف.", downloadEpub: "تحميل EPUB", sendKindle: "إرسال إلى Kindle",
-    problem: "هل تواجه مشكلة في فتح الملف؟", contactUs: "اتصل بنا", report: "الإبلاغ عن هذا الكتاب", dmcaPolicy: "(سياسة DMCA)",
+    problem: "هل تواجه مشكلة في فتح الملف؟", contactUs: "اتصل بنا", report: "الإبلاغ عن هذا الكتاب", edition: "الطبعة", dmcaPolicy: "(سياسة DMCA)",
     facts: "بطاقة الكتاب", title: "العنوان", author: "المؤلف", genre: "النوع", publication: "النشر", formats: "الصيغ",
     license: "الترخيص", similar: "كتب مشابهة", reportSubject: "بلاغ: {title}",
     reportBody: "مرحبًا،\n\nأود الإبلاغ عن هذا الكتاب:\n{title}\n{url}\n\nسبب البلاغ:\n",
