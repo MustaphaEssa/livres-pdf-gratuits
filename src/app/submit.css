@@ -56,7 +56,7 @@
 
   .sb-check { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; cursor: pointer; }
   .sb-check input { width: 20px; height: 20px; margin-top: 2px; flex: none; accent-color: var(--accent); }
-  .sb-trap { position: absolute; left: -10000px; width: 1px; height: 1px; opacity: 0; }
+  .sb-trap { position: absolute; width: 1px; height: 1px; opacity: 0; clip-path: inset(50%); pointer-events: none; }
   .sb-form .btn:disabled { opacity: .6; cursor: progress; }
   .sb-progress { position: relative; height: 34px; border-radius: 10px; overflow: hidden; background: var(--sand); }
   .sb-progress span { position: absolute; inset: 0; background: var(--gold-soft); transform-origin: left; transition: transform .2s linear; }

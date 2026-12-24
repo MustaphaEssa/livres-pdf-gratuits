@@ -1,30 +1,12 @@
-// Textes de la soumission de livres. Page complète en français et en anglais (les autres
-// langues affichent l'anglais) ; le bouton du menu est traduit dans toutes les langues.
+// Textes de la soumission de livres : français et anglais ici, les autres langues
+// dans ./submit-translations.ts.
 
 import type { Locale } from "./config";
+import { INDEXED_LOCALES } from "./seo";
+import * as tr from "./submit-translations";
 
-export const SUBMIT_NAV: Record<Locale, string> = {
-  fr: "Publier un livre",
-  en: "Submit Your Book",
-  es: "Publica tu libro",
-  ar: "انشر كتابك",
-  de: "Buch einreichen",
-  it: "Pubblica il tuo libro",
-  pt: "Publique o seu livro",
-  nl: "Boek insturen",
-  ru: "Опубликовать книгу",
-  tr: "Kitabını gönder",
-  zh: "投稿图书",
-  ja: "本を投稿",
-};
-
-/** Libellé court du bouton dans la barre d'en-tête (le long n'y tient pas). */
-export const SUBMIT_SHORT: Record<Locale, string> = {
-  fr: "Publier", en: "Submit", es: "Publicar", ar: "انشر", de: "Einreichen", it: "Pubblica",
-  pt: "Publicar", nl: "Insturen", ru: "Издать", tr: "Gönder", zh: "投稿", ja: "投稿",
-};
-
-export const SUBMIT_INDEXED: Locale[] = ["fr", "en"];
+/** Mêmes langues référencées que le reste du site. */
+export const SUBMIT_INDEXED = INDEXED_LOCALES;
 
 const en = {
   metaTitle: "Submit Your Book — Publish for Free",
@@ -254,4 +236,8 @@ const fr: typeof en = {
 
 export type SubmitMessages = typeof en;
 
-export const getSubmitMessages = (locale: Locale): SubmitMessages => (locale === "fr" ? fr : en);
+const MESSAGES: Record<Locale, SubmitMessages> = {
+  fr, en, es: tr.es, ar: tr.ar, de: tr.de, it: tr.it, pt: tr.pt, nl: tr.nl, ru: tr.ru, tr: tr.tr, zh: tr.zh, ja: tr.ja,
+};
+
+export const getSubmitMessages = (locale: Locale): SubmitMessages => MESSAGES[locale];

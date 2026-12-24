@@ -160,7 +160,7 @@ export default function SubmissionForm({ m, locale, categories, languages, pdfMa
       ) : (
         <Icon d={I.download} size={26} />
       )}
-      <span>{file ? `${file.name} — ${(file.size / 1048576).toFixed(1)} Mo` : m.drop}</span>
+      <span>{file ? `${file.name} — ${(file.size / 1048576).toFixed(1)} ${locale === "fr" ? "Mo" : "MB"}` : m.drop}</span>
     </label>
   );
 

@@ -7,7 +7,7 @@ import { blogLocaleFor } from "@/i18n/seo";
 import Logo from "./logo";
 import Icon, { I } from "./icon";
 import LangSwitcher from "./lang-switcher";
-import { SUBMIT_NAV, SUBMIT_SHORT } from "@/i18n/submit";
+import { SUBMIT_NAV, SUBMIT_SHORT } from "@/i18n/submit-nav";
 import { MotifStrip } from "./patterns";
 import { useAuth } from "@/components/auth/auth-modal";
 

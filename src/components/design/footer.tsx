@@ -7,7 +7,7 @@ import { blogLocaleFor } from "@/i18n/seo";
 import { useSiteSettings } from "@/components/settings-provider";
 import { socialLinks } from "@/lib/social";
 import Logo from "./logo";
-import { SUBMIT_NAV } from "@/i18n/submit";
+import { SUBMIT_NAV } from "@/i18n/submit-nav";
 
 export default function DesignFooter({
   categories = [],
