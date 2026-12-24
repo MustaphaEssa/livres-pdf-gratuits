@@ -7,6 +7,8 @@ interface Entry {
 }
 
 const store = new Map<string, Entry>();
+const SWEEP_SIZE = 10000;
+let nextSweep = SWEEP_SIZE;
 
 export interface RateLimitResult {
   ok: boolean;
@@ -23,6 +25,11 @@ export function rateLimit(
   const entry = store.get(key);
 
   if (!entry || entry.resetAt <= now) {
+    // Une entrée par visiteur : on retire les périmées pour borner la mémoire
+    if (store.size >= nextSweep) {
+      for (const [k, e] of store) if (e.resetAt <= now) store.delete(k);
+      nextSweep = Math.max(SWEEP_SIZE, store.size * 2);
+    }
     store.set(key, { count: 1, resetAt: now + windowMs });
     return { ok: true, retryAfter: 0, remaining: limit - 1 };
   }

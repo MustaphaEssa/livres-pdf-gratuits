@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ADMIN_SESSION_COOKIE, verifySessionToken } from "@/lib/auth";
+import { pageLimit } from "@/lib/page-limit";
 import {
   DEFAULT_LOCALE,
   LOCALE_COOKIE,
@@ -28,6 +29,9 @@ export async function middleware(request: NextRequest) {
   }
 
   if (pathname.startsWith("/admin")) return adminGuard(request);
+
+  const wait = await pageLimit(request.headers);
+  if (wait !== null) return tooManyPages(wait);
 
   const seg = pathname.split("/")[1] ?? "";
   if (isLocale(seg)) {
@@ -125,6 +129,24 @@ function publicUrl(request: NextRequest): URL {
   return new URL(request.nextUrl.pathname + request.nextUrl.search, publicOrigin(request));
 }
 
+function tooManyPages(seconds: number) {
+  const minutes = Math.ceil(seconds / 60);
+  return new NextResponse(
+    `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>429</title>` +
+      `<body style="font-family:sans-serif;max-width:32em;margin:15vh auto;padding:0 1em">` +
+      `<p>Trop de pages demandées depuis votre connexion. Réessayez dans ${minutes} min.</p>` +
+      `<p lang="en">Too many pages requested from your connection. Please try again in ${minutes} min.</p>`,
+    {
+      status: 429,
+      headers: {
+        "Content-Type": "text/html; charset=utf-8",
+        "Retry-After": String(seconds),
+        "Cache-Control": "private, no-store",
+      },
+    }
+  );
+}
+
 async function adminGuard(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const token = request.cookies.get(ADMIN_SESSION_COOKIE)?.value;
@@ -147,6 +169,8 @@ async function adminGuard(request: NextRequest) {
 }
 
 export const config = {
+  // Node et non Edge : page-limit vérifie les moteurs de recherche par DNS
+  runtime: "nodejs",
   // Toutes les pages, sauf API, fichiers internes Next et fichiers statiques (avec extension).
   // Les routes /uploads et les fichiers SEO (sitemap.xml, robots.txt) sont exclus aussi.
   matcher: ["/((?!api|_next/static|_next/image|uploads|.*\\.[a-zA-Z0-9]+$).*)"],
