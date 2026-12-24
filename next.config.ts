@@ -2,6 +2,22 @@ import type { NextConfig } from "next";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://livrespdfgratuits.com";
 
+// Anciennes fiches « œuvres complètes » : /livre/x et ses versions traduites (/en/book/x, /de/buch/x…)
+// redirigées vers la page de l'auteur.
+const BOOK_SEGMENTS = "book|buch|libro|livro|boek|kitap";
+const LOCALE_PREFIXES = "en|es|ar|de|it|pt|nl|ru|tr|zh|ja";
+function oldCollectedWorks(authorSlug: string, slugs: string[]) {
+  const list = slugs.join("|");
+  return [
+    { source: `/livre/:slug(${list})`, destination: `/auteur/${authorSlug}`, statusCode: 301 as const },
+    {
+      source: `/:locale(${LOCALE_PREFIXES})/:seg(${BOOK_SEGMENTS})/:slug(${list})`,
+      destination: `/auteur/${authorSlug}`,
+      statusCode: 301 as const,
+    },
+  ];
+}
+
 const nextConfig: NextConfig = {
   // Ne pas annoncer la techno du serveur (en-tête « x-powered-by: Next.js »)
   poweredByHeader: false,
@@ -19,6 +35,24 @@ const nextConfig: NextConfig = {
       { source: "/livre/candide", destination: "/livre/candide-ou-l-optimisme-brivox", statusCode: 301 },
       { source: "/livre/oeuvres-completes-de-victor-hugo-01hugo", destination: "/auteur/victor-hugo", statusCode: 301 },
       { source: "/livre/uvres-completes-de-alfred-de-musset", destination: "/auteur/alfred-de-musset", statusCode: 301 },
+      // Œuvres complètes retirées (404, 23 déc.) → page de l'auteur, dans toutes les langues
+      ...oldCollectedWorks("george-sand", ["oeuvres-completes-de-george-sand", "theatre-complet-de-george-sand"]),
+      ...oldCollectedWorks("alfred-de-musset", ["oeuvres-completes-de-alfred-de-musset"]),
+      ...oldCollectedWorks("jean-racine", ["oeuvres-de-jean-racine"]),
+      ...oldCollectedWorks("moliere", [
+        "oeuvres-de-moliere-nouv-ed-rev-sur-les-plus-anciennes-impressions-et-augm-des-variantes-de-notices-de-notes-d-un-lexique-des-mots-et-locutions-remarquables-d-un-portrait-de-facsimile-etc-liuoft",
+      ]),
+      ...oldCollectedWorks("victor-hugo", ["oeuvres-completes-de-victor-hugo-17hugo", "theatre-de-victor-hugo-01hugo"]),
+      ...oldCollectedWorks("honore-de-balzac", ["oeuvres-completes-de-honore-de-balzac"]),
+      ...oldCollectedWorks("jean-jacques-rousseau", ["uvres-complettes-de-j-j-rousseau-citoyen-de-geneve"]),
+      { source: "/auteur/hugo-victor-1802-1885", destination: "/auteur/victor-hugo", statusCode: 301 },
+      // PDF supprimés dont la fiche existe encore
+      { source: "/uploads/books/modeste-mignon-lzuoft.pdf", destination: "/livre/modeste-mignon", statusCode: 301 },
+      {
+        source: "/uploads/books/honore-de-balzac-madame-firmiani-1832-fr-e.-app.pdf",
+        destination: "/livre/honore-de-balzac-madame-firmiani-1832-fr",
+        statusCode: 301,
+      },
     ];
   },
   async headers() {
