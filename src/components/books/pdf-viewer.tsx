@@ -365,9 +365,14 @@ export function PdfViewer({
   }, []);
 
   // Défilement continu : rangées à dessiner + page courante d'après la position
+  // Mode texte demandé mais pas encore décidé : les pages ne sont pas encore affichées
+  const textPendingRef = useRef(textPending);
+  textPendingRef.current = textPending;
   const measure = useCallback(() => {
     const el = areaRef.current;
-    if (!el || !rows.length) return;
+    // Sans pages à l'écran, la position lue (0) ferait croire à la page 1 et écraserait
+    // la page où le lecteur s'était arrêté
+    if (!el || !rows.length || textPendingRef.current) return;
     const top = el.scrollTop - pad / 2;
     const first = Math.max(0, Math.floor(top / rowH) - RENDER_AHEAD);
     const last = Math.min(rows.length - 1, Math.floor((top + el.clientHeight) / rowH) + RENDER_AHEAD);
@@ -757,11 +762,11 @@ export function PdfViewer({
   // taille des pages change ; puis recalcule les rangées visibles.
   useEffect(() => {
     const el = areaRef.current;
-    if (textOn || flip || paged || !el || !rows.length || area.w === 0) return;
+    if (textOn || textPending || flip || paged || !el || !rows.length || area.w === 0) return;
     el.scrollTop = rowTop(rowOf(pageNumberRef.current)) - 8;
     measure();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [textOn, flip, paged, rows, rowH, area.w > 0]);
+  }, [textOn, textPending, flip, paged, rows, rowH, area.w > 0]);
 
   // Une / deux pages : la page de gauche d'une double page devient la page courante
   useEffect(() => {
