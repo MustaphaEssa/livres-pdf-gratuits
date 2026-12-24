@@ -108,6 +108,10 @@
   .signin { height: 44px; padding: 0 20px; border: 0; border-radius: 12px; background: var(--accent); color: #fff; display: inline-flex; align-items: center; font: 600 15px var(--font-sans); text-decoration: none; cursor: pointer; transition: background-color .2s var(--ease), transform .2s var(--ease); }
   .signin:hover { background: var(--accent-2); }
   .signin:active { transform: scale(.98); }
+  .submit-cta { height: 44px; padding: 0 10px; border: 1.5px solid var(--brand-orange); border-radius: 12px; display: inline-flex; align-items: center; white-space: nowrap; font: 600 14px var(--font-sans); text-decoration: none; transition: background-color .2s var(--ease); }
+  .submit-cta:hover, .submit-cta[aria-current='page'] { background: var(--gold-soft); }
+  /* Sous 1280 px la barre est pleine : le lien reste dans le menu déroulant et le pied de page */
+  @media (max-width: 1279px) { .submit-cta { display: none; } }
   .mobile-signin { border: 0; background: none; padding: 14px 0; font: 600 16px var(--font-sans); color: var(--accent); text-align: start; cursor: pointer; }
   .menu-btn { display: none; }
   .mobile-menu { border-top: 1px solid var(--line); background: var(--ivory); }

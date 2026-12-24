@@ -1,0 +1,94 @@
+/* Soumission de livres — charte « Riad de papier » (voir design.css) */
+.ma {
+  .sb-hero { background: radial-gradient(120% 90% at 85% 10%, #22345f 0%, var(--accent) 55%, #0f1a31 100%); color: var(--paper); }
+  .sb-hero-inner { max-width: 900px; margin: 0 auto; padding: 72px 32px 80px; text-align: center; animation: sb-in .5s var(--ease) both; }
+  .sb-hero .sb-eyebrow { color: var(--gold-soft); font-size: 13px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
+  .sb-hero h1 { color: #fff; font-size: clamp(34px, 5vw, 60px); line-height: 1.08; letter-spacing: -.025em; margin: 14px 0 18px; }
+  .sb-hero p.lead { color: #c9cfdd; font-size: 18px; max-width: 62ch; margin: 0 auto; }
+  .sb-hero .sb-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 30px; }
+  .sb-hero .btn-outline { color: #fff; }
+  .sb-hero .btn-outline:hover { background: #fff; color: var(--accent); border-color: #fff; }
+
+  .sb-section { max-width: 1100px; margin: 0 auto; padding: 56px 32px 0; }
+  .sb-section > h2 { font-size: clamp(26px, 3vw, 34px); margin-bottom: 8px; text-align: center; }
+  .sb-intro { text-align: center; color: var(--muted); margin-bottom: 28px; }
+  .sb-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 16px; }
+  .sb-card { background: var(--ivory); border-radius: 22px; padding: 26px; box-shadow: var(--shadow-sm); border-top: 3px solid var(--brand-orange); }
+  .sb-card h3 { font-size: 20px; margin-bottom: 8px; }
+  .sb-card p { color: var(--muted); }
+  .sb-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 16px; margin-top: 24px; counter-reset: sb; }
+  .sb-steps li { counter-increment: sb; background: var(--sand); border-radius: 18px; padding: 22px; }
+  .sb-steps li::before { content: counter(sb); display: grid; place-items: center; width: 34px; height: 34px; margin-bottom: 12px; border-radius: 10px; background: var(--accent); color: var(--brand-orange); font-weight: 700; }
+  .sb-steps h3 { font-size: 18px; margin-bottom: 6px; }
+  .sb-steps p { color: var(--muted); font-size: 15px; }
+
+  .sb-panel { max-width: 860px; margin: 0 auto; background: var(--ivory); border-radius: 26px; padding: 32px; box-shadow: var(--shadow-md); scroll-margin-top: 90px; }
+  .sb-account { background: var(--accent-tint); border-radius: 14px; padding: 14px 16px; font-size: 15px; }
+  .sb-account button { background: none; border: 0; padding: 0; color: var(--accent); font: 600 15px var(--font-sans); text-decoration: underline; cursor: pointer; }
+  .sb-form { display: flex; flex-direction: column; gap: 28px; }
+  .sb-group { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .sb-group legend { float: left; width: 100%; grid-column: 1 / -1; font: 600 21px var(--ma-serif); padding: 0 0 10px; margin-bottom: 4px; border-bottom: 1px solid var(--line); }
+  .sb-wide { grid-column: 1 / -1; }
+  .sb-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .sb-field > label { font-weight: 600; font-size: 14px; }
+  .sb-field > label small { font-weight: 400; color: var(--muted); }
+  .sb-field input:not([type='file']), .sb-field select, .sb-field textarea { width: 100%; min-height: 48px; padding: 11px 14px; border: 1.5px solid var(--line-strong); border-radius: 12px; background: #fff; color: var(--ink); font: 400 16px var(--font-sans); transition: border-color .2s var(--ease), box-shadow .2s var(--ease); }
+  .sb-field textarea { resize: vertical; }
+  .sb-field input:focus, .sb-field select:focus, .sb-field textarea:focus { outline: 0; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(20,33,61,.12); }
+  .sb-field[data-invalid] input, .sb-field[data-invalid] select, .sb-field[data-invalid] textarea, .sb-field[data-invalid] .sb-drop { border-color: #b3261e; }
+  .sb-hint, .sb-count { font-size: 13px; color: var(--muted); }
+  .sb-count { text-align: end; font-variant-numeric: tabular-nums; }
+  .sb-error { font-size: 13px; color: #b3261e; font-weight: 600; }
+  .sb-alert { background: #fbeae9; color: #8c1d18; border-radius: 12px; padding: 12px 16px; font-weight: 600; }
+
+  .sb-types { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .sb-type { display: flex; gap: 12px; align-items: flex-start; padding: 16px; border: 1.5px solid var(--line-strong); border-radius: 14px; background: #fff; cursor: pointer; }
+  .sb-type:has(:checked) { border-color: var(--accent); background: var(--accent-tint); }
+  .sb-type input { margin-top: 4px; accent-color: var(--accent); }
+  .sb-type span { display: flex; flex-direction: column; }
+  .sb-type small { color: var(--muted); }
+
+  .sb-drop { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; min-height: 150px; padding: 18px; text-align: center; border: 1.5px dashed var(--line-strong); border-radius: 14px; background: var(--sand-2); cursor: pointer; transition: border-color .2s var(--ease), background-color .2s var(--ease); }
+  .sb-drop:hover, .sb-drop:focus-within { border-color: var(--accent); background: var(--sand); }
+  .sb-drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .sb-drop img { max-height: 120px; border-radius: 6px; box-shadow: var(--shadow-md); }
+  .sb-drop span { font-size: 14px; overflow-wrap: anywhere; }
+
+  .sb-check { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; cursor: pointer; }
+  .sb-check input { width: 20px; height: 20px; margin-top: 2px; flex: none; accent-color: var(--accent); }
+  .sb-trap { position: absolute; left: -10000px; width: 1px; height: 1px; opacity: 0; }
+  .sb-form .btn:disabled { opacity: .6; cursor: progress; }
+  .sb-progress { position: relative; height: 34px; border-radius: 10px; overflow: hidden; background: var(--sand); }
+  .sb-progress span { position: absolute; inset: 0; background: var(--gold-soft); transform-origin: left; transition: transform .2s linear; }
+  .sb-progress p { position: relative; text-align: center; line-height: 34px; font-size: 14px; font-weight: 600; }
+  .sb-success { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 32px 0; animation: sb-in .4s var(--ease) both; }
+  .sb-success-mark { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--accent); color: var(--brand-orange); font-size: 30px; }
+
+  .sb-faq { max-width: 860px; margin: 24px auto 0; }
+  .sb-faq details { border-top: 1px solid var(--line); padding: 16px 0; }
+  .sb-faq summary { cursor: pointer; font-weight: 600; }
+  .sb-faq p { margin-top: 8px; color: var(--muted); }
+
+  .sb-mine { display: flex; flex-direction: column; gap: 14px; }
+  .sb-row { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; background: var(--ivory); border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+  .sb-row img { width: 64px; height: 92px; object-fit: cover; border-radius: 6px; }
+  .sb-row-main { flex: 1 1 220px; min-width: 0; }
+  .sb-row-main p { color: var(--muted); font-size: 14px; }
+  .sb-row-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .sb-status { display: inline-block; margin-top: 8px; padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: 700; background: var(--sand); }
+  .sb-status[data-status='PUBLISHED'], .sb-status[data-status='APPROVED'] { background: #dcefe0; color: #14532d; }
+  .sb-status[data-status='REJECTED'] { background: #fbeae9; color: #8c1d18; }
+  .sb-status[data-status='UNDER_REVIEW'] { background: var(--accent-tint); }
+
+  @media (max-width: 720px) {
+    .sb-hero-inner { padding: 48px 20px 56px; }
+    .sb-section { padding: 40px 16px 0; }
+    .sb-panel { padding: 20px 16px; border-radius: 20px; }
+    .sb-group, .sb-types { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sb-hero-inner, .sb-success { animation: none; }
+  }
+}
+
+@keyframes sb-in { from { opacity: 0; transform: translateY(12px); } }

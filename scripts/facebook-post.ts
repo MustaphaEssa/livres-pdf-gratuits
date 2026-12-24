@@ -146,7 +146,7 @@ async function main() {
     const langs = [...BOOK_LANGS].sort((a, b) => count(a) - count(b));
     for (const lang of langs) {
       const book = await prisma.book.findFirst({
-        where: { isPublished: true, fbPostedAt: null, language: lang, coverImage: { not: null } },
+        where: { isPublished: true, license: null, fbPostedAt: null, language: lang, coverImage: { not: null } },
         orderBy: [{ downloadCount: "desc" }, { viewCount: "desc" }, { createdAt: "asc" }],
         select: {
           id: true, slug: true, title: true, author: true, coverImage: true,

@@ -1,4 +1,5 @@
 import prisma from "@/lib/db";
+import { SUBMIT_INDEXED } from "@/i18n/submit";
 import { SITE_URL } from "@/lib/site";
 import { authorIndexLocales, bookIndexLocales, BLOG_LOCALES, INDEXED_LOCALES } from "@/i18n/seo";
 import { bioLocales } from "@/lib/author-bios";
@@ -46,6 +47,7 @@ export async function sitemapEntries(): Promise<Entry[]> {
     { path: "/auteurs", freq: "weekly", priority: 0.8, i18n: true },
     { path: "/collections", freq: "weekly", priority: 0.7, i18n: true },
     { path: "/blog", freq: "weekly", priority: 0.6, i18n: true, locales: BLOG_LOCALES },
+    { path: "/submit-book", freq: "monthly", priority: 0.5, i18n: true, locales: SUBMIT_INDEXED },
     { path: "/a-propos", freq: "yearly", priority: 0.4, i18n: true },
     { path: "/contact", freq: "yearly", priority: 0.3, i18n: true },
     ...["/confidentialite", "/mentions-legales", "/conditions", "/dmca"].map(

@@ -89,8 +89,15 @@ model Book {
   // Statut
   isFeatured   Boolean  @default(false)
   isPublished  Boolean  @default(true)
+
+  // Livres soumis par leurs auteurs (/submit-book). license : null = domaine public,
+  // "author" = diffusé avec l'accord de l'auteur ou de l'éditeur.
+  license      String?
+  externalUrl  String?  // accès au livre hébergé ailleurs (pas de PDF chez nous)
+  purchaseUrl  String?  // lien d'achat facultatif
   
   // Relations
+  submission    Submission?
   categories    BookCategory[]
   downloads     Download[]
   reviews       Review[]
@@ -350,6 +357,7 @@ model User {
   readSessions ReadingSession[]
   downloads   Download[]
   resetTokens PasswordResetToken[]
+  submissions Submission[]
 
   @@index([email])
 }
@@ -397,6 +405,59 @@ model PasswordResetToken {
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([token])
+}
+
+// ==================== SOUMISSIONS D'AUTEURS ====================
+
+// Livre proposé par un auteur ou un éditeur. Reste privé (fichiers hors de public/)
+// jusqu'à la publication, qui crée le Book.
+model Submission {
+  id            String   @id @default(cuid())
+  status        String   @default("PENDING") // PENDING | UNDER_REVIEW | APPROVED | REJECTED | PUBLISHED
+  type          String   @default("PDF") // PDF | LINK
+
+  title         String
+  authorName    String
+  publisherName String?
+  description   String
+  categorySlug  String
+  language      String
+  publishedYear Int?
+  authorEmail   String
+  authorWebsite String?
+  externalUrl   String?
+  purchaseUrl   String?
+
+  // Noms de fichiers dans le dossier privé de la soumission
+  coverFile     String
+  pdfFile       String?
+  pdfSize       Int?
+  pdfHash       String?
+  pageCount     Int?
+
+  locale          String   @default("fr") // langue des emails
+  userId          String?
+  user            User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  rejectionReason String?
+  rightsConfirmedAt DateTime // preuve de l'attestation de droits et de l'autorisation de diffusion
+  ipAddress       String?
+  reviewedAt      DateTime?
+
+  bookId        String?  @unique
+  book          Book?    @relation(fields: [bookId], references: [id], onDelete: SetNull)
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([status, createdAt])
+  @@index([userId])
+  @@index([authorEmail])
+}
+
+// Adresse dont les nouvelles soumissions sont refusées
+model SubmitterBlock {
+  email     String   @id
+  createdAt DateTime @default(now())
 }
 
 // ==================== ADMIN ====================

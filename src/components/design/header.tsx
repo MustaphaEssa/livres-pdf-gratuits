@@ -7,6 +7,7 @@ import { blogLocaleFor } from "@/i18n/seo";
 import Logo from "./logo";
 import Icon, { I } from "./icon";
 import LangSwitcher from "./lang-switcher";
+import { SUBMIT_NAV, SUBMIT_SHORT } from "@/i18n/submit";
 import { MotifStrip } from "./patterns";
 import { useAuth } from "@/components/auth/auth-modal";
 
@@ -44,6 +45,9 @@ export default function DesignHeader() {
             ))}
           </nav>
           <div className="header-actions">
+            <Link href="/submit-book" className="submit-cta" title={SUBMIT_NAV[locale]} aria-label={SUBMIT_NAV[locale]} aria-current={isCurrent("/submit-book") ? "page" : undefined}>
+              + {SUBMIT_SHORT[locale]}
+            </Link>
             <LangSwitcher />
             <Link href="/catalogue" className="icon-btn" aria-label={t.nav.search}>
               <Icon d={I.search} />
@@ -80,6 +84,9 @@ export default function DesignHeader() {
                   {n.label}
                 </Link>
               ))}
+              <Link href="/submit-book" onClick={() => setOpen(false)}>
+                {SUBMIT_NAV[locale]}
+              </Link>
               {user ? (
                 <Link href="/compte" onClick={() => setOpen(false)}>
                   {t.nav.myAccount}

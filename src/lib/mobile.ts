@@ -40,6 +40,7 @@ export const detailSelect = {
 export const readableWhere: Prisma.BookWhereInput = {
   isPublished: true,
   pdfUrl: { not: null },
+  license: null, // les livres soumis par leurs auteurs ne sont pas du domaine public
   NOT: { mediaType: "AUDIO" },
   // Sécurité Google Play : l'app n'expose que des œuvres du domaine public —
   // Gutenberg, ou publiées en 1929 ou avant (année inconnue = import Internet Archive

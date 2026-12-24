@@ -468,7 +468,10 @@ export interface CreateBookInput {
   shortTitle?: string | null;
   author: string;
   description?: string | null;
-  pdfUrl: string;
+  pdfUrl: string | null;
+  license?: string | null;
+  externalUrl?: string | null;
+  purchaseUrl?: string | null;
   pdfSize?: number | null;
   pageCount?: number | null;
   coverImage?: string | null;

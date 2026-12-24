@@ -12,6 +12,7 @@ import { getServerI18n } from "@/i18n/server";
 import prisma from "@/lib/db";
 import { formatDateLocale } from "@/i18n/format";
 import { localizePath } from "@/i18n/config";
+import { getSubmitMessages } from "@/i18n/submit";
 
 export async function generateMetadata() {
   const { t } = await getServerI18n();
@@ -114,6 +115,12 @@ export default async function ComptePage() {
             <ProfileForm initialName={user.name} />
           </section>
         </div>
+
+        {/* Livres proposés par ce compte (auteurs et éditeurs) */}
+        <p style={{ marginBottom: 40, display: "flex", flexWrap: "wrap", gap: 12 }}>
+          <Link href="/compte/soumissions" className="btn btn-outline">{getSubmitMessages(locale).account.title}</Link>
+          <Link href="/submit-book" className="btn btn-gold">{getSubmitMessages(locale).cta}</Link>
+        </p>
 
         {/* Lectures en cours (synchronisées avec le compte) */}
         <section style={{ marginBottom: 40 }} aria-labelledby="reading-title">

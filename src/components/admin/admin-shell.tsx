@@ -16,6 +16,7 @@ import {
   Settings,
   Download,
   Trash2,
+  Inbox,
   Library,
   Copy,
   LogOut,
@@ -29,6 +30,7 @@ export type AdminNavKey =
   | "dashboard"
   | "lecteurs"
   | "livres"
+  | "soumissions"
   | "import"
   | "nettoyage"
   | "doublons"
@@ -63,6 +65,7 @@ export function AdminShell({ active, children }: AdminShellProps) {
     { key: "dashboard", href: "/admin/dashboard", label: t.admin.dashboard, Icon: BarChart3 },
     { key: "lecteurs", href: "/admin/lecteurs", label: "Lecteurs", Icon: BookOpenText },
     { key: "livres", href: "/admin/livres", label: t.admin.books, Icon: BookOpen },
+    { key: "soumissions", href: "/admin/soumissions", label: "Soumissions", Icon: Inbox },
     { key: "import", href: "/admin/import", label: "Import", Icon: Download },
     { key: "nettoyage", href: "/admin/nettoyage", label: "Nettoyage", Icon: Trash2 },
     { key: "doublons", href: "/admin/doublons", label: "Doublons", Icon: Copy },

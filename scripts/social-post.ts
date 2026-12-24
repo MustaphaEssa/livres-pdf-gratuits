@@ -239,6 +239,7 @@ async function shareOn(network: Network) {
     const candidates = await prisma.book.findMany({
       where: {
         isPublished: true,
+        license: null,
         language: lang,
         coverImage: { not: null },
         socialShares: { none: { network } },

@@ -34,6 +34,11 @@ export default async function DmcaPage() {
               les droits de propriété intellectuelle et nous attendons de nos
               utilisateurs qu&apos;ils en fassent autant.
             </p>
+            <p>
+              Certains livres sont proposés par leurs auteurs ou leurs éditeurs, qui
+              attestent détenir les droits et autorisent leur diffusion gratuite ;
+              leur fiche porte la mention « Partagé par l&apos;auteur ».
+            </p>
 
             <h2 className="text-xl font-semibold text-slate-900 dark:text-white pt-2">
               Vous êtes titulaire de droits ?

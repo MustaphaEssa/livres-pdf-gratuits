@@ -7,6 +7,7 @@ import { blogLocaleFor } from "@/i18n/seo";
 import { useSiteSettings } from "@/components/settings-provider";
 import { socialLinks } from "@/lib/social";
 import Logo from "./logo";
+import { SUBMIT_NAV } from "@/i18n/submit";
 
 export default function DesignFooter({
   categories = [],
@@ -51,6 +52,7 @@ export default function DesignFooter({
         </div>
         <div className="footer-col">
           <h2>{t.footer.info}</h2>
+          <Link href="/submit-book">{SUBMIT_NAV[locale]}</Link>
           <Link href="/a-propos">{t.nav.about}</Link>
           <Link href="/contact">{t.footer.contact}</Link>
           <Link href="/dmca">{t.footer.dmca}</Link>

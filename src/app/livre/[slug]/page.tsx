@@ -32,6 +32,7 @@ import { getSiteSettings } from "@/lib/settings";
 import prisma from "@/lib/db";
 import { SITE_URL, SITE_NAME } from "@/lib/site";
 import { getServerI18n } from "@/i18n/server";
+import { getSubmitMessages } from "@/i18n/submit";
 import { localizePath } from "@/i18n/config";
 import { bookIndexLocales, bookLocale } from "@/i18n/seo";
 import { isLowValueBook } from "@/lib/book-quality";
@@ -65,7 +66,7 @@ export async function generateMetadata({ params }: BookPageProps): Promise<Metad
   const metaGenre = book.categories[0]?.category;
   // Tomes : seules nos présentations (editorial) sont propres au tome.
   const ownText = !isVolumeTitle(book.title) || book.descriptionSource?.startsWith("editorial");
-  const text = ownText ? pageDescription(locale, book) : null;
+  const text = book.license === "author" ? book.description : ownText ? pageDescription(locale, book) : null;
   const metaDesc =
     custom?.seoDescription?.trim() ||
     (text
@@ -165,7 +166,10 @@ export default async function BookPage({ params }: BookPageProps) {
   const primaryCategoryLabel = primaryCategory ? categoryLabel(t, primaryCategory) : "";
   // Texte « À propos » : description enregistrée si elle est dans la langue de la
   // page, sinon générée
-  const usefulDesc = pageDescription(locale, book);
+  // Livre soumis : la présentation de l'auteur, telle quelle
+  const byAuthor = book.license === "author";
+  const sm = getSubmitMessages(locale);
+  const usefulDesc = byAuthor ? book.description : pageDescription(locale, book);
   const aboutText =
     usefulDesc ?? autoDescription(t, locale, { ...book, hasAudio }, primaryCategoryLabel || null);
   const fmtDuration = (sec?: number | null) => {
@@ -215,6 +219,7 @@ export default async function BookPage({ params }: BookPageProps) {
       ? { aggregateRating: { "@type": "AggregateRating", ratingValue: book.rating, reviewCount: book.ratingCount } }
       : {}),
     isAccessibleForFree: true,
+    dateModified: book.updatedAt.toISOString(),
     provider: { "@type": "Organization", name: SITE_NAME },
   };
   // FAQ propre au livre (vise « {titre} pdf gratuit ») — livres PDF uniquement
@@ -224,7 +229,7 @@ export default async function BookPage({ params }: BookPageProps) {
     author: authorLabel(t, book.author),
     formats: [hasPdf && "PDF", book.epubUrl && "EPUB", hasAudio && t.common.audio].filter(Boolean).join(", "),
   };
-  const bookFaq = hasPdf ? sc.bookFaq.map((f) => ({ q: fill(f.q, faqVars), a: fill(f.a, faqVars) })) : [];
+  const bookFaq = hasPdf && !byAuthor ? sc.bookFaq.map((f) => ({ q: fill(f.q, faqVars), a: fill(f.a, faqVars) })) : [];
   const faqJsonLd = bookFaq.length
     ? {
         "@context": "https://schema.org",
@@ -351,6 +356,16 @@ export default async function BookPage({ params }: BookPageProps) {
                 {hasPdf && (
                   <a className="btn btn-outline btn-lg" href={downloadHref} data-download={book.slug} data-rate-trigger>
                     <Icon d={I.download} /> {t.book.downloadPdf}
+                  </a>
+                )}
+                {book.externalUrl && (
+                  <a className="btn btn-primary btn-lg" href={book.externalUrl} target="_blank" rel="noopener noreferrer nofollow ugc">
+                    <Icon d={I.external} /> {sm.book.read}
+                  </a>
+                )}
+                {book.purchaseUrl && (
+                  <a className="btn btn-outline btn-lg" href={book.purchaseUrl} target="_blank" rel="noopener noreferrer nofollow ugc">
+                    <Icon d={I.external} /> {sm.book.buy}
                   </a>
                 )}
                 {hasAudio && (
@@ -501,7 +516,7 @@ export default async function BookPage({ params }: BookPageProps) {
                   </div>
                   <div>
                     <dt>{t.book.license}</dt>
-                    <dd>{t.common.publicDomain}</dd>
+                    <dd>{byAuthor ? sm.book.licence : t.common.publicDomain}</dd>
                   </div>
                 </dl>
 
@@ -527,7 +542,7 @@ export default async function BookPage({ params }: BookPageProps) {
 
                 <div className="notice">
                   <Icon d={I.shield} size={22} />
-                  <span>{t.book.publicDomainNotice}</span>
+                  <span>{byAuthor ? sm.book.notice : t.book.publicDomainNotice}</span>
                 </div>
                 <p className="small-note">
                   {t.book.problem} <Link href="/contact">{t.book.contactUs}</Link>.
@@ -540,13 +555,13 @@ export default async function BookPage({ params }: BookPageProps) {
                 </Link>
               </div>
 
-              <BuyCard
+              {!byAuthor && <BuyCard
                 locale={locale}
                 title={book.title}
                 author={book.author}
                 isbn={book.isbn}
                 hasAudio={hasAudio || book.mediaType === "AUDIO"}
-              />
+              />}
             </aside>
           </div>
 

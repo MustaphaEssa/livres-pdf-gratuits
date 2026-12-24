@@ -45,17 +45,26 @@ export default async function TermsPage() {
                 {site} met à disposition gratuitement des livres au format PDF appartenant au{" "}
                 <strong>domaine public</strong>, à des fins de lecture et de téléchargement
                 personnel. Le service est fourni « en l&apos;état », sans garantie de disponibilité
-                permanente.
+                permanente. Des auteurs et des éditeurs peuvent aussi proposer leurs livres :
+                ceux-ci ne sont pas dans le domaine public et leur fiche porte la mention
+                « Partagé par l&apos;auteur ».
+              </p>
+              <p className="mt-2">
+                En proposant un livre, vous attestez détenir les droits ou être autorisé par leur
+                titulaire, et vous accordez à {site} une autorisation gratuite, non exclusive et
+                révocable de le publier avec sa couverture et sa présentation. Vous restez seul
+                responsable du contenu envoyé. Nous pouvons le refuser ou le retirer.
               </p>
             </section>
 
             <section>
               <h2 className="text-xl font-semibold text-slate-900 dark:text-white mb-2">3. Utilisation du contenu</h2>
               <p>
-                Les ouvrages étant dans le domaine public, vous pouvez les lire, les télécharger
+                Pour les ouvrages du domaine public, vous pouvez les lire, les télécharger
                 et les partager librement. Vous vous engagez toutefois à ne pas utiliser le site à
                 des fins illégales ni à perturber son fonctionnement (téléchargements automatisés
-                massifs, tentatives d&apos;intrusion, etc.).
+                massifs, tentatives d&apos;intrusion, etc.). Les livres partagés par leurs auteurs
+                sont réservés à votre lecture personnelle : tous les droits restent les leurs.
               </p>
             </section>
 

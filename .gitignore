@@ -65,3 +65,6 @@ copyright-audit.csv
 
 # Journaux de réparation des PDF (retour arrière, propres au serveur)
 /reparation-pdf/
+
+# Fichiers des soumissions non publiées (privés)
+/private-submissions/
