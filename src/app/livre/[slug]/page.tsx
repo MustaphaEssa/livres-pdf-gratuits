@@ -1,5 +1,4 @@
 import { jsonLdString } from "@/components/seo/json-ld";
-import { ipFromHeaders } from "@/lib/rate-limit";
 import { languageLabel } from "@/lib/languages";
 import Link from "@/i18n/navigation";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -19,24 +18,19 @@ import { AudioPlayer } from "@/components/books/audio-player";
 import { ShareButtons } from "@/components/books/share-buttons";
 import { Reviews } from "@/components/books/reviews";
 import { RatePrompt } from "@/components/books/rate-prompt";
+import { ViewBeacon } from "@/components/books/view-beacon";
 import { formatFileSize, formatAuthorName } from "@/lib/utils";
 import { localizedBio } from "@/lib/author-bios";
 import {
   getBookBySlug,
   getBookSuggestions,
   getAuthorProfile,
-  incrementViewCount,
   parseAudioTracks,
 } from "@/lib/books";
 import { getUserSession } from "@/lib/user-server";
 import { getSiteSettings } from "@/lib/settings";
 import prisma from "@/lib/db";
 import { SITE_URL, SITE_NAME } from "@/lib/site";
-import { headers } from "next/headers";
-import { shouldCountView } from "@/lib/view-throttle";
-import { isBot } from "@/lib/bot";
-import { deviceFromUA } from "@/lib/device";
-import { recordView } from "@/lib/stats";
 import { getServerI18n } from "@/i18n/server";
 import { localizePath } from "@/i18n/config";
 import { bookIndexLocales, bookLocale } from "@/i18n/seo";
@@ -134,9 +128,8 @@ export default async function BookPage({ params }: BookPageProps) {
   if (book.slug !== slug) permanentRedirect(localizePath((await getServerI18n()).locale, `/livre/${book.slug}`));
 
   const bookMediaType = book.mediaType === "AUDIO" ? "AUDIO" : "PDF";
-  const [hdrs, { locale, t }, suggestions, rawAuthorProfile, settings, session] =
+  const [{ locale, t }, suggestions, rawAuthorProfile, settings, session] =
     await Promise.all([
-      headers(),
       getServerI18n(),
       getBookSuggestions(book),
       getAuthorProfile(book.authorSlug),
@@ -148,12 +141,6 @@ export default async function BookPage({ params }: BookPageProps) {
 
   // Bio de l'auteur dans la langue de la page (vide si Wikipédia n'a pas d'article dans cette langue)
   const authorProfile = rawAuthorProfile && { ...rawAuthorProfile, bio: localizedBio(locale, rawAuthorProfile) };
-
-  const viewerIp = ipFromHeaders(hdrs);
-  if (!isBot(hdrs.get("user-agent")) && shouldCountView(book.id, viewerIp)) {
-    incrementViewCount(book.id).catch(() => {});
-    recordView(deviceFromUA(hdrs.get("user-agent")), hdrs.get("user-agent"));
-  }
 
   const isLoggedIn = !!session;
   let isFavorited = false;
@@ -275,6 +262,7 @@ export default async function BookPage({ params }: BookPageProps) {
       )}
       <DesignHeader />
 
+      <ViewBeacon slug={book.slug} />
       <main className="page-main" id="contenu">
         <div className="wrap book-page">
           <nav className="breadcrumb" aria-label={t.common.breadcrumb}>
