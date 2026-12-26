@@ -33,27 +33,39 @@ const reviewSchema = z.object({
 
 /*
  * Anti-abus (en mémoire, process PM2 unique) :
- *  - 1 avis par livre et par adresse IP sur 24 h ;
+ *  - 1 avis par livre et par adresse IP sur 24 h ; une note seule peut ensuite
+ *    recevoir un commentaire, une fois : il complète le même avis ;
  *  - 5 avis par heure maximum par adresse IP.
  * Le navigateur mémorise aussi les livres déjà notés (encart de notation).
  */
 const DAY = 24 * 3600 * 1000;
 const HOUR = 3600 * 1000;
-const byIpBook = new Map<string, number>();
+// ratingOnlyId : avis sans texte, encore ouvert à un commentaire
+const byIpBook = new Map<string, { at: number; ratingOnlyId: string | null }>();
 const byIp = new Map<string, number[]>();
 
 function rateLimited(ip: string, bookId: string): boolean {
   const now = Date.now();
   const last = byIpBook.get(`${ip}|${bookId}`);
-  if (last && now - last < DAY) return true;
+  if (last && now - last.at < DAY) return true;
   const recent = (byIp.get(ip) ?? []).filter((t) => now - t < HOUR);
   if (recent.length >= 5) return true;
   return false;
 }
 
-function remember(ip: string, bookId: string) {
+// Retire et renvoie la note seule laissée par cette adresse sur ce livre (24 h).
+// Retirée avant l'écriture : deux envois simultanés ne la complètent pas deux fois.
+function takeRatingOnly(ip: string, bookId: string): string | null {
+  const last = byIpBook.get(`${ip}|${bookId}`);
+  if (!last?.ratingOnlyId || Date.now() - last.at >= DAY) return null;
+  const id = last.ratingOnlyId;
+  last.ratingOnlyId = null;
+  return id;
+}
+
+function remember(ip: string, bookId: string, ratingOnlyId: string | null) {
   const now = Date.now();
-  byIpBook.set(`${ip}|${bookId}`, now);
+  byIpBook.set(`${ip}|${bookId}`, { at: now, ratingOnlyId });
   byIp.set(ip, [...(byIp.get(ip) ?? []).filter((t) => now - t < HOUR), now]);
   if (byIpBook.size > 50_000) byIpBook.clear(); // borne mémoire
 }
@@ -77,6 +89,29 @@ export async function POST(request: Request) {
   if (parsed.data.website) return NextResponse.json({ ok: true, pending: false }, { status: 201 });
 
   const ip = clientIp(request);
+  const comment = parsed.data.comment || null;
+
+  // Commentaire après une note seule : on complète cet avis (pas de seconde note)
+  const ratingOnlyId = comment ? takeRatingOnly(ip, parsed.data.bookId) : null;
+  if (ratingOnlyId) {
+    const session = await getUserSession();
+    const isApproved = !!session;
+    const { count } = await prisma.review.updateMany({
+      where: { id: ratingOnlyId, comment: null },
+      data: {
+        name: session?.name || parsed.data.name?.trim() || null,
+        email: session?.email ?? null,
+        rating: parsed.data.rating,
+        comment,
+        isApproved,
+      },
+    });
+    if (count > 0) {
+      await recomputeBookRating(parsed.data.bookId);
+      return NextResponse.json({ ok: true, pending: !isApproved }, { status: 201 });
+    }
+  }
+
   if (rateLimited(ip, parsed.data.bookId)) {
     return NextResponse.json({ error: "Vous avez déjà donné votre avis sur ce livre." }, { status: 429 });
   }
@@ -88,11 +123,10 @@ export async function POST(request: Request) {
 
   const session = await getUserSession();
   const name = session?.name || parsed.data.name?.trim() || null;
-  const comment = parsed.data.comment || null;
   // Note seule : publiée tout de suite. Texte d'un visiteur : validé dans l'admin (/admin/avis).
   const isApproved = !comment || !!session;
 
-  await prisma.review.create({
+  const review = await prisma.review.create({
     data: {
       bookId: parsed.data.bookId,
       name,
@@ -102,7 +136,7 @@ export async function POST(request: Request) {
       isApproved,
     },
   });
-  remember(ip, parsed.data.bookId);
+  remember(ip, parsed.data.bookId, comment ? null : review.id);
 
   if (isApproved) await recomputeBookRating(parsed.data.bookId);
   return NextResponse.json({ ok: true, pending: !isApproved }, { status: 201 });
