@@ -4,7 +4,7 @@ import type { DeepPartial, PublicMessages } from "./types";
 export const de: DeepPartial<PublicMessages> = {
   brand: { before: "Kostenlose", after: "Bücher" },
   meta: {
-    defaultTitle: "Tausende kostenlose Bücher herunterladen",
+    defaultTitle: "Tausende Bücher gratis herunterladen",
     description: "Eine freie digitale Bibliothek: Tausende gemeinfreie Bücher online lesen, als PDF/EPUB herunterladen oder anhören – kostenlos und ohne Anmeldung.",
     keywords: ["kostenlose pdf bücher", "ebooks kostenlos", "bücher herunterladen", "gemeinfreie bücher", "kostenlose hörbücher"],
     catalogueTitle: "Katalog",

@@ -13,7 +13,7 @@ import { getBooksByAuthorSlug, getCategoriesWithCounts } from "@/lib/books";
 import { getAuthorInfo, getAuthorIndexLocales, formatAuthorName } from "@/lib/authors";
 import JsonLd, { breadcrumbLd, itemListLd } from "@/components/seo/json-ld";
 import { SITE_URL } from "@/lib/site";
-import { absoluteUrl, pageMetadata, withPage, tpl, clip, titleList, MAX_INDEXED_PAGE } from "@/lib/seo";
+import { absoluteUrl, pageMetadata, withPage, tpl, clip, titleList, MAX_INDEXED_PAGE, MAX_TITLE } from "@/lib/seo";
 import { seoMessages } from "@/i18n/seo-messages";
 import type { Metadata } from "next";
 
@@ -33,7 +33,8 @@ export async function generateMetadata({ params, searchParams }: AuthorPageProps
   if (!authorName) return { title: t.meta.authorNotFound, robots: { index: false, follow: true } };
   const seo = seoMessages(locale);
   const name = formatAuthorName(authorName);
-  const baseTitle = tpl(seo.authorTitle, { name });
+  const longTitle = tpl(seo.authorTitle, { name });
+  const baseTitle = longTitle.length > MAX_TITLE ? tpl(seo.authorTitleShort, { name }) : longTitle;
   // Description unique : cite les titres les plus lus de l'auteur
   const description = clip(tpl(seo.authorDesc, { name, titles: titleList(books.map((b) => b.title)) }), 160);
   return pageMetadata({

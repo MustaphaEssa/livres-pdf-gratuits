@@ -4,7 +4,7 @@ import type { PublicMessages } from "./types";
 export const fr: PublicMessages = {
   brand: { before: "Livres", after: "Gratuits" },
   meta: {
-    defaultTitle: "Téléchargez des milliers de livres gratuits",
+    defaultTitle: "Des milliers de livres à télécharger",
     description: "Bibliothèque numérique libre : des milliers de livres du domaine public à lire en ligne, télécharger en PDF/EPUB ou écouter, gratuitement et sans inscription.",
     keywords: ["livre pdf gratuit", "télécharger pdf", "livres gratuits", "bibliothèque numérique", "ebook gratuit"],
     catalogueTitle: "Catalogue",

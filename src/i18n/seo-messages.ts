@@ -22,6 +22,8 @@ export interface SeoMessages {
   bookMetaPages: string;
   bookMetaFormats: string;
   authorTitle: string;
+  /** Variante pour les noms longs (titre de 60 caractères au plus). */
+  authorTitleShort: string;
   /** {name} {titles} */
   authorDesc: string;
   /** {name} {n} {titles} */
@@ -40,6 +42,7 @@ export const SEO_MESSAGES: Record<Locale, SeoMessages> = {
     bookMetaPages: "{n} pages",
     bookMetaFormats: "PDF et EPUB",
     authorTitle: "{name} : livres PDF gratuits à télécharger",
+    authorTitleShort: "{name} : livres PDF gratuits",
     authorDesc: "Téléchargez gratuitement les livres de {name} en PDF ou lisez-les en ligne : {titles}. Sans inscription.",
     categoryDesc: "{n} livres {name} gratuits à télécharger en PDF ou à lire en ligne : {titles}. Sans inscription.",
     faqTitle: "Questions fréquentes",
@@ -67,6 +70,7 @@ export const SEO_MESSAGES: Record<Locale, SeoMessages> = {
     bookMetaPages: "{n} pages",
     bookMetaFormats: "PDF and EPUB",
     authorTitle: "{name} PDF Books: Free Download",
+    authorTitleShort: "{name} PDF Books",
     authorDesc: "Download {name}'s books as free PDFs or read them online: {titles}. No sign-up needed.",
     categoryDesc: "{n} free {name} books to download as PDF or read online: {titles}. No sign-up needed.",
     faqTitle: "Frequently asked questions",
@@ -94,6 +98,7 @@ export const SEO_MESSAGES: Record<Locale, SeoMessages> = {
     bookMetaPages: "عدد الصفحات {n}",
     bookMetaFormats: "PDF وEPUB",
     authorTitle: "كتب {name} PDF – تحميل مجاني",
+    authorTitleShort: "كتب {name} PDF",
     authorDesc: "تحميل كتب {name} PDF مجانًا أو قراءتها على الإنترنت: {titles}. دون تسجيل.",
     categoryDesc: "{n} كتاب {name} مجاني للتحميل PDF أو القراءة على الإنترنت: {titles}. دون تسجيل.",
     faqTitle: "أسئلة شائعة",
@@ -121,6 +126,7 @@ export const SEO_MESSAGES: Record<Locale, SeoMessages> = {
     bookMetaPages: "{n} páginas",
     bookMetaFormats: "PDF y EPUB",
     authorTitle: "Libros de {name} en PDF gratis",
+    authorTitleShort: "Libros de {name} en PDF",
     authorDesc: "Descarga gratis los libros de {name} en PDF o léelos en línea: {titles}. Sin registro.",
     categoryDesc: "{n} libros de {name} gratis para descargar en PDF o leer en línea: {titles}. Sin registro.",
     faqTitle: "Preguntas frecuentes",
@@ -148,6 +154,7 @@ export const SEO_MESSAGES: Record<Locale, SeoMessages> = {
     bookMetaPages: "{n} Seiten",
     bookMetaFormats: "PDF und EPUB",
     authorTitle: "{name}: Bücher als PDF kostenlos",
+    authorTitleShort: "{name}: Bücher als PDF",
     authorDesc: "Bücher von {name} kostenlos als PDF herunterladen oder online lesen: {titles}. Ohne Anmeldung.",
     categoryDesc: "{n} kostenlose {name}-Bücher als PDF herunterladen oder online lesen: {titles}. Ohne Anmeldung.",
     faqTitle: "Häufige Fragen",
@@ -175,6 +182,7 @@ export const SEO_MESSAGES: Record<Locale, SeoMessages> = {
     bookMetaPages: "{n} pagine",
     bookMetaFormats: "PDF ed EPUB",
     authorTitle: "Libri di {name} in PDF gratis",
+    authorTitleShort: "Libri di {name} in PDF",
     authorDesc: "Scarica gratis i libri di {name} in PDF o leggili online: {titles}. Senza registrazione.",
     categoryDesc: "{n} libri di {name} gratis da scaricare in PDF o leggere online: {titles}. Senza registrazione.",
     faqTitle: "Domande frequenti",
@@ -202,6 +210,7 @@ export const SEO_MESSAGES: Record<Locale, SeoMessages> = {
     bookMetaPages: "{n} páginas",
     bookMetaFormats: "PDF e EPUB",
     authorTitle: "Livros de {name} em PDF grátis",
+    authorTitleShort: "Livros de {name} em PDF",
     authorDesc: "Baixe grátis os livros de {name} em PDF ou leia online: {titles}. Sem cadastro.",
     categoryDesc: "{n} livros de {name} grátis para baixar em PDF ou ler online: {titles}. Sem cadastro.",
     faqTitle: "Perguntas frequentes",
@@ -229,6 +238,7 @@ export const SEO_MESSAGES: Record<Locale, SeoMessages> = {
     bookMetaPages: "{n} pagina's",
     bookMetaFormats: "PDF en EPUB",
     authorTitle: "{name}: boeken gratis als PDF",
+    authorTitleShort: "{name}: gratis PDF-boeken",
     authorDesc: "Download de boeken van {name} gratis als PDF of lees ze online: {titles}. Zonder account.",
     categoryDesc: "{n} gratis {name}-boeken om als PDF te downloaden of online te lezen: {titles}. Zonder account.",
     faqTitle: "Veelgestelde vragen",
@@ -256,6 +266,7 @@ export const SEO_MESSAGES: Record<Locale, SeoMessages> = {
     bookMetaPages: "{n} стр.",
     bookMetaFormats: "PDF и EPUB",
     authorTitle: "{name}: книги в PDF бесплатно",
+    authorTitleShort: "{name}: книги в PDF",
     authorDesc: "Скачайте книги автора {name} в PDF бесплатно или читайте онлайн: {titles}. Без регистрации.",
     categoryDesc: "{n} бесплатных книг «{name}» в PDF для скачивания или чтения онлайн: {titles}. Без регистрации.",
     faqTitle: "Частые вопросы",
@@ -283,6 +294,7 @@ export const SEO_MESSAGES: Record<Locale, SeoMessages> = {
     bookMetaPages: "{n} sayfa",
     bookMetaFormats: "PDF ve EPUB",
     authorTitle: "{name} PDF Kitapları – Ücretsiz İndir",
+    authorTitleShort: "{name} PDF Kitapları",
     authorDesc: "{name} kitaplarını ücretsiz PDF olarak indirin veya çevrimiçi okuyun: {titles}. Kayıt gerekmez.",
     categoryDesc: "PDF olarak indirilebilen veya çevrimiçi okunabilen {n} ücretsiz {name} kitabı: {titles}. Kayıt gerekmez.",
     faqTitle: "Sık sorulan sorular",
@@ -310,6 +322,7 @@ export const SEO_MESSAGES: Record<Locale, SeoMessages> = {
     bookMetaPages: "共{n}页",
     bookMetaFormats: "PDF、EPUB",
     authorTitle: "{name}作品PDF免费下载",
+    authorTitleShort: "{name}作品PDF下载",
     authorDesc: "免费下载{name}的PDF图书或在线阅读：{titles}。无需注册。",
     categoryDesc: "{n}本免费{name}图书，可下载PDF或在线阅读：{titles}。无需注册。",
     faqTitle: "常见问题",
@@ -328,6 +341,7 @@ export const SEO_MESSAGES: Record<Locale, SeoMessages> = {
     bookMetaPages: "{n}ページ",
     bookMetaFormats: "PDF・EPUB",
     authorTitle: "{name}の本 PDF無料ダウンロード",
+    authorTitleShort: "{name}の本 PDF",
     authorDesc: "{name}の本をPDFで無料ダウンロード、またはオンラインで読めます：{titles}。登録不要。",
     categoryDesc: "{name}の無料本{n}冊をPDFでダウンロード、またはオンラインで読めます：{titles}。登録不要。",
     faqTitle: "よくある質問",

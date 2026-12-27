@@ -13,6 +13,9 @@ import { SITE_URL, SITE_NAME } from "@/lib/site";
 /** Au-delà de cette page, les listes paginées passent en noindex,follow. */
 export const MAX_INDEXED_PAGE = 5;
 
+/** Au-delà, Google coupe le titre : le suffixe « | Nom du site » est alors retiré. */
+export const MAX_TITLE = 60;
+
 export const DEFAULT_OG_IMAGE = { url: "/og-image.png", width: 1200, height: 630 };
 
 /** Rend une URL d'image absolue (les couvertures locales sont en /uploads/…). */
@@ -53,8 +56,9 @@ export function pageMetadata(o: PageMetaInput): Metadata {
   const indexLocales = o.indexLocales ?? INDEXED_LOCALES;
   const noindex = o.noindex || !indexLocales.includes(o.locale);
   const images = [{ ...image, url: absoluteUrl(image.url) }];
+  const tooLong = `${o.title} | ${o.siteName ?? SITE_NAME}`.length > MAX_TITLE;
   return {
-    title: o.absoluteTitle ? { absolute: o.title } : o.title,
+    title: o.absoluteTitle || tooLong ? { absolute: o.title } : o.title,
     description: o.description,
     // Version non indexée : canonical seul. Une liste hreflang dont la page est absente
     // est incohérente (Google exige l'auto-référence) et l'ignore.
