@@ -63,11 +63,7 @@ export default function robots(): MetadataRoute.Robots {
       // Robot très bavard (plusieurs milliers de requêtes par jour) : on lui demande d'espacer
       // ses visites de 10 s. Google n'est volontairement pas concerné.
       { userAgent: "Applebot", allow: "/", disallow, crawlDelay: 10 },
-      // Robot Google hors recherche (usages internes) : très gourmand en bande passante.
-      // Sans effet sur l'indexation, assurée par Googlebot.
-      { userAgent: "GoogleOther", disallow: "/" },
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,
-    host: SITE_URL,
   };
 }
