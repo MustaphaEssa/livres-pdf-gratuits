@@ -4,25 +4,13 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNod
 import Link from "@/i18n/navigation";
 import type { StudyPath } from "@/content/study-paths";
 import { buildStudyPlan, toRoman } from "@/lib/study-plan";
+import { STUDY_STRINGS, type StudyStrings } from "./strings";
 
-const TABS = [
-  ["planning", "Mon planning"],
-  ["comprendre", "Comprendre"],
-  ["quiz", "Quiz avec preuve"],
-  ["citations", "Citations"],
-  ["oral", "S'entraîner à l'oral"],
-  ["fiche", "Ma fiche"],
-] as const;
-type Tab = (typeof TABS)[number][0];
+const ALL_TABS = ["planning", "comprendre", "analyse", "quiz", "citations", "oral", "fiche"] as const;
+type Tab = (typeof ALL_TABS)[number];
 
 const DEFAULT_DAYS = 14;
-const ORAL_SECONDS = 120;
-const REVISION = {
-  quiz: { tab: "quiz", title: "Faire le quiz", text: "Relire les passages ratés" },
-  citations: { tab: "citations", title: "Apprendre les citations", text: "Cinq suffisent, bien comprises" },
-  oral: { tab: "oral", title: "S'entraîner à l'oral", text: "Puis relire la fiche" },
-  all: { tab: "quiz", title: "Quiz, citations et fiche", text: "Une seule journée de révision" },
-} as const;
+const REVISION_TABS = { quiz: "quiz", citations: "citations", oral: "oral", all: "quiz" } as const;
 
 interface Saved {
   date: string | null;
@@ -46,7 +34,6 @@ const addDays = (d: Date, n: number) => {
 const iso = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const daysUntil = (date: string) => Math.round((new Date(`${date}T12:00`).getTime() - today().getTime()) / 864e5);
-const plural = (n: number) => (n > 1 ? "s" : "");
 
 /** « avant *décisif* après » → le passage entre astérisques est surligné. */
 function Proof({ text }: { text: string }) {
@@ -86,7 +73,10 @@ export default function StudyPathView({ path, cover }: { path: StudyPath; cover:
     } catch {}
   };
 
-  const unit = path.unit ?? { one: "Chapitre", many: "Chapitres" };
+  const s = STUDY_STRINGS[path.lang ?? "fr"];
+  const unit = path.unit ?? s.unit;
+  const TABS = ALL_TABS.filter((t) => t !== "analyse" || path.analysis);
+  const isCollection = Boolean(path.unitNames) && !path.unit?.one.startsWith("Scène");
   const unitName = (i: number) => path.unitNames?.[i] ?? toRoman(i + 1);
   const days = ready ? (saved.date ? daysUntil(saved.date) : NaN) : DEFAULT_DAYS;
   const valid = days >= 1;
@@ -102,18 +92,18 @@ export default function StudyPathView({ path, cover }: { path: StudyPath; cover:
       title:
         d.first === d.last
           ? `${unit.one} ${unitName(d.first)}`
-          : `${unit.many} ${unitName(d.first)} à ${unitName(d.last)}`,
-      text: `à partir de la page ${d.fromPage}`,
+          : s.range(unit.many, unitName(d.first), unitName(d.last)),
+      text: s.fromPage(d.fromPage),
       page: d.fromPage as number | null,
       tab: null as Tab | null,
     }));
     const steps = plan.revision === 3 ? (["quiz", "citations", "oral"] as const) : plan.revision === 1 ? (["all"] as const) : [];
     const revision = steps.map((k) => ({
       keys: [`r-${k}`],
-      title: REVISION[k].title as string,
-      text: REVISION[k].text as string,
+      title: s.revision[k].title,
+      text: s.revision[k].text,
       page: null,
-      tab: REVISION[k].tab as Tab | null,
+      tab: REVISION_TABS[k] as Tab | null,
     }));
     return [...reading, ...revision];
   }, [plan]);
@@ -147,8 +137,8 @@ export default function StudyPathView({ path, cover }: { path: StudyPath; cover:
     const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
     if (!step) return;
     e.preventDefault();
-    const i = TABS.findIndex(([t]) => t === tab);
-    const t = TABS[(i + step + TABS.length) % TABS.length][0];
+    const i = TABS.indexOf(tab);
+    const t = TABS[(i + step + TABS.length) % TABS.length];
     setTab(t);
     document.getElementById(`tab-${t}`)?.focus();
   };
@@ -160,14 +150,14 @@ export default function StudyPathView({ path, cover }: { path: StudyPath; cover:
     </Link>
   );
   const panel = (t: Tab, children: ReactNode) => {
-    const after = TABS[TABS.findIndex(([x]) => x === t) + 1];
+    const after = TABS[TABS.indexOf(t) + 1] as Tab | undefined;
     return (
       <section role="tabpanel" id={`panel-${t}`} aria-labelledby={`tab-${t}`} hidden={tab !== t}>
         {children}
         {after && (
           <p className="study-next">
-            <button type="button" className="btn btn-outline" onClick={() => open(after[0])}>
-              Étape suivante : {after[1]}
+            <button type="button" className="btn btn-outline" onClick={() => open(after)}>
+              {s.nextStep(s.tabs[after])}
             </button>
           </p>
         )}
@@ -175,7 +165,7 @@ export default function StudyPathView({ path, cover }: { path: StudyPath; cover:
     );
   };
 
-  const dateFormat = useMemo(() => new Intl.DateTimeFormat("fr-FR", { weekday: "short", day: "numeric", month: "short" }), []);
+  const dateFormat = useMemo(() => new Intl.DateTimeFormat(s.dateLocale, { weekday: "short", day: "numeric", month: "short" }), [s]);
   const readingDays = plan?.reading.length ?? 0;
 
   return (
@@ -183,14 +173,14 @@ export default function StudyPathView({ path, cover }: { path: StudyPath; cover:
       <header className="study-hero">
         <div className="study-cover">{cover}</div>
         <div>
-          <h1>Je prépare {path.title}</h1>
+          <h1>{s.heading(path.title)}</h1>
           <p>{path.lead}</p>
           <p className="study-exam">
-            {path.exam}. Parcours : {path.theme}.
+            {path.exam}. {s.theme(path.theme)}.
           </p>
         </div>
         <div className="study-date">
-          <label htmlFor="exam-date">Date de mon examen</label>
+          <label htmlFor="exam-date">{s.examDate}</label>
           <input
             type="date"
             id="exam-date"
@@ -200,12 +190,10 @@ export default function StudyPathView({ path, cover }: { path: StudyPath; cover:
           />
           <p aria-live="polite">
             {!ready
-              ? "Votre planning se règle sur cette date."
+              ? s.dateHint
               : plan
-                ? `${days} jour${plural(days)} devant vous : ${readingDays} pour lire, environ ${Math.ceil(
-                    (path.lastPage - 1) / readingDays
-                  )} pages par jour${plan.revision ? `, puis ${plan.revision} pour réviser` : ""}.`
-                : "Choisissez une date à venir."}
+                ? s.summary(days, readingDays, Math.ceil((path.lastPage - 1) / readingDays), plan.revision)
+                : s.pickDate}
           </p>
         </div>
       </header>
@@ -213,13 +201,13 @@ export default function StudyPathView({ path, cover }: { path: StudyPath; cover:
       <div className="study-cols" ref={mainRef}>
         <div className="study-nav">
           <p className="study-progress" id="study-progress">
-            Parcours terminé à {progress} %
+            {s.progress(progress)}
           </p>
           <div className="study-bar" role="progressbar" aria-labelledby="study-progress" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
             <i style={{ width: `${progress}%` }} />
           </div>
-          <div className="study-tabs" role="tablist" aria-label="Étapes" onKeyDown={onTabKey}>
-            {TABS.map(([t, label]) => (
+          <div className="study-tabs" role="tablist" aria-label={s.steps} onKeyDown={onTabKey}>
+            {TABS.map((t) => (
               <button
                 key={t}
                 type="button"
@@ -230,7 +218,7 @@ export default function StudyPathView({ path, cover }: { path: StudyPath; cover:
                 tabIndex={tab === t ? 0 : -1}
                 onClick={() => setTab(t)}
               >
-                {label}
+                {s.tabs[t]}
                 {badge[t] && <small>{badge[t]}</small>}
               </button>
             ))}
@@ -241,9 +229,9 @@ export default function StudyPathView({ path, cover }: { path: StudyPath; cover:
           {panel(
             "planning",
             <>
-              <h2>Mon planning</h2>
-              <p className="study-sub">Chaque journée finit avec un texte complet. Cochez ce que vous avez lu.</p>
-              {!plan && <p>Indiquez la date de votre examen en haut de la page pour voir votre planning.</p>}
+              <h2>{s.planningTitle}</h2>
+              <p className="study-sub">{s.planningSub}</p>
+              {!plan && <p>{s.noPlan}</p>}
               <ol className="study-days">
                 {rows.map((r, i) => (
                   <li key={r.keys[0]} className={`${isDone(r.keys) ? "is-done" : ""} ${ready && i === next ? "is-next" : ""}`}>
@@ -251,10 +239,10 @@ export default function StudyPathView({ path, cover }: { path: StudyPath; cover:
                       type="checkbox"
                       checked={isDone(r.keys)}
                       onChange={(e) => toggle(r.keys, e.target.checked)}
-                      aria-label={`${r.title} : terminé`}
+                      aria-label={s.doneLabel(r.title)}
                     />
                     <span className="study-when">
-                      {!ready ? `Jour ${i + 1}` : i === 0 ? "Aujourd'hui" : dateFormat.format(addDays(today(), i))}
+                      {!ready ? s.day(i + 1) : i === 0 ? s.today : dateFormat.format(addDays(today(), i))}
                     </span>
                     <span className="study-what">
                       <strong>{r.title}</strong>
@@ -266,14 +254,14 @@ export default function StudyPathView({ path, cover }: { path: StudyPath; cover:
                         target="_blank"
                         rel="nofollow"
                         prefetch={false}
-                        aria-label={`Lire : ${r.title}`}
+                        aria-label={s.readLabel(r.title)}
                         className={`btn ${ready && i === next ? "btn-primary" : "btn-outline-accent"}`}
                       >
-                        Lire
+                        {s.read}
                       </Link>
                     ) : (
                       <button type="button" className="btn btn-outline-accent" onClick={() => open(r.tab!)}>
-                        Ouvrir
+                        {s.open}
                       </button>
                     )}
                   </li>
@@ -285,18 +273,16 @@ export default function StudyPathView({ path, cover }: { path: StudyPath; cover:
           {panel(
             "comprendre",
             <>
-              <h2>Ai-je bien compris ?</h2>
-              <p className="study-sub">
-                Lisez d&apos;abord le texte, puis ouvrez le résumé. Il dévoile tout, fin comprise.
-              </p>
+              <h2>{s.understandTitle}</h2>
+              <p className="study-sub">{s.understandSub}</p>
               {path.parts.map((p, i) => (
                 <details key={p.title} open={i === 0} className="study-part">
                   <summary>
                     <h3>{p.title}</h3>
                     <span>
                       {p.units
-                        ? p.units.map((u) => unitName(u - 1)).join(", ")
-                        : `${unit.many.toLowerCase()} ${unitName(p.from! - 1)} à ${unitName(p.to! - 1)}`}
+                        ? p.units.map((u) => (path.unitNames ? unitName(u - 1) : `${unit.one} ${unitName(u - 1)}`)).join(", ")
+                        : s.range(unit.many.toLowerCase(), unitName(p.from! - 1), unitName(p.to! - 1))}
                     </span>
                   </summary>
                   <p>{p.summary}</p>
@@ -308,7 +294,7 @@ export default function StudyPathView({ path, cover }: { path: StudyPath; cover:
                   <div className="study-row">
                     {pageLink(
                       path.chapterPages[(p.units?.[0] ?? p.from!) - 1],
-                      `Lire à partir de la page ${path.chapterPages[(p.units?.[0] ?? p.from!) - 1]}`
+                      s.readFrom(path.chapterPages[(p.units?.[0] ?? p.from!) - 1])
                     )}
                     <label>
                       <input
@@ -318,82 +304,129 @@ export default function StudyPathView({ path, cover }: { path: StudyPath; cover:
                           update({ parts: e.target.checked ? [...saved.parts, i] : saved.parts.filter((x) => x !== i) })
                         }
                       />
-                      J&apos;ai lu et compris
+                      {s.understood}
                     </label>
                   </div>
                 </details>
               ))}
-              <p className="study-more">
-                <Link href={`/blog/${path.article.slug}`} className="study-link">
-                  {path.article.label}
-                </Link>
-              </p>
+              {path.article && (
+                <p className="study-more">
+                  <Link href={`/blog/${path.article.slug}`} className="study-link">
+                    {path.article.label}
+                  </Link>
+                </p>
+              )}
             </>
           )}
 
+          {path.analysis &&
+            panel(
+              "analyse",
+              <>
+                <h2>{s.analysisTitle}</h2>
+                <p className="study-sub">{s.analysisSub}</p>
+                {path.analysis.sections.map((x, i) => (
+                  <details key={x.title} open={i === 0} className="study-part">
+                    <summary>
+                      <h3>{x.title}</h3>
+                    </summary>
+                    {x.paragraphs.map((p) => (
+                      <p key={p} style={{ marginBottom: 12 }}>
+                        {p}
+                      </p>
+                    ))}
+                  </details>
+                ))}
+                <h3 style={{ margin: "28px 0 4px" }}>{s.passagesTitle}</h3>
+                <ol className="study-quotes">
+                  {path.analysis.passages.map((x) => (
+                    <li key={x.title}>
+                      <strong>{x.title}</strong>
+                      <blockquote>{s.quote(x.quote)}</blockquote>
+                      <p>
+                        {x.comment} {pageLink(x.page)}
+                      </p>
+                    </li>
+                  ))}
+                </ol>
+                <h3 style={{ margin: "28px 0 4px" }}>{s.questionsTitle}</h3>
+                {path.analysis.questions.map((x) => (
+                  <details key={x.question} className="study-part">
+                    <summary>
+                      <h4>{x.question}</h4>
+                    </summary>
+                    <ol style={{ paddingInlineStart: 20 }}>
+                      {x.plan.map((p) => (
+                        <li key={p}>{p}</li>
+                      ))}
+                    </ol>
+                  </details>
+                ))}
+              </>
+            )}
           {panel(
             "quiz",
-            <Quiz path={path} pageLink={pageLink} onFinish={(n) => update({ best: Math.max(saved.best ?? 0, n) })} />
+            <Quiz s={s} path={path} pageLink={pageLink} onFinish={(n) => update({ best: Math.max(saved.best ?? 0, n) })} />
           )}
-          {panel("citations", <Quotes path={path} pageLink={pageLink} />)}
-          {panel("oral", <Oral path={path} pageLink={pageLink} active={tab === "oral"} />)}
+          {panel("citations", <Quotes s={s} path={path} pageLink={pageLink} />)}
+          {panel("oral", <Oral s={s} path={path} pageLink={pageLink} active={tab === "oral"} />)}
 
           {panel(
             "fiche",
             <>
               <div className="study-noprint">
-                <h2>Ma fiche de la veille</h2>
-                <p className="study-sub">Une page à imprimer et à relire avant l&apos;examen.</p>
+                <h2>{s.sheetTitle}</h2>
+                <p className="study-sub">{s.sheetSub}</p>
                 <button type="button" className="btn btn-primary" onClick={() => window.print()}>
-                  Imprimer la fiche
+                  {s.print}
                 </button>
               </div>
               <article className="study-sheet">
                 <h3 className="study-sheet-title">
                   {path.title}, {path.author}, {path.year}
                 </h3>
-                <p>Parcours : {path.theme}</p>
-                <h4>{path.unitNames && !path.unit?.one.startsWith("Scène") ? "Le recueil" : "L'histoire"}</h4>
+                <p>{s.sheetTheme(path.theme)}</p>
+                <h4>{isCollection ? s.collection : s.story}</h4>
                 <p>{path.sheet.story}</p>
                 <div className="study-two">
                   <div>
-                    <h4>{path.unitNames && !path.unit?.one.startsWith("Scène") ? "Les figures" : "Les personnages"}</h4>
+                    <h4>{isCollection ? s.figures : s.people}</h4>
                     <ul>
                       {path.sheet.people.map((x) => (
                         <li key={x.name}>
-                          <strong>{x.name}</strong> : {x.text}
+                          <strong>{x.name}</strong>{path.lang === "en" ? ":" : " :"} {x.text}
                         </li>
                       ))}
                     </ul>
                   </div>
                   <div>
-                    <h4>Les thèmes</h4>
+                    <h4>{s.themesTitle}</h4>
                     <ul>
                       {path.sheet.themes.map((x) => (
                         <li key={x.name}>
-                          <strong>{x.name}</strong> : {x.text}
+                          <strong>{x.name}</strong>{path.lang === "en" ? ":" : " :"} {x.text}
                         </li>
                       ))}
                     </ul>
                   </div>
                 </div>
-                <h4>Les citations à retenir</h4>
+                <h4>{s.quotesToKeep}</h4>
                 <ul>
                   {path.sheet.quotes.map((i) => (
                     <li key={i}>
-                      « {path.quotes[i].start} {path.quotes[i].end} » (p. {path.quotes[i].page})
+                      {s.quote(`${path.quotes[i].start} ${path.quotes[i].end}`)} (p. {path.quotes[i].page})
                     </li>
                   ))}
                 </ul>
-                <h4>Les passages à revoir</h4>
+                <h4>{s.passages}</h4>
                 <ul>
                   {path.sheet.passages.map((x) => (
                     <li key={x.name}>
-                      {x.name} : p. {x.page}
+                      {x.name}{path.lang === "en" ? ":" : " :"} p. {x.page}
                     </li>
                   ))}
                 </ul>
-                <p className="study-sheet-foot">livrespdfgratuits.com, pages du PDF du site</p>
+                <p className="study-sheet-foot">{s.sheetFoot}</p>
               </article>
             </>
           )}
@@ -405,7 +438,7 @@ export default function StudyPathView({ path, cover }: { path: StudyPath; cover:
 
 type PageLink = (page: number, label?: string) => ReactNode;
 
-function Quiz({ path, pageLink, onFinish }: { path: StudyPath; pageLink: PageLink; onFinish: (good: number) => void }) {
+function Quiz({ s, path, pageLink, onFinish }: { s: StudyStrings; path: StudyPath; pageLink: PageLink; onFinish: (good: number) => void }) {
   const total = path.quiz.length;
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<number[]>([]);
@@ -420,8 +453,8 @@ function Quiz({ path, pageLink, onFinish }: { path: StudyPath; pageLink: PageLin
 
   return (
     <>
-      <h2>Quiz avec preuve</h2>
-      <p className="study-sub">{total} questions, dans l&apos;ordre du livre. Après chaque réponse, vous voyez le passage exact.</p>
+      <h2>{s.quizTitle}</h2>
+      <p className="study-sub">{s.quizSub(total)}</p>
       <div className="study-quiz" ref={boxRef}>
         {path.quiz.map((q, i) => {
           const given = answers[i];
@@ -429,7 +462,7 @@ function Quiz({ path, pageLink, onFinish }: { path: StudyPath; pageLink: PageLin
           return (
             <div key={q.question} hidden={i !== index}>
               <p className="study-count">
-                Question {i + 1} sur {total}
+                {s.questionOf(i + 1, total)}
               </p>
               <h3 tabIndex={-1} data-current={i === index ? "" : undefined}>
                 {q.question}
@@ -449,11 +482,11 @@ function Quiz({ path, pageLink, onFinish }: { path: StudyPath; pageLink: PageLin
                 {answered && (
                   <div className="study-proof">
                     <strong className={given === q.answer ? "is-right" : "is-wrong"}>
-                      {given === q.answer ? "Bonne réponse." : `Ce n'est pas ça. La bonne réponse : ${q.options[q.answer]}.`}
+                      {given === q.answer ? s.right : s.wrong(q.options[q.answer])}
                     </strong>
                     <Proof text={q.proof} />
                     <div className="study-row">
-                      {pageLink(q.page, `Voir la page ${q.page} du livre`)}
+                      {pageLink(q.page, s.seePage(q.page))}
                       <button
                         type="button"
                         className="btn btn-primary"
@@ -462,7 +495,7 @@ function Quiz({ path, pageLink, onFinish }: { path: StudyPath; pageLink: PageLin
                           goTo(i + 1);
                         }}
                       >
-                        {i + 1 < total ? "Question suivante" : "Voir mon résultat"}
+                        {i + 1 < total ? s.nextQuestion : s.result}
                       </button>
                     </div>
                   </div>
@@ -474,11 +507,11 @@ function Quiz({ path, pageLink, onFinish }: { path: StudyPath; pageLink: PageLin
         {index === total && (
           <div>
             <h3 tabIndex={-1} data-current="">
-              {good} bonne{plural(good)} réponse{plural(good)} sur {total}
+              {s.score(good, total)}
             </h3>
             {missed.length ? (
               <>
-                <p>À relire :</p>
+                <p>{s.toReread}</p>
                 <ul className="study-missed">
                   {missed.map((q) => (
                     <li key={q.question}>
@@ -488,7 +521,7 @@ function Quiz({ path, pageLink, onFinish }: { path: StudyPath; pageLink: PageLin
                 </ul>
               </>
             ) : (
-              <p>Vous connaissez bien le livre. Passez aux citations.</p>
+              <p>{s.allRight}</p>
             )}
             <button
               type="button"
@@ -499,7 +532,7 @@ function Quiz({ path, pageLink, onFinish }: { path: StudyPath; pageLink: PageLin
                 goTo(0);
               }}
             >
-              Refaire le quiz
+              {s.retry}
             </button>
           </div>
         )}
@@ -508,19 +541,19 @@ function Quiz({ path, pageLink, onFinish }: { path: StudyPath; pageLink: PageLin
   );
 }
 
-function Quotes({ path, pageLink }: { path: StudyPath; pageLink: PageLink }) {
+function Quotes({ s, path, pageLink }: { s: StudyStrings; path: StudyPath; pageLink: PageLink }) {
   const themes = useMemo(() => [...new Set(path.quotes.map((q) => q.theme))], [path]);
   const [theme, setTheme] = useState<string | null>(null);
   const [hide, setHide] = useState(false);
   const [shown, setShown] = useState<number[]>([]);
   return (
     <>
-      <h2>{path.quotes.length} citations à connaître</h2>
-      <p className="study-sub">Choisissez un thème. Pour les apprendre, cachez la fin et essayez de la retrouver.</p>
-      <div className="chips" role="group" aria-label="Thèmes">
+      <h2>{s.quotesTitle(path.quotes.length)}</h2>
+      <p className="study-sub">{s.quotesSub}</p>
+      <div className="chips" role="group" aria-label={s.themes}>
         {[null, ...themes].map((t) => (
           <button key={t ?? "tous"} type="button" className="chip" aria-pressed={theme === t} onClick={() => setTheme(t)}>
-            {t ?? "Tous"}
+            {t ?? s.all}
           </button>
         ))}
       </div>
@@ -534,16 +567,17 @@ function Quotes({ path, pageLink }: { path: StudyPath; pageLink: PageLink }) {
               setShown([]);
             }}
           />
-          Cacher la fin des citations
+          {s.hideEnd}
         </label>
       </div>
       <ol className="study-quotes">
         {path.quotes.map((q, i) => (
           <li key={q.start} hidden={theme !== null && q.theme !== theme}>
             <blockquote>
-              «&nbsp;{q.start}{" "}
+              {s.quoteOpen}
+              {q.start}{" "}
               {hide && !shown.includes(i) ? (
-                <button type="button" className="study-hidden" aria-label="Montrer la fin" onClick={() => setShown([...shown, i])}>
+                <button type="button" className="study-hidden" aria-label={s.showEnd} onClick={() => setShown([...shown, i])}>
                   {q.end}
                 </button>
               ) : hide ? (
@@ -551,7 +585,7 @@ function Quotes({ path, pageLink }: { path: StudyPath; pageLink: PageLink }) {
               ) : (
                 q.end
               )}
-              &nbsp;»
+              {s.quoteClose}
             </blockquote>
             <p>
               {q.use} {pageLink(q.page)}
@@ -563,9 +597,9 @@ function Quotes({ path, pageLink }: { path: StudyPath; pageLink: PageLink }) {
   );
 }
 
-function Oral({ path, pageLink, active }: { path: StudyPath; pageLink: PageLink; active: boolean }) {
+function Oral({ s, path, pageLink, active }: { s: StudyStrings; path: StudyPath; pageLink: PageLink; active: boolean }) {
   const [index, setIndex] = useState(0);
-  const [left, setLeft] = useState(ORAL_SECONDS);
+  const [left, setLeft] = useState(s.oralSeconds);
   const [running, setRunning] = useState(false);
   const [hints, setHints] = useState(false);
 
@@ -585,37 +619,37 @@ function Oral({ path, pageLink, active }: { path: StudyPath; pageLink: PageLink;
   }, [active]);
 
   const start = () => {
-    if (!left) setLeft(ORAL_SECONDS);
+    if (!left) setLeft(s.oralSeconds);
     setRunning(!running);
   };
   const another = () => {
     setIndex((index + 1 + Math.floor(Math.random() * (path.oral.length - 1))) % path.oral.length);
-    setLeft(ORAL_SECONDS);
+    setLeft(s.oralSeconds);
     setRunning(false);
     setHints(false);
   };
 
   return (
     <>
-      <h2>S&apos;entraîner à l&apos;oral</h2>
-      <p className="study-sub">Répondez à voix haute pendant deux minutes, puis comparez avec les pistes.</p>
+      <h2>{s.oralTitle}</h2>
+      <p className="study-sub">{s.oralSub}</p>
       {path.oral.map((o, i) => (
         <div key={o.question} hidden={i !== index}>
           <div className="study-oral">
-            <small>Question possible à l&apos;entretien</small>
+            <small>{s.oralLabel}</small>
             <h3>{o.question}</h3>
             <div className="study-row">
               <span className="study-timer" role="timer">
                 {Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}
               </span>
               <button type="button" className="btn btn-gold" onClick={start}>
-                {running ? "Pause" : left === ORAL_SECONDS ? "Démarrer" : left ? "Reprendre" : "Recommencer"}
+                {running ? s.pause : left === s.oralSeconds ? s.start : left ? s.resume : s.restart}
               </button>
               <button type="button" className="btn btn-outline" onClick={another}>
-                Autre question
+                {s.another}
               </button>
               <button type="button" className="btn btn-outline" aria-expanded={hints} onClick={() => setHints(!hints)}>
-                {hints ? "Cacher les pistes" : "Voir les pistes"}
+                {hints ? s.hideHints : s.showHints}
               </button>
             </div>
           </div>

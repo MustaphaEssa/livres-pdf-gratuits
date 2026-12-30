@@ -9,7 +9,8 @@
   .study-row label { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
 
   .study-hero { display: grid; grid-template-columns: 132px 1fr 330px; gap: 28px; align-items: center; margin-top: 12px; padding: 28px; border-radius: var(--radius); background: var(--accent); color: #fff; }
-  .study-hero h1 { font-size: clamp(28px, 3.8vw, 44px); line-height: 1.08; letter-spacing: -.02em; }
+  .study-hero h1 { font-size: clamp(28px, 3.8vw, 44px); line-height: 1.08; letter-spacing: -.02em; overflow-wrap: anywhere; }
+  .study-hero > div { min-width: 0; }
   .study-hero h1 + p { max-width: 48ch; margin-top: 12px; color: #dbe0ec; }
   .study-exam { margin-top: 12px; font-size: 14px; color: #cdd4e4; }
   .study-date { padding: 18px; border-radius: 14px; background: var(--ivory); color: var(--ink); }
@@ -89,6 +90,8 @@
 
   @media (max-width: 1000px) {
     .study-hero { grid-template-columns: 84px 1fr; gap: 18px; align-items: start; padding: 20px; }
+    .study-hero { grid-template-columns: 84px minmax(0, 1fr); }
+    .study-hero h1 { font-size: 26px; }
     .study-date { grid-column: 1 / -1; }
     .study-cols { display: block; padding-top: 24px; }
     .study-nav { position: static; margin-bottom: 24px; }

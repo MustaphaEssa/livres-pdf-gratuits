@@ -18,7 +18,7 @@ const fail = (msg) => {
 };
 
 for (const [slug, p] of Object.entries(STUDY_PATHS)) {
-  const data = new Uint8Array(fs.readFileSync(path.join(dir, `${p.bookSlug}.pdf`)));
+  const data = new Uint8Array(fs.readFileSync(path.join(dir, p.pdfFile ?? `${p.bookSlug}.pdf`)));
   const pdf = await getDocument({ data, verbosity: 0 }).promise;
   const text = {};
   for (let i = 1; i <= pdf.numPages; i++) {
@@ -31,6 +31,9 @@ for (const [slug, p] of Object.entries(STUDY_PATHS)) {
   }
   for (const q of p.quotes) {
     if (!text[q.page]?.includes(clean(`${q.start} ${q.end}`))) fail(`${slug} citation p. ${q.page} : ${q.start}`);
+  }
+  for (const q of p.analysis?.passages ?? []) {
+    if (!text[q.page]?.includes(clean(q.quote))) fail(`${slug} analyse p. ${q.page} : ${q.quote}`);
   }
   // Chaque unité de lecture appartient à une partie et à une seule
   const covered = p.parts

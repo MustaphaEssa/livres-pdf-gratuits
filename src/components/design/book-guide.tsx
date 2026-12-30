@@ -10,11 +10,30 @@ function hoursLabel(hours: number): string {
 
 const capitalize = (s: string) => s[0].toUpperCase() + s.slice(1);
 
+/** Fiches anglaises : lien vers le parcours de révision, s'il existe. */
+export function StudyPathLink({ slug, canRead }: { slug: string; canRead: boolean }) {
+  const [pathSlug, path] = Object.entries(STUDY_PATHS).find(([, p]) => p.lang === "en" && p.bookSlug === slug) ?? [];
+  if (!canRead || !path) return null;
+  return (
+    <section aria-labelledby="revise">
+      <h2 id="revise">Exam revision</h2>
+      <p className="prose">
+        A reading plan, a quiz with page references, checked quotes and essay practice for {path.title}.
+      </p>
+      <p style={{ marginTop: 20 }}>
+        <Link href={`/preparer/${pathSlug}`} className="btn btn-gold">
+          Revise “{path.title}” for your exam
+        </Link>
+      </p>
+    </section>
+  );
+}
+
 /** Durée, personnages et citations expliquées : fiches françaises qui ont un guide. */
 export default function BookGuideSections({ slug, canRead }: { slug: string; canRead: boolean }) {
   const guide = BOOK_GUIDES[slug];
   // Un parcours peut porter sur une œuvre contenue dans un recueil : on cherche par le livre
-  const [pathSlug, path] = Object.entries(STUDY_PATHS).find(([, p]) => p.bookSlug === slug) ?? [];
+  const [pathSlug, path] = Object.entries(STUDY_PATHS).find(([, p]) => !p.lang && p.bookSlug === slug) ?? [];
   const studyLink = canRead && path && (
     <p style={{ marginTop: 20 }}>
       <Link href={`/preparer/${pathSlug}`} className="btn btn-gold">

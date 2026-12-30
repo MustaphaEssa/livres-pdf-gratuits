@@ -81,7 +81,7 @@ export default async function HomePage() {
       blogLanguageFor(locale).then((lang) => getLatestPosts(3, lang)),
       getSiteSettings(),
       // Révisions du bac : en français seulement, comme les parcours eux-mêmes
-      locale === "fr" ? getStudyPathCards() : [],
+      getStudyPathCards(locale),
     ]);
 
   // L'arche montre les premiers titres ; « les classiques » en bas de page en montre
@@ -167,9 +167,13 @@ export default async function HomePage() {
           <section className="section wrap" aria-labelledby="bac-title">
             <div className="section-head">
               <div>
-                <div className="eyebrow">Bac de français 2027</div>
-                <h2 id="bac-title">Je prépare mon livre</h2>
-                <p>Un planning de lecture, un quiz avec la page, des citations vérifiées et l’oral. Gratuit, sans inscription.</p>
+                <div className="eyebrow">{locale === "en" ? "GCSE English Literature" : "Bac de français 2027"}</div>
+                <h2 id="bac-title">{locale === "en" ? "Revise your set text" : "Je prépare mon livre"}</h2>
+                <p>
+                  {locale === "en"
+                    ? "A reading plan, a quiz with page references, checked quotes and essay practice. Free, no sign-up."
+                    : "Un planning de lecture, un quiz avec la page, des citations vérifiées et l’oral. Gratuit, sans inscription."}
+                </p>
               </div>
             </div>
             <div className="list-grid bac-grid">
@@ -183,7 +187,7 @@ export default async function HomePage() {
                   <span className="list-card-text">
                     <span className="list-card-title">{p.title}</span>
                     <span className="list-card-desc">{p.author}</span>
-                    <span className="list-card-count">Réviser ce livre</span>
+                    <span className="list-card-count">{locale === "en" ? "Revise this book" : "Réviser ce livre"}</span>
                   </span>
                 </Link>
               ))}

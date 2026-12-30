@@ -7,6 +7,7 @@ import { CAHIER_DE_DOUAI } from "./study-path-cahier-de-douai";
 import { LE_MENTEUR } from "./study-path-le-menteur";
 import { BADINE } from "./study-path-badine";
 import { POT_BOUILLE } from "./study-path-pot-bouille";
+import { CHRISTMAS_CAROL } from "./study-path-christmas-carol";
 
 export interface StudyPart {
   title: string;
@@ -43,8 +44,19 @@ export interface StudyOral {
   hints: { label: string; text: string; page: number }[];
 }
 
+/** Analyse littéraire (lycée et université). Les citations des passages sont contrôlées dans le PDF. */
+export interface StudyAnalysis {
+  sections: { title: string; paragraphs: string[] }[];
+  passages: { title: string; page: number; quote: string; comment: string }[];
+  questions: { question: string; plan: string[] }[];
+}
+
 export interface StudyPath {
+  /** Langue du parcours et de son interface : français si absent */
+  lang?: "en";
   bookSlug: string;
+  /** Nom du PDF s'il diffère de l'adresse du livre (contrôle local) */
+  pdfFile?: string;
   title: string;
   author: string;
   year: number;
@@ -74,12 +86,14 @@ export interface StudyPath {
     quotes: number[];
     passages: { name: string; page: number }[];
   };
-  article: { slug: string; label: string };
+  article?: { slug: string; label: string };
+  analysis?: StudyAnalysis;
   /** Date de la dernière vérification du programme et des pages */
   checked: string;
 }
 
 export const STUDY_PATHS: Record<string, StudyPath> = {
+  "a-christmas-carol": CHRISTMAS_CAROL,
   "cahier-de-douai": CAHIER_DE_DOUAI,
   "le-menteur": LE_MENTEUR,
   "on-ne-badine-pas-avec-l-amour": BADINE,

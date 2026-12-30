@@ -1,10 +1,11 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import DesignShell from "@/components/design/shell";
 import BookCover from "@/components/design/book-cover";
 import FrenchOnlyNotice from "@/components/design/french-only";
 import JsonLd, { breadcrumbLd } from "@/components/seo/json-ld";
 import StudyPathView from "@/components/study/study-path";
 import { STUDY_PATHS } from "@/content/study-paths";
+import { localizePath } from "@/i18n/config";
 import { frenchOnlyAlternates } from "@/i18n/seo";
 import { getServerI18n } from "@/i18n/server";
 import Link from "@/i18n/navigation";
@@ -28,34 +29,40 @@ export async function generateMetadata({ params }: Props) {
   const [data, { locale }] = await Promise.all([load(slug), getServerI18n()]);
   if (!data) return { title: "Page introuvable", robots: { index: false } };
   const { path } = data;
-  const url = `/preparer/${slug}`;
+  const lang = path.lang ?? "fr";
+  const url = localizePath(lang, `/preparer/${slug}`);
   return {
     title: { absolute: path.metaTitle },
     description: path.metaDescription,
-    alternates: frenchOnlyAlternates(url),
+    alternates: path.lang ? { canonical: url } : frenchOnlyAlternates(url),
     openGraph: { title: path.metaTitle, description: path.metaDescription, url: `${SITE_URL}${url}` },
-    ...(locale === "fr" ? {} : { robots: { index: false, follow: true } }),
+    ...(locale === lang ? {} : { robots: { index: false, follow: true } }),
   };
 }
 
 export default async function StudyPage({ params }: Props) {
   const { slug } = await params;
-  const [data, { t }] = await Promise.all([load(slug), getServerI18n()]);
+  const [data, { t, locale }] = await Promise.all([load(slug), getServerI18n()]);
   if (!data) notFound();
   const { path, book } = data;
+  const lang = path.lang ?? "fr";
+  // Un parcours anglais n'existe que sous /en : ailleurs, on y renvoie
+  if (path.lang && locale !== path.lang) redirect(localizePath(path.lang, `/preparer/${slug}`));
+  const en = lang === "en";
+  const crumb = en ? "Exam revision" : "Préparer l'examen";
   const { title, author, coverImage, language } = book;
-  const cover = { slug: book.slug, title, author, coverImage, language };
-  const url = `/preparer/${slug}`;
-  const checked = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeZone: "UTC" }).format(new Date(path.checked));
+  const cover = { slug: book.slug, title: path.lang ? path.title : title, author, coverImage, language };
+  const url = localizePath(lang, `/preparer/${slug}`);
+  const checked = new Intl.DateTimeFormat(en ? "en-GB" : "fr-FR", { dateStyle: "long", timeZone: "UTC" }).format(new Date(path.checked));
 
   return (
     <DesignShell>
       <JsonLd
         data={[
           breadcrumbLd([
-            { name: t.nav.home, url: "/" },
-            { name: path.title, url: `/livre/${path.bookSlug}` },
-            { name: "Préparer l'examen", url },
+            { name: t.nav.home, url: localizePath(lang, "/") },
+            { name: path.title, url: localizePath(lang, `/livre/${path.bookSlug}`) },
+            { name: crumb, url },
           ]),
           {
             "@context": "https://schema.org",
@@ -63,7 +70,7 @@ export default async function StudyPage({ params }: Props) {
             name: path.metaTitle,
             description: path.metaDescription,
             url: `${SITE_URL}${url}`,
-            inLanguage: "fr",
+            inLanguage: lang,
             isAccessibleForFree: true,
             learningResourceType: ["Quiz", "Study guide"],
             educationalLevel: path.exam,
@@ -73,21 +80,29 @@ export default async function StudyPage({ params }: Props) {
           },
         ]}
       />
-      <div className="wrap" lang="fr">
+      <div className="wrap" lang={lang}>
         <nav className="breadcrumb" aria-label={t.common.breadcrumb}>
           <Link href="/">{t.nav.home}</Link>
           <span aria-hidden="true">/</span>
           <Link href={`/livre/${path.bookSlug}`}>{path.title}</Link>
           <span aria-hidden="true">/</span>
-          <span aria-current="page">Préparer l&apos;examen</span>
+          <span aria-current="page">{crumb}</span>
         </nav>
-        <FrenchOnlyNotice />
+        {!path.lang && <FrenchOnlyNotice />}
         <StudyPathView path={path} cover={<BookCover book={cover} priority />} />
-        <p className="study-source">
-          Programme : <a href={path.source.url}>{path.source.label}</a>. Citations et pages vérifiées dans le PDF du site le{" "}
-          {checked}. Pour un devoir, citez l&apos;édition demandée par votre professeur. Votre avancement reste sur cet appareil.
-          Une erreur ? <Link href="/contact">Écrivez-nous</Link>.
-        </p>
+        {en ? (
+          <p className="study-source">
+            Set text list: <a href={path.source.url}>{path.source.label}</a>. Quotes and page numbers checked against the PDF
+            on this site on {checked}. In the exam, follow your own specification and your teacher&apos;s edition. Your
+            progress stays on this device. Spotted a mistake? <Link href="/contact">Write to us</Link>.
+          </p>
+        ) : (
+          <p className="study-source">
+            Programme : <a href={path.source.url}>{path.source.label}</a>. Citations et pages vérifiées dans le PDF du site le{" "}
+            {checked}. Pour un devoir, citez l&apos;édition demandée par votre professeur. Votre avancement reste sur cet
+            appareil. Une erreur ? <Link href="/contact">Écrivez-nous</Link>.
+          </p>
+        )}
       </div>
     </DesignShell>
   );

@@ -142,10 +142,11 @@ export async function sitemapEntries(): Promise<Entry[]> {
         images: b.coverImage ? [{ url: b.coverImage, title: b.title }] : undefined,
       });
     }
-    // Parcours de révision : en français seulement, tant que leur livre est publié
+    // Parcours de révision : dans leur seule langue, tant que leur livre est publié
     for (const [slug, p] of Object.entries(STUDY_PATHS)) {
       if (!books.some((b) => b.slug === p.bookSlug)) continue;
-      entries.push({ path: `/preparer/${slug}`, lastmod: new Date(p.checked), freq: "monthly", priority: 0.7, i18n: false });
+      const page = { path: `/preparer/${slug}`, lastmod: new Date(p.checked), freq: "monthly" as const, priority: 0.7 };
+      entries.push(p.lang ? { ...page, i18n: true, locales: [p.lang] } : { ...page, i18n: false });
     }
     for (const p of posts) {
       // Article dans une seule langue : FR → sitemap fr (sans hreflang) ; autre → sitemap de sa langue
