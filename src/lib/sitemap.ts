@@ -2,6 +2,7 @@ import prisma from "@/lib/db";
 import { SUBMIT_INDEXED } from "@/i18n/submit";
 import { EDITORIAL_POLICY_LOCALES, EDITORIAL_POLICY_PATH } from "@/i18n/editorial-policy-nav";
 import { SITE_URL } from "@/lib/site";
+import { STUDY_PATHS } from "@/content/study-paths";
 import { authorIndexLocales, BLOG_LOCALES, INDEXED_LOCALES } from "@/i18n/seo";
 import { bioLocales } from "@/lib/author-bios";
 import { isLowValueBook } from "@/lib/book-quality";
@@ -140,6 +141,11 @@ export async function sitemapEntries(): Promise<Entry[]> {
         locales,
         images: b.coverImage ? [{ url: b.coverImage, title: b.title }] : undefined,
       });
+    }
+    // Parcours de révision : en français seulement, tant que leur livre est publié
+    for (const [slug, p] of Object.entries(STUDY_PATHS)) {
+      if (!books.some((b) => b.slug === p.bookSlug)) continue;
+      entries.push({ path: `/preparer/${slug}`, lastmod: new Date(p.checked), freq: "monthly", priority: 0.7, i18n: false });
     }
     for (const p of posts) {
       // Article dans une seule langue : FR → sitemap fr (sans hreflang) ; autre → sitemap de sa langue

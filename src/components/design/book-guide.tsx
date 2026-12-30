@@ -1,5 +1,6 @@
 import Link from "@/i18n/navigation";
 import { BOOK_GUIDES, readingHours } from "@/content/book-guides";
+import { STUDY_PATHS } from "@/content/study-paths";
 
 function hoursLabel(hours: number): string {
   const whole = Math.floor(hours);
@@ -28,6 +29,13 @@ export default function BookGuideSections({ slug, canRead }: { slug: string; can
             </li>
           ))}
         </ul>
+        {canRead && Object.hasOwn(STUDY_PATHS, slug) && (
+          <p style={{ marginTop: 20 }}>
+            <Link href={`/preparer/${slug}`} className="btn btn-gold">
+              Préparer ce livre pour l&apos;examen
+            </Link>
+          </p>
+        )}
       </section>
 
       <section aria-labelledby="quotes">

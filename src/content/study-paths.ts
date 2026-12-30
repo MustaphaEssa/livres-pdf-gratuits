@@ -1,0 +1,442 @@
+// Parcours de révision (/preparer/<slug>) : planning, résumé par partie, quiz avec preuve,
+// citations par thème, oral et fiche à imprimer.
+// `page` est la page du PDF du site (#page=N). Chaque preuve et chaque citation est contrôlée par
+// scripts/check-study-paths.mjs : à relancer si le PDF du livre est remplacé.
+
+export interface StudyPart {
+  title: string;
+  /** Premier et dernier chapitre (à partir de 1) */
+  from: number;
+  to: number;
+  summary: string;
+  points: string[];
+}
+
+export interface StudyQuestion {
+  question: string;
+  options: string[];
+  answer: number;
+  page: number;
+  /** Phrase du livre qui donne la réponse ; le passage décisif est entre astérisques */
+  proof: string;
+}
+
+export interface StudyQuote {
+  start: string;
+  /** Fin de la citation, à retrouver de mémoire */
+  end: string;
+  page: number;
+  theme: string;
+  /** À quoi sert la citation dans une réponse */
+  use: string;
+}
+
+export interface StudyOral {
+  question: string;
+  hints: { label: string; text: string; page: number }[];
+}
+
+export interface StudyPath {
+  bookSlug: string;
+  title: string;
+  author: string;
+  year: number;
+  /** Examen concerné, avec sa source */
+  exam: string;
+  theme: string;
+  source: { label: string; url: string };
+  metaTitle: string;
+  metaDescription: string;
+  lead: string;
+  /** Page où commence chaque chapitre */
+  chapterPages: number[];
+  lastPage: number;
+  parts: StudyPart[];
+  quiz: StudyQuestion[];
+  quotes: StudyQuote[];
+  oral: StudyOral[];
+  sheet: {
+    story: string;
+    people: { name: string; text: string }[];
+    themes: { name: string; text: string }[];
+    /** Rang des citations à retenir en priorité */
+    quotes: number[];
+    passages: { name: string; page: number }[];
+  };
+  article: { slug: string; label: string };
+  /** Date de la dernière vérification du programme et des pages */
+  checked: string;
+}
+
+export const STUDY_PATHS: Record<string, StudyPath> = {
+  "therese-raquin": {
+    bookSlug: "therese-raquin",
+    title: "Thérèse Raquin",
+    author: "Émile Zola",
+    year: 1867,
+    exam: "Bac de français 2027, voie technologique",
+    theme: "Anatomie des passions",
+    source: {
+      label: "document Éduscol sur Thérèse Raquin",
+      url: "https://eduscol.education.gouv.fr/sites/default/files/document/ra26lyceet1francaisemilezolaoeuvreparcourspdf-126005.pdf",
+    },
+    metaTitle: "Réviser Thérèse Raquin : planning, quiz et oral du bac",
+    metaDescription:
+      "Préparez Thérèse Raquin pour le bac 2027 : planning de lecture selon votre date, quiz de 20 questions avec la page du livre, citations, oral et fiche à imprimer.",
+    lead: "Lisez le roman, vérifiez que vous l'avez compris et entraînez-vous pour l'oral. Chaque réponse renvoie à la bonne page du livre.",
+    chapterPages: [
+      2, 4, 7, 10, 12, 15, 17, 21, 24, 28, 30, 36, 39, 42, 44, 45, 49, 53, 55, 61, 63, 70, 73, 75, 79, 83, 88, 91, 95, 100, 104,
+      109,
+    ],
+    lastPage: 112,
+    parts: [
+      {
+        title: "Une vie enterrée",
+        from: 1,
+        to: 4,
+        summary:
+          "Thérèse a grandi dans la chambre de malade de son cousin Camille, et on la marie avec lui. La famille quitte Vernon pour une mercerie sombre du passage du Pont-Neuf, à Paris.",
+        points: [
+          "Le décor annonce la mort : boutique humide, fosse, caveau.",
+          "Thérèse se tait. Personne ne devine sa colère.",
+          "Le jeudi, les invités jouent aux dominos et ne voient rien.",
+        ],
+      },
+      {
+        title: "La passion et l'idée du crime",
+        from: 5,
+        to: 10,
+        summary:
+          "Camille ramène Laurent, un ami d'enfance. Thérèse devient sa maîtresse. Quand ils ne peuvent plus se voir, Laurent décide de tuer Camille.",
+        points: [
+          "La liaison commence par un calcul de Laurent.",
+          "Le portrait raté de Camille le montre déjà comme un noyé.",
+          "Michaud parle des crimes impunis devant les futurs coupables.",
+        ],
+      },
+      {
+        title: "Le meurtre et son succès",
+        from: 11,
+        to: 15,
+        summary:
+          "À Saint-Ouen, Laurent jette Camille à l'eau pendant une promenade en barque. Tout le monde croit à un accident.",
+        points: [
+          "Camille mord Laurent au cou : la trace ne partira pas.",
+          "Laurent cherche le corps chaque matin à la Morgue.",
+          "Les soirées du jeudi reprennent vite, comme avant.",
+        ],
+      },
+      {
+        title: "Le mariage avec un mort",
+        from: 16,
+        to: 23,
+        summary:
+          "Après plus d'un an, Thérèse et Laurent se marient. La nuit de noces est une nuit de terreur : ils sentent le noyé entre eux.",
+        points: [
+          "Ils ont tué pour être ensemble et ne se désirent plus.",
+          "Leurs proches croient avoir eu eux-mêmes l'idée du mariage.",
+          "Zola parle de nerfs et de peur, pas de vrai remords.",
+        ],
+      },
+      {
+        title: "La mère sait tout",
+        from: 24,
+        to: 28,
+        summary:
+          "Mme Raquin devient paralysée. Une nuit, les époux parlent du crime devant elle. Elle essaie de les dénoncer, mais sa main retombe.",
+        points: [
+          "Laurent peint mieux, mais toutes ses têtes ressemblent à Camille.",
+          "Seuls les yeux de Mme Raquin vivent encore.",
+          "Les invités lisent son message de travers.",
+        ],
+      },
+      {
+        title: "La chute",
+        from: 29,
+        to: 32,
+        summary:
+          "Les époux se haïssent et ont peur d'être trahis. Chacun prépare la mort de l'autre. Ils le découvrent et partagent le poison.",
+        points: [
+          "Thérèse demande pardon, d'abord par calcul.",
+          "La débauche ne leur apporte aucun oubli.",
+          "Mme Raquin les regarde morts jusqu'au lendemain.",
+        ],
+      },
+    ],
+    quiz: [
+      {
+        question: "Dans quelle ville Mme Raquin tenait-elle sa première boutique ?",
+        options: ["Rouen", "Vernon", "Mantes"],
+        answer: 1,
+        page: 4,
+        proof: "Mme Raquin était une ancienne mercière de *Vernon*.",
+      },
+      {
+        question: "Où Thérèse est-elle née ?",
+        options: ["À Paris", "À Vernon", "À Oran"],
+        answer: 2,
+        page: 5,
+        proof: "Elle sut vaguement que la chère petite était *née à Oran*",
+      },
+      {
+        question: "Où Camille travaille-t-il à Paris ?",
+        options: ["Au chemin de fer d'Orléans", "Dans une banque", "Chez un marchand de toile"],
+        answer: 0,
+        page: 9,
+        proof: "Enfin, il entra dans l'administration du *chemin de fer d'Orléans*.",
+      },
+      {
+        question: "Quel soir la famille Raquin reçoit-elle ses amis ?",
+        options: ["Le samedi", "Le jeudi", "Le dimanche"],
+        answer: 1,
+        page: 10,
+        proof: "Un jour sur sept, *le jeudi soir*, la famille Raquin recevait.",
+      },
+      {
+        question: "Quel métier exerçait Michaud ?",
+        options: ["Médecin", "Juge", "Commissaire de police"],
+        answer: 2,
+        page: 10,
+        proof: "Mme Raquin retrouva à Paris un de ses vieux amis, *le commissaire de police Michaud*",
+      },
+      {
+        question: "Qui est François ?",
+        options: ["Le chat de la maison", "Un invité du jeudi", "Un collègue de Camille"],
+        answer: 0,
+        page: 11,
+        proof: "Elle prenait sur elle François, *le gros chat tigré* que Mme Raquin avait apporté de Vernon",
+      },
+      {
+        question: "À quoi ressemble Camille sur le portrait peint par Laurent ?",
+        options: ["À son père", "À un enfant", "À un noyé"],
+        answer: 2,
+        page: 17,
+        proof: "le visage de Camille ressemblait à *la face verdâtre d'un noyé*",
+      },
+      {
+        question: "Que fait Camille avant d'être jeté à l'eau ?",
+        options: ["Il mord Laurent au cou", "Il frappe Thérèse", "Il saute de la barque"],
+        answer: 0,
+        page: 35,
+        proof: "sa victime, folle de rage et d'épouvante, se tordit, *avança les dents et les enfonça dans ce cou*.",
+      },
+      {
+        question: "Que fait Laurent chaque matin, après le crime ?",
+        options: ["Il va prier à l'église", "Il passe par la Morgue", "Il retourne à Saint-Ouen"],
+        answer: 1,
+        page: 40,
+        proof: "Laurent se donna la tâche de *passer chaque matin par la Morgue*, en se rendant à son bureau.",
+      },
+      {
+        question: "Qui dit à Laurent : « Marions-nous » ?",
+        options: ["Mme Raquin", "Michaud", "Thérèse"],
+        answer: 2,
+        page: 49,
+        proof: "Elle sembla hésiter; puis d'un ton brusque: *--Marions-nous, je serai à toi.*",
+      },
+      {
+        question: "Quel remède Michaud conseille-t-il pour la tristesse de Thérèse ?",
+        options: ["Un voyage", "Un mari", "Un médecin"],
+        answer: 1,
+        page: 56,
+        proof: "*Elle a besoin d'un mari*; cela se voit dans ses yeux.",
+      },
+      {
+        question: "Pendant la nuit de noces, quel objet terrifie Laurent ?",
+        options: ["Le portrait de Camille", "Une lettre de Camille", "Un couteau"],
+        answer: 0,
+        page: 67,
+        proof: "*--C'est son portrait*, murmura-t-elle à voix basse",
+      },
+      {
+        question: "Selon le narrateur, de quoi souffre Laurent ?",
+        options: ["D'un vrai regret", "De la pauvreté", "De la peur, dans son corps"],
+        answer: 2,
+        page: 70,
+        proof: "Ses remords étaient *purement physiques*.",
+      },
+      {
+        question: "Que remarque l'ami peintre devant les toiles de Laurent ?",
+        options: ["Elles sont copiées", "Toutes les têtes se ressemblent", "Elles sont trop sombres"],
+        answer: 1,
+        page: 82,
+        proof: "c'est que toutes tes études ont un air de famille. *Ces cinq têtes se ressemblent.*",
+      },
+      {
+        question: "Quels mots Mme Raquin réussit-elle à tracer ?",
+        options: ["« Thérèse et Laurent ont »", "« Ils ont tué Camille »", "« Mes enfants »"],
+        answer: 0,
+        page: 90,
+        proof: "Le vieux Michaud lut à haute voix: --« _*Thérèse et Laurent ont*_... »",
+      },
+      {
+        question: "Comment Grivet complète-t-il cette phrase ?",
+        options: ["« ... menti à tous »", "« ... faim et soif »", "« ... bien soin de moi »"],
+        answer: 2,
+        page: 90,
+        proof: "Elle a voulu dire: « Thérèse et Laurent ont *bien soin de moi*. »",
+      },
+      {
+        question: "Comment Laurent tue-t-il le chat ?",
+        options: ["Il l'empoisonne", "Il le jette contre un mur", "Il le noie"],
+        answer: 1,
+        page: 104,
+        proof: "puis *l'envoya de toute la force de son bras contre la muraille* noire d'en face.",
+      },
+      {
+        question: "Quel poison Laurent choisit-il ?",
+        options: ["L'arsenic", "La ciguë", "L'acide prussique"],
+        answer: 2,
+        page: 109,
+        proof: "un petit flacon de grès, contenant de *l'acide prussique*.",
+      },
+      {
+        question: "Et Thérèse, quelle arme prépare-t-elle le même jour ?",
+        options: ["Un grand couteau de cuisine", "Des ciseaux", "Un pistolet"],
+        answer: 0,
+        page: 109,
+        proof: "Thérèse profita de l'absence de Laurent pour faire repasser *un grand couteau de cuisine*",
+      },
+      {
+        question: "Comment les deux époux meurent-ils ?",
+        options: ["Laurent tue Thérèse", "Ils partagent le poison", "Michaud les fait arrêter"],
+        answer: 1,
+        page: 111,
+        proof: "*Thérèse prit le verre, le vida à moitié et le tendit à Laurent* qui l'acheva d'un trait.",
+      },
+    ],
+    quotes: [
+      {
+        start: "il lui semblait qu'elle descendait dans la terre grasse",
+        end: "d'une fosse",
+        page: 8,
+        theme: "Enfermement",
+        use: "Pour montrer que le décor joue un rôle : Thérèse entre dans la boutique comme dans une tombe.",
+      },
+      {
+        start: "elle se croyait enfouie au fond d'un caveau, en compagnie de",
+        end: "cadavres mécaniques",
+        page: 11,
+        theme: "Enfermement",
+        use: "Pour parler des jeudis : les invités bougent, mais Thérèse ne les sent pas vivants.",
+      },
+      {
+        start: "Ils ont fait de moi une hypocrite",
+        end: "et une menteuse",
+        page: 19,
+        theme: "Enfermement",
+        use: "Pour défendre Thérèse : elle accuse la famille qui l'a élevée.",
+      },
+      {
+        start: "Que de crimes restent inconnus! que d'assassins échappent",
+        end: "à la justice des hommes!",
+        page: 28,
+        theme: "Crime",
+        use: "Pour l'ironie de Zola : l'ancien policier donne du courage à ceux qui vont tuer.",
+      },
+      {
+        start: "La Morgue est un spectacle à la portée",
+        end: "de toutes les bourses",
+        page: 41,
+        theme: "Regard",
+        use: "Pour la critique de la société : la foule vient voir les morts comme on va au théâtre.",
+      },
+      {
+        start: "L'amant donnait de son sang,",
+        end: "l'amante de ses nerfs",
+        page: 70,
+        theme: "Corps et peur",
+        use: "Pour le parcours « Anatomie des passions » : l'amour est décrit comme un échange entre deux corps.",
+      },
+      {
+        start: "Ses remords étaient",
+        end: "purement physiques.",
+        page: 70,
+        theme: "Corps et peur",
+        use: "Pour répondre à « Laurent regrette-t-il ? » : non, son corps a peur, sa conscience se tait.",
+      },
+      {
+        start: "Et il eut",
+        end: "cinq Camille devant lui",
+        page: 82,
+        theme: "Regard",
+        use: "Pour le fantastique : le peintre est trahi par sa propre main.",
+      },
+      {
+        start: "Ce sont mes enfants",
+        end: "qui ont tué mon enfant",
+        page: 87,
+        theme: "Crime",
+        use: "Pour le tragique : un seul mot de tendresse désigne les coupables et la victime.",
+      },
+      {
+        start: "ne pouvant se rassasier les yeux,",
+        end: "les écrasant de regards lourds",
+        page: 112,
+        theme: "Regard",
+        use: "Pour conclure : la justice n'a rien vu, c'est une femme muette qui tient sa vengeance.",
+      },
+    ],
+    oral: [
+      {
+        question: "Thérèse est-elle coupable, victime, ou les deux ?",
+        hints: [
+          { label: "Victime", text: "On l'a étouffée pendant toute son enfance. Elle le dit elle-même.", page: 19 },
+          { label: "Coupable", text: "Pendant la noyade, Camille l'appelle. Elle ne l'aide pas.", page: 35 },
+          { label: "Pour conclure", text: "Le narrateur ne la juge pas : il explique sa conduite par les nerfs.", page: 70 },
+        ],
+      },
+      {
+        question: "Les personnages sont-ils libres de leurs actes ?",
+        hints: [
+          { label: "Peu libres", text: "Le narrateur explique leur conduite par le sang et les nerfs.", page: 70 },
+          { label: "Pourtant, ils calculent", text: "Laurent pèse les avantages de la liaison avant de commencer.", page: 16 },
+          { label: "Pour conclure", text: "Avant le meurtre, la passion le pousse, mais il réfléchit aussi à son intérêt.", page: 27 },
+        ],
+      },
+      {
+        question: "Mme Raquin vous inspire-t-elle de la pitié ou de la peur ?",
+        hints: [
+          { label: "De la pitié", text: "Paralysée, elle apprend que ses « enfants » ont tué son fils.", page: 87 },
+          { label: "De la peur", text: "Elle renonce à mourir : elle veut voir la fin des coupables.", page: 100 },
+          { label: "Pour conclure", text: "Son regard remplace le tribunal, jusqu'à la dernière ligne.", page: 112 },
+        ],
+      },
+      {
+        question: "Est-ce un roman scientifique ou un roman d'épouvante ?",
+        hints: [
+          { label: "Scientifique", text: "Zola parle de nerfs, de sang et d'organisme, comme un médecin.", page: 70 },
+          { label: "D'épouvante", text: "Le portrait, dans l'ombre, prend le visage du noyé.", page: 68 },
+          { label: "Pour conclure", text: "Le roman promet une analyse froide et provoque l'effroi.", page: 82 },
+        ],
+      },
+    ],
+    sheet: {
+      story:
+        "Thérèse, mariée sans amour à son cousin Camille, prend Laurent pour amant. Ils noient Camille et font croire à un accident. Mariés, ils sont hantés par le mort et se haïssent. Sous les yeux de Mme Raquin, paralysée, ils s'empoisonnent.",
+      people: [
+        { name: "Thérèse", text: "nerveuse, étouffée, silencieuse" },
+        { name: "Laurent", text: "sanguin, paresseux, calculateur" },
+        { name: "Camille", text: "fragile, plus présent mort que vivant" },
+        { name: "Mme Raquin", text: "muette, elle sait tout" },
+      ],
+      themes: [
+        { name: "L'enfermement", text: "la boutique, le caveau" },
+        { name: "Le corps", text: "la morsure, les nerfs" },
+        { name: "Le regard", text: "le chat, les portraits, la mère" },
+        { name: "La comédie sociale", text: "les jeudis" },
+      ],
+      quotes: [0, 1, 6, 8, 9],
+      passages: [
+        { name: "La noyade", page: 34 },
+        { name: "La Morgue", page: 40 },
+        { name: "La mort des époux", page: 111 },
+      ],
+    },
+    article: {
+      slug: "therese-raquin-zola-resume-analyse-bac-francais",
+      label: "Lire le guide complet : les 32 chapitres résumés et l'analyse",
+    },
+    checked: "2026-12-30",
+  },
+};

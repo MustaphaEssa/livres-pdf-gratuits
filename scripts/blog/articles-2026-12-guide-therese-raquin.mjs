@@ -203,6 +203,7 @@ En voie technologique, l'écrit propose au choix un commentaire de texte ou une 
 ## Pour aller plus loin
 
 - [Lire Thérèse Raquin en ligne ou le télécharger](/livre/therese-raquin)
+- [Préparer Thérèse Raquin pour l'examen : planning, quiz et entraînement à l'oral](/preparer/therese-raquin)
 - [Toutes les œuvres du bac 2027 disponibles gratuitement](/blog/bac-francais-2027-oeuvres-au-programme-pdf)
 - [Le guide de Pot-Bouille, l'autre Zola du programme](/blog/pot-bouille-zola-resume-analyse-bac-francais)
 
