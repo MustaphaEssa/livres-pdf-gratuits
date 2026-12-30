@@ -1,0 +1,140 @@
+// Programmes scolaires (par pays et par niveau) et œuvres qu'ils mettent au programme.
+// Sert la page /preparer : chaque œuvre renvoie à son parcours de révision s'il existe,
+// sinon à la fiche du livre sur le site, ou n'a pas de lien si l'œuvre est protégée.
+
+export interface ProgrammeWork {
+  title: string;
+  author: string;
+  /** Clé du parcours dans STUDY_PATHS, s'il est en ligne */
+  path?: string;
+  /** Adresse du livre sur le site (fiche /livre/<slug>) quand il n'y a pas encore de parcours */
+  bookSlug?: string;
+  /** Œuvre encore protégée par le droit d'auteur : ni lien, ni PDF */
+  protectedWork?: boolean;
+  /** Précision affichée sous le titre (parcours, voie…) */
+  note?: string;
+}
+
+export interface StudyProgramme {
+  id: string;
+  country: string;
+  /** Drapeau, pour l'œil */
+  flag: string;
+  title: string;
+  level: string;
+  intro: string;
+  /** Source publique de la liste, si elle existe */
+  source?: { label: string; url: string };
+  works: ProgrammeWork[];
+}
+
+export const STUDY_PROGRAMMES: StudyProgramme[] = [
+  {
+    id: "bac-france-2027",
+    country: "France",
+    flag: "🇫🇷",
+    title: "Bac de français 2027",
+    level: "Première, voies générale et technologique",
+    intro:
+      "Douze œuvres au programme de l'épreuve anticipée de français, réparties en quatre objets d'étude. Pour chaque œuvre libre de droits, le parcours donne un planning de lecture, un résumé par partie, un quiz qui renvoie à la page du livre, des citations à apprendre et des questions d'oral.",
+    works: [
+      { title: "Cahier de Douai", author: "Arthur Rimbaud", path: "cahier-de-douai", note: "Poésie : émancipations créatrices" },
+      { title: "Le Menteur", author: "Pierre Corneille", path: "le-menteur", note: "Théâtre : mensonge et comédie" },
+      {
+        title: "On ne badine pas avec l'amour",
+        author: "Alfred de Musset",
+        path: "on-ne-badine-pas-avec-l-amour",
+        note: "Théâtre : les jeux du cœur et de la parole",
+      },
+      { title: "Pot-Bouille", author: "Émile Zola", path: "pot-bouille", note: "Roman, voie générale : dévoiler les rouages de la société" },
+      { title: "Thérèse Raquin", author: "Émile Zola", path: "therese-raquin", note: "Roman, voie technologique : anatomie des passions" },
+      {
+        title: "Discours de la servitude volontaire",
+        author: "Étienne de La Boétie",
+        note: "Littérature d'idées : défendre et entretenir la liberté",
+      },
+      {
+        title: "Entretiens sur la pluralité des mondes",
+        author: "Fontenelle",
+        note: "Littérature d'idées : le goût de la science",
+      },
+      {
+        title: "Lettres d'une Péruvienne",
+        author: "Françoise de Graffigny",
+        note: "Littérature d'idées : la découverte d'un nouvel univers",
+      },
+      { title: "Le Chevalier de la charrette", author: "Chrétien de Troyes", note: "Roman : étudié en édition bilingue" },
+      { title: "La rage de l'expression", author: "Francis Ponge", protectedWork: true },
+      { title: "Mes forêts", author: "Hélène Dorion", protectedWork: true },
+      { title: "Pluie et vent sur Télumée Miracle", author: "Simone Schwarz-Bart", protectedWork: true },
+      { title: "Pour un oui ou pour un non", author: "Nathalie Sarraute", protectedWork: true },
+    ],
+  },
+  {
+    id: "maroc-tronc-commun",
+    country: "Maroc",
+    flag: "🇲🇦",
+    title: "Tronc commun",
+    level: "Lycée marocain, première année du cycle qualifiant",
+    intro:
+      "Les œuvres de français lues en tronc commun : des nouvelles du XIXe siècle, réalistes ou fantastiques, et une comédie de Molière. Ce sont des textes courts, idéaux pour apprendre à résumer, à repérer le schéma narratif et à commenter un passage.",
+    works: [
+      { title: "Aux champs", author: "Guy de Maupassant", note: "Nouvelle réaliste" },
+      { title: "La Ficelle", author: "Guy de Maupassant", note: "Nouvelle réaliste" },
+      { title: "La Vénus d'Ille", author: "Prosper Mérimée", bookSlug: "la-venus-d-ille", note: "Nouvelle fantastique" },
+      { title: "Le Chevalier double", author: "Théophile Gautier", note: "Nouvelle fantastique" },
+      { title: "Le Bourgeois gentilhomme", author: "Molière", note: "Comédie-ballet" },
+    ],
+  },
+  {
+    id: "maroc-1-bac",
+    country: "Maroc",
+    flag: "🇲🇦",
+    title: "1re année du baccalauréat",
+    level: "Lycée marocain, examen régional de français",
+    intro:
+      "Trois œuvres intégrales sont au programme de l'examen régional. Une seule est libre de droits et disponible ici en entier : le plaidoyer de Victor Hugo contre la peine de mort.",
+    works: [
+      {
+        title: "Le Dernier Jour d'un condamné",
+        author: "Victor Hugo",
+        bookSlug: "le-dernier-jour-d-un-condamne",
+        note: "Roman à thèse contre la peine de mort",
+      },
+      { title: "La Boîte à merveilles", author: "Ahmed Sefrioui", protectedWork: true },
+      { title: "Antigone", author: "Jean Anouilh", protectedWork: true },
+    ],
+  },
+  {
+    id: "maroc-2-bac",
+    country: "Maroc",
+    flag: "🇲🇦",
+    title: "2e année du baccalauréat",
+    level: "Lycée marocain",
+    intro:
+      "En deuxième année du baccalauréat, les élèves lisent un conte philosophique des Lumières et un grand roman réaliste, à côté d'un récit marocain contemporain.",
+    works: [
+      { title: "Candide ou l'optimisme", author: "Voltaire", note: "Conte philosophique" },
+      { title: "Le Père Goriot", author: "Honoré de Balzac", bookSlug: "le-pere-goriot", note: "Roman réaliste" },
+      { title: "Il était une fois un vieux couple heureux", author: "Mohammed Khaïr-Eddine", protectedWork: true },
+    ],
+  },
+  {
+    id: "gcse-english-literature",
+    country: "Royaume-Uni",
+    flag: "🇬🇧",
+    title: "GCSE English Literature",
+    level: "Fin du collège anglais (14-16 ans), liste AQA des romans du XIXe siècle",
+    intro:
+      "Au GCSE d'AQA, chaque élève étudie un roman du XIXe siècle choisi dans une liste de sept. Tous ces romans sont libres de droits. Les parcours sont en anglais, comme l'examen.",
+    works: [
+      { title: "A Christmas Carol", author: "Charles Dickens", path: "a-christmas-carol" },
+      { title: "The Strange Case of Dr Jekyll and Mr Hyde", author: "Robert Louis Stevenson" },
+      { title: "Great Expectations", author: "Charles Dickens" },
+      { title: "Jane Eyre", author: "Charlotte Brontë" },
+      { title: "Frankenstein", author: "Mary Shelley" },
+      { title: "Pride and Prejudice", author: "Jane Austen" },
+      { title: "The Sign of Four", author: "Arthur Conan Doyle" },
+    ],
+  },
+];

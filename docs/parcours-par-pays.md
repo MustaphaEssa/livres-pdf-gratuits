@@ -1,0 +1,27 @@
+# Parcours de révision par pays : œuvres à ajouter
+
+La page /preparer (src/app/preparer/page.tsx) liste les programmes de src/content/study-programmes.ts.
+Une œuvre sans parcours affiche « Parcours bientôt » (avec « Lire le livre » si `bookSlug` est renseigné).
+Pour mettre un parcours en ligne : créer `src/content/study-path-<slug>.ts` sur le modèle de
+study-path-pot-bouille.ts, l'ajouter à PATHS dans study-paths.ts, puis mettre `path: "<clé>"` sur l'œuvre
+dans study-programmes.ts. Lancer ensuite `npx tsx scripts/check-study-paths.mjs` : chaque preuve du quiz et
+chaque citation doit être trouvée mot pour mot dans le PDF du site, à la bonne page.
+
+## Ordre conseillé (public le plus large d'abord)
+
+| Programme | Œuvre | Livre sur le site | Remarque |
+|---|---|---|---|
+| Maroc 1re bac | Le Dernier Jour d'un condamné (Hugo) | le-dernier-jour-d-un-condamne | examen régional, très recherché au Maroc |
+| Maroc 2e bac | Candide (Voltaire) | à vérifier (slug candide…) | |
+| Maroc 2e bac | Le Père Goriot (Balzac) | le-pere-goriot | |
+| Maroc TC | La Vénus d'Ille (Mérimée) | la-venus-d-ille | nouvelle courte |
+| Maroc TC | Aux champs, La Ficelle (Maupassant) | à trouver dans un recueil de contes | parcours sur une œuvre d'un recueil : voir Badine (tome 3) |
+| Maroc TC | Le Chevalier double (Gautier) | à trouver dans un recueil | |
+| Maroc TC | Le Bourgeois gentilhomme (Molière) | à vérifier | |
+| France 2027 | Lettres d'une Péruvienne (Graffigny) | à vérifier | |
+| France 2027 | Discours de la servitude volontaire (La Boétie) | à vérifier | texte en moyen français : prendre une édition modernisée libre de droits |
+| France 2027 | Entretiens sur la pluralité des mondes (Fontenelle) | à vérifier | |
+| GCSE (AQA) | Jekyll and Hyde, Great Expectations, Jane Eyre, Frankenstein, Pride and Prejudice, The Sign of Four | slugs anglais présents | parcours en anglais (`lang: "en"`), modèle : study-path-christmas-carol.ts |
+
+Œuvres protégées (affichées sans lien) : Sefrioui, Anouilh, Khaïr-Eddine, Ponge, Dorion, Schwarz-Bart, Sarraute.
+Les listes marocaines viennent de sites d'enseignants (9rayti, profziani) : à confirmer avec la liste de l'académie.

@@ -192,6 +192,13 @@ export default async function HomePage() {
                 </Link>
               ))}
             </div>
+            {locale === "fr" && (
+              <p style={{ marginTop: 24 }}>
+                <Link href="/preparer" className="btn btn-outline">
+                  Tous les programmes : France, Maroc, Royaume-Uni
+                </Link>
+              </p>
+            )}
           </section>
         )}
 

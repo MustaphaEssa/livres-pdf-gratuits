@@ -48,6 +48,8 @@ export async function sitemapEntries(): Promise<Entry[]> {
     audio,
     { path: "/auteurs", freq: "weekly", priority: 0.8, i18n: true },
     { path: "/collections", freq: "weekly", priority: 0.7, i18n: true },
+    // Programmes par pays et leurs parcours de révision : page en français seulement
+    { path: "/preparer", freq: "weekly", priority: 0.7, i18n: false },
     { path: "/blog", freq: "weekly", priority: 0.6, i18n: true, locales: BLOG_LOCALES },
     { path: "/submit-book", freq: "monthly", priority: 0.5, i18n: true, locales: SUBMIT_INDEXED },
     { path: "/a-propos", freq: "yearly", priority: 0.4, i18n: true },
