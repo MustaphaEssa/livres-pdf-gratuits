@@ -15,6 +15,7 @@ import { articles as articlesAdaptations } from "./blog/articles-2026-11-adaptat
 import { articles as articlesQuasimodo } from "./blog/articles-2026-11-quasimodo.mjs";
 import { articles as articlesBac } from "./blog/articles-2026-12-bac-francais.mjs";
 import { articles as articlesUsHighSchool } from "./blog/articles-2026-12-us-high-school.mjs";
+import { articles as articlesPotBouille } from "./blog/articles-2026-12-guide-pot-bouille.mjs";
 import { commonsImage, resolveCommonsImages, coverCreditLine } from "./blog/commons.mjs";
 const prisma = new PrismaClient();
 
@@ -112,7 +113,7 @@ async function resolveGutenbergLinks(content) {
 }
 
 async function main() {
-  for (const a of [...articles, ...articles202611, ...articles202611en, ...articlesAdaptations, ...articlesQuasimodo, ...articlesBac, ...articlesUsHighSchool]) {
+  for (const a of [...articles, ...articles202611, ...articles202611en, ...articlesAdaptations, ...articlesQuasimodo, ...articlesBac, ...articlesUsHighSchool, ...articlesPotBouille]) {
     const existing = await prisma.post.findUnique({ where: { slug: a.slug } });
     if (existing) {
       console.log("DÉJÀ PRÉSENT, ignoré :", a.slug);

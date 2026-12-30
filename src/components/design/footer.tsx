@@ -8,6 +8,7 @@ import { useSiteSettings } from "@/components/settings-provider";
 import { socialLinks } from "@/lib/social";
 import Logo from "./logo";
 import { SUBMIT_NAV } from "@/i18n/submit-nav";
+import { EDITORIAL_POLICY_NAV, EDITORIAL_POLICY_PATH } from "@/i18n/editorial-policy-nav";
 
 export default function DesignFooter({
   categories = [],
@@ -54,6 +55,9 @@ export default function DesignFooter({
           <h2>{t.footer.info}</h2>
           <Link href="/submit-book">{SUBMIT_NAV[locale]}</Link>
           <Link href="/a-propos">{t.nav.about}</Link>
+          {EDITORIAL_POLICY_NAV[locale] && (
+            <Link href={EDITORIAL_POLICY_PATH}>{EDITORIAL_POLICY_NAV[locale]}</Link>
+          )}
           <Link href="/contact">{t.footer.contact}</Link>
           <Link href="/dmca">{t.footer.dmca}</Link>
           <Link href="/mentions-legales">{t.footer.legalNotice}</Link>

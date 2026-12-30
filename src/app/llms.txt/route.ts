@@ -69,6 +69,7 @@ ${list([
   `- [Collections](${SITE_URL}/collections): sélections thématiques`,
   `- [Blog](${SITE_URL}/blog): guides et listes de lecture`,
   `- [À propos](${SITE_URL}/a-propos)`,
+  `- [Politique éditoriale](${SITE_URL}/politique-editoriale)`,
   `- [Contact](${SITE_URL}/contact)`,
 ])}
 

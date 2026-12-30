@@ -5,7 +5,7 @@ import Link from "@/i18n/navigation";
  * Corps d'article de blog : Markdown minimal, rendu en éléments React (pas de HTML brut).
  *
  *   ## Intertitre        → <h2 id="…">     ### Sous-titre → <h3>
- *   - élément (lignes)   → <ul><li>
+ *   - élément (lignes)   → <ul><li>      1. élément (lignes) → <ol><li>
  *   [texte](/livre/x)    → lien interne (externe si http…)
  *   **gras**             → <strong>      *italique* → <em>
  *   ![alt](/img.jpg "légende") → <figure> (seul dans son bloc)
@@ -117,6 +117,15 @@ export default function PostBody({ content }: { content: string }) {
                 <li key={j}>{inline(l.replace(/^\s*-\s+/, ""), `${k}-${j}`)}</li>
               ))}
             </ul>
+          );
+        }
+        if (lines.length > 1 && lines.every((l) => /^\s*\d+\.\s+/.test(l))) {
+          return (
+            <ol key={k} className="prose" style={{ maxWidth: "none", listStyle: "decimal", paddingInlineStart: 26, display: "grid", gap: 8 }}>
+              {lines.map((l, j) => (
+                <li key={j}>{inline(l.replace(/^\s*\d+\.\s+/, ""), `${k}-${j}`)}</li>
+              ))}
+            </ol>
           );
         }
         return (

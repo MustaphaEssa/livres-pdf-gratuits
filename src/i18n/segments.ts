@@ -13,7 +13,7 @@ type Table = Record<string, string>;
 
 const en: Table = {
   catalogue: "catalog", livre: "book", "livres-audio": "audiobooks", collections: "collections",
-  auteurs: "authors", auteur: "author", categorie: "category", blog: "blog", "a-propos": "about",
+  auteurs: "authors", auteur: "author", categorie: "category", blog: "blog", "a-propos": "about", "politique-editoriale": "editorial-policy",
   contact: "contact", compte: "account", auth: "auth", connexion: "login", inscription: "signup",
   "mot-de-passe-oublie": "forgot-password", reinitialiser: "reset-password", conditions: "terms",
   confidentialite: "privacy", "mentions-legales": "legal-notice", dmca: "dmca",
