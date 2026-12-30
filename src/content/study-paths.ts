@@ -3,11 +3,18 @@
 // `page` est la page du PDF du site (#page=N). Chaque preuve et chaque citation est contrôlée par
 // scripts/check-study-paths.mjs : à relancer si le PDF du livre est remplacé.
 
+import { CAHIER_DE_DOUAI } from "./study-path-cahier-de-douai";
+import { LE_MENTEUR } from "./study-path-le-menteur";
+import { BADINE } from "./study-path-badine";
+import { POT_BOUILLE } from "./study-path-pot-bouille";
+
 export interface StudyPart {
   title: string;
-  /** Premier et dernier chapitre (à partir de 1) */
-  from: number;
-  to: number;
+  /** Premier et dernier chapitre (à partir de 1), pour un texte suivi */
+  from?: number;
+  to?: number;
+  /** Ou la liste des unités (à partir de 1), pour un recueil regroupé par thème */
+  units?: number[];
   summary: string;
   points: string[];
 }
@@ -48,6 +55,10 @@ export interface StudyPath {
   metaTitle: string;
   metaDescription: string;
   lead: string;
+  /** Nom d'une unité de lecture : « Chapitre » si absent (poème, scène…) */
+  unit?: { one: string; many: string };
+  /** Nom de chaque unité (titre du poème, numéro de scène) ; sinon chiffres romains */
+  unitNames?: string[];
   /** Page où commence chaque chapitre */
   chapterPages: number[];
   lastPage: number;
@@ -69,6 +80,10 @@ export interface StudyPath {
 }
 
 export const STUDY_PATHS: Record<string, StudyPath> = {
+  "cahier-de-douai": CAHIER_DE_DOUAI,
+  "le-menteur": LE_MENTEUR,
+  "on-ne-badine-pas-avec-l-amour": BADINE,
+  "pot-bouille": POT_BOUILLE,
   "therese-raquin": {
     bookSlug: "therese-raquin",
     title: "Thérèse Raquin",

@@ -86,6 +86,8 @@ export default function StudyPathView({ path, cover }: { path: StudyPath; cover:
     } catch {}
   };
 
+  const unit = path.unit ?? { one: "Chapitre", many: "Chapitres" };
+  const unitName = (i: number) => path.unitNames?.[i] ?? toRoman(i + 1);
   const days = ready ? (saved.date ? daysUntil(saved.date) : NaN) : DEFAULT_DAYS;
   const valid = days >= 1;
   const plan = useMemo(
@@ -99,9 +101,9 @@ export default function StudyPathView({ path, cover }: { path: StudyPath; cover:
       keys: Array.from({ length: d.last - d.first + 1 }, (_, i) => `c${d.first + i}`),
       title:
         d.first === d.last
-          ? `Chapitre ${toRoman(d.first + 1)}`
-          : `Chapitres ${toRoman(d.first + 1)} à ${toRoman(d.last + 1)}`,
-      text: `pages ${d.fromPage} à ${d.toPage}`,
+          ? `${unit.one} ${unitName(d.first)}`
+          : `${unit.many} ${unitName(d.first)} à ${unitName(d.last)}`,
+      text: `à partir de la page ${d.fromPage}`,
       page: d.fromPage as number | null,
       tab: null as Tab | null,
     }));
@@ -128,7 +130,7 @@ export default function StudyPathView({ path, cover }: { path: StudyPath; cover:
       ((saved.best ?? 0) / path.quiz.length) * 20
   );
   const badge: Partial<Record<Tab, string>> = {
-    planning: chaptersRead ? `${chaptersRead}/${path.chapterPages.length} ch.` : "",
+    planning: chaptersRead ? `${chaptersRead}/${path.chapterPages.length}` : "",
     comprendre: saved.parts.length ? `${saved.parts.length}/${path.parts.length}` : "",
     quiz: saved.best === null ? "" : `${saved.best}/${path.quiz.length}`,
   };
@@ -240,7 +242,7 @@ export default function StudyPathView({ path, cover }: { path: StudyPath; cover:
             "planning",
             <>
               <h2>Mon planning</h2>
-              <p className="study-sub">Chaque journée finit à la fin d&apos;un chapitre. Cochez ce que vous avez lu.</p>
+              <p className="study-sub">Chaque journée finit avec un texte complet. Cochez ce que vous avez lu.</p>
               {!plan && <p>Indiquez la date de votre examen en haut de la page pour voir votre planning.</p>}
               <ol className="study-days">
                 {rows.map((r, i) => (
@@ -285,14 +287,16 @@ export default function StudyPathView({ path, cover }: { path: StudyPath; cover:
             <>
               <h2>Ai-je bien compris ?</h2>
               <p className="study-sub">
-                Lisez d&apos;abord les chapitres, puis ouvrez le résumé. Il raconte toute l&apos;histoire, fin comprise.
+                Lisez d&apos;abord le texte, puis ouvrez le résumé. Il dévoile tout, fin comprise.
               </p>
               {path.parts.map((p, i) => (
                 <details key={p.title} open={i === 0} className="study-part">
                   <summary>
                     <h3>{p.title}</h3>
                     <span>
-                      chapitres {toRoman(p.from)} à {toRoman(p.to)}
+                      {p.units
+                        ? p.units.map((u) => unitName(u - 1)).join(", ")
+                        : `${unit.many.toLowerCase()} ${unitName(p.from! - 1)} à ${unitName(p.to! - 1)}`}
                     </span>
                   </summary>
                   <p>{p.summary}</p>
@@ -302,7 +306,10 @@ export default function StudyPathView({ path, cover }: { path: StudyPath; cover:
                     ))}
                   </ul>
                   <div className="study-row">
-                    {pageLink(path.chapterPages[p.from - 1], `Lire à partir de la page ${path.chapterPages[p.from - 1]}`)}
+                    {pageLink(
+                      path.chapterPages[(p.units?.[0] ?? p.from!) - 1],
+                      `Lire à partir de la page ${path.chapterPages[(p.units?.[0] ?? p.from!) - 1]}`
+                    )}
                     <label>
                       <input
                         type="checkbox"
@@ -346,11 +353,11 @@ export default function StudyPathView({ path, cover }: { path: StudyPath; cover:
                   {path.title}, {path.author}, {path.year}
                 </h3>
                 <p>Parcours : {path.theme}</p>
-                <h4>L&apos;histoire</h4>
+                <h4>{path.unitNames && !path.unit?.one.startsWith("Scène") ? "Le recueil" : "L'histoire"}</h4>
                 <p>{path.sheet.story}</p>
                 <div className="study-two">
                   <div>
-                    <h4>Les personnages</h4>
+                    <h4>{path.unitNames && !path.unit?.one.startsWith("Scène") ? "Les figures" : "Les personnages"}</h4>
                     <ul>
                       {path.sheet.people.map((x) => (
                         <li key={x.name}>
@@ -414,7 +421,7 @@ function Quiz({ path, pageLink, onFinish }: { path: StudyPath; pageLink: PageLin
   return (
     <>
       <h2>Quiz avec preuve</h2>
-      <p className="study-sub">{total} questions, dans l&apos;ordre du roman. Après chaque réponse, vous voyez le passage exact.</p>
+      <p className="study-sub">{total} questions, dans l&apos;ordre du livre. Après chaque réponse, vous voyez le passage exact.</p>
       <div className="study-quiz" ref={boxRef}>
         {path.quiz.map((q, i) => {
           const given = answers[i];

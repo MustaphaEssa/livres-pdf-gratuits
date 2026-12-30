@@ -13,7 +13,23 @@ const capitalize = (s: string) => s[0].toUpperCase() + s.slice(1);
 /** Durée, personnages et citations expliquées : fiches françaises qui ont un guide. */
 export default function BookGuideSections({ slug, canRead }: { slug: string; canRead: boolean }) {
   const guide = BOOK_GUIDES[slug];
-  if (!guide) return null;
+  // Un parcours peut porter sur une œuvre contenue dans un recueil : on cherche par le livre
+  const [pathSlug, path] = Object.entries(STUDY_PATHS).find(([, p]) => p.bookSlug === slug) ?? [];
+  const studyLink = canRead && path && (
+    <p style={{ marginTop: 20 }}>
+      <Link href={`/preparer/${pathSlug}`} className="btn btn-gold">
+        Réviser « {path.title} » pour le bac
+      </Link>
+    </p>
+  );
+  if (!guide)
+    return studyLink ? (
+      <section aria-labelledby="before-reading">
+        <h2 id="before-reading">Pour le bac de français</h2>
+        <p className="prose">Planning de lecture, quiz, citations et oral sur « {path.title} », de {path.author}.</p>
+        {studyLink}
+      </section>
+    ) : null;
   return (
     <>
       <section aria-labelledby="before-reading">
@@ -29,13 +45,7 @@ export default function BookGuideSections({ slug, canRead }: { slug: string; can
             </li>
           ))}
         </ul>
-        {canRead && Object.hasOwn(STUDY_PATHS, slug) && (
-          <p style={{ marginTop: 20 }}>
-            <Link href={`/preparer/${slug}`} className="btn btn-gold">
-              Préparer ce livre pour l&apos;examen
-            </Link>
-          </p>
-        )}
+        {studyLink}
       </section>
 
       <section aria-labelledby="quotes">

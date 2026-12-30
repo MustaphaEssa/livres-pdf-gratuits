@@ -9,7 +9,8 @@ import * as content from "../src/content/study-paths.ts";
 const { STUDY_PATHS } = content.default ?? content; // module TypeScript chargé par tsx
 
 const dir = process.argv[2] ?? "public/uploads/books";
-const clean = (s) => s.replace(/[*_]/g, "").replace(/’/g, "'").replace(/\s+/g, " ").trim();
+// Retire aussi les appels de note [327] et les numéros de vers imprimés dans les éditions savantes
+const clean = (s) => s.replace(/\[\d+(-[a-z])?\]/g, "").replace(/(^|\s)\d{1,4}(?=\s|$)/g, "$1").replace(/[*_]/g, "").replace(/’/g, "'").replace(/\s+(?=[!?;:])/g, "").replace(/\s+/g, " ").trim();
 let bad = 0;
 const fail = (msg) => {
   bad++;
@@ -23,7 +24,7 @@ for (const [slug, p] of Object.entries(STUDY_PATHS)) {
   for (let i = 1; i <= pdf.numPages; i++) {
     text[i] = clean((await (await pdf.getPage(i)).getTextContent()).items.map((x) => x.str).join(" "));
   }
-  if (pdf.numPages !== p.lastPage) fail(`${slug} : ${pdf.numPages} pages, ${p.lastPage} annoncées`);
+  if (pdf.numPages < p.lastPage) fail(`${slug} : ${pdf.numPages} pages, ${p.lastPage} annoncées`);
   for (const q of p.quiz) {
     if (!text[q.page]?.includes(clean(q.proof))) fail(`${slug} quiz p. ${q.page} : ${q.proof}`);
     if (!q.options[q.answer]) fail(`${slug} quiz sans réponse : ${q.question}`);
@@ -31,10 +32,12 @@ for (const [slug, p] of Object.entries(STUDY_PATHS)) {
   for (const q of p.quotes) {
     if (!text[q.page]?.includes(clean(`${q.start} ${q.end}`))) fail(`${slug} citation p. ${q.page} : ${q.start}`);
   }
-  p.parts.forEach((x, i) => {
-    if (x.from !== (p.parts[i - 1]?.to ?? 0) + 1) fail(`${slug} : chapitres mal enchaînés à « ${x.title} »`);
-  });
-  if (p.parts.at(-1).to !== p.chapterPages.length) fail(`${slug} : dernier chapitre manquant`);
+  // Chaque unité de lecture appartient à une partie et à une seule
+  const covered = p.parts
+    .flatMap((x) => x.units ?? Array.from({ length: x.to - x.from + 1 }, (_, i) => x.from + i))
+    .sort((a, b) => a - b);
+  if (covered.join() !== p.chapterPages.map((_, i) => i + 1).join()) fail(`${slug} : parties incomplètes ou en double`);
+  if (p.unitNames && p.unitNames.length !== p.chapterPages.length) fail(`${slug} : noms et pages ne correspondent pas`);
   console.log(`${slug} : ${p.quiz.length} questions, ${p.quotes.length} citations, ${pdf.numPages} pages contrôlées`);
 }
 console.log(bad ? `${bad} erreur(s)` : "Tout est exact.");

@@ -26,6 +26,7 @@ import {
   getLatestAudiobooks,
 } from "@/lib/books";
 import { getHomeCollections } from "@/lib/collections";
+import { getStudyPathCards } from "@/lib/study-paths-home";
 import { localizeCollection } from "@/i18n/collections";
 import { getLatestPosts, blogLanguageFor } from "@/lib/posts";
 import { languageLabel, sortLanguages } from "@/lib/languages";
@@ -68,7 +69,7 @@ export default async function HomePage() {
   ) + (totalBooks >= 1000 ? "+" : "");
   const homeFaq = sc.homeFaq;
 
-  const [newest, langBooks, picks, categories, collections, authors, audiobooks, posts, settings] =
+  const [newest, langBooks, picks, categories, collections, authors, audiobooks, posts, settings, studyPaths] =
     await Promise.all([
       getLatestBooks(8),
       Promise.all(shelfLangs.map((l) => getBooksByLang(l.code, 8))),
@@ -79,6 +80,8 @@ export default async function HomePage() {
       getLatestAudiobooks(6),
       blogLanguageFor(locale).then((lang) => getLatestPosts(3, lang)),
       getSiteSettings(),
+      // Révisions du bac : en français seulement, comme les parcours eux-mêmes
+      locale === "fr" ? getStudyPathCards() : [],
     ]);
 
   // L'arche montre les premiers titres ; « les classiques » en bas de page en montre
@@ -159,6 +162,34 @@ export default async function HomePage() {
           newest={newest}
           langs={shelfLangs.map((l, i) => ({ code: l.code, label: languageLabel(l.code), books: langBooks[i] }))}
         />
+
+        {studyPaths.length > 0 && (
+          <section className="section wrap" aria-labelledby="bac-title">
+            <div className="section-head">
+              <div>
+                <div className="eyebrow">Bac de français 2027</div>
+                <h2 id="bac-title">Je prépare mon livre</h2>
+                <p>Un planning de lecture, un quiz avec la page, des citations vérifiées et l’oral. Gratuit, sans inscription.</p>
+              </div>
+            </div>
+            <div className="list-grid bac-grid">
+              {studyPaths.map((p) => (
+                <Link key={p.slug} href={`/preparer/${p.slug}`} className="list-card">
+                  <span className="list-stack is-single" aria-hidden="true">
+                    <span className="list-stack-item">
+                      <BookCover book={p.book} />
+                    </span>
+                  </span>
+                  <span className="list-card-text">
+                    <span className="list-card-title">{p.title}</span>
+                    <span className="list-card-desc">{p.author}</span>
+                    <span className="list-card-count">Réviser ce livre</span>
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
 
         {collections.length > 0 && (
           <section className="section wrap" aria-labelledby="lists-title">
