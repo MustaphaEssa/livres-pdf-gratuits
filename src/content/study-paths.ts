@@ -8,6 +8,7 @@ import { LE_MENTEUR } from "./study-path-le-menteur";
 import { BADINE } from "./study-path-badine";
 import { POT_BOUILLE } from "./study-path-pot-bouille";
 import { CHRISTMAS_CAROL } from "./study-path-christmas-carol";
+import { withAnalysis } from "./study-analyses-fr";
 
 export interface StudyPart {
   title: string;
@@ -92,7 +93,7 @@ export interface StudyPath {
   checked: string;
 }
 
-export const STUDY_PATHS: Record<string, StudyPath> = {
+const PATHS: Record<string, StudyPath> = {
   "a-christmas-carol": CHRISTMAS_CAROL,
   "cahier-de-douai": CAHIER_DE_DOUAI,
   "le-menteur": LE_MENTEUR,
@@ -469,3 +470,7 @@ export const STUDY_PATHS: Record<string, StudyPath> = {
     checked: "2026-12-30",
   },
 };
+
+export const STUDY_PATHS: Record<string, StudyPath> = Object.fromEntries(
+  Object.entries(PATHS).map(([slug, path]) => [slug, withAnalysis(slug, path)])
+);
