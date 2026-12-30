@@ -98,6 +98,7 @@ export const STUDY_PROGRAMMES: StudyProgramme[] = [
       {
         title: "Le Dernier Jour d'un condamné",
         author: "Victor Hugo",
+        path: "le-dernier-jour-d-un-condamne",
         bookSlug: "le-dernier-jour-d-un-condamne",
         note: "Roman à thèse contre la peine de mort",
       },

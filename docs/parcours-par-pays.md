@@ -11,7 +11,7 @@ chaque citation doit être trouvée mot pour mot dans le PDF du site, à la bonn
 
 | Programme | Œuvre | Livre sur le site | Remarque |
 |---|---|---|---|
-| Maroc 1re bac | Le Dernier Jour d'un condamné (Hugo) | le-dernier-jour-d-un-condamne | examen régional, très recherché au Maroc |
+| Maroc 1re bac | Le Dernier Jour d'un condamné (Hugo) | le-dernier-jour-d-un-condamne | **écrit** (study-path-dernier-jour.ts), pages à relever : voir plus bas |
 | Maroc 2e bac | Candide (Voltaire) | à vérifier (slug candide…) | |
 | Maroc 2e bac | Le Père Goriot (Balzac) | le-pere-goriot | |
 | Maroc TC | La Vénus d'Ille (Mérimée) | la-venus-d-ille | nouvelle courte |
@@ -25,3 +25,17 @@ chaque citation doit être trouvée mot pour mot dans le PDF du site, à la bonn
 
 Œuvres protégées (affichées sans lien) : Sefrioui, Anouilh, Khaïr-Eddine, Ponge, Dorion, Schwarz-Bart, Sarraute.
 Les listes marocaines viennent de sites d'enseignants (9rayti, profziani) : à confirmer avec la liste de l'académie.
+
+## Relever les pages d'un parcours écrit sans le PDF
+
+Un parcours dont `lastPage` vaut 0 n'est pas publié (STUDY_PATHS l'écarte). Sur une machine qui a le PDF :
+
+```bash
+npx tsx scripts/fill-study-pages.mjs le-dernier-jour-d-un-condamne --dry   # essai, n'écrit rien
+npx tsx scripts/fill-study-pages.mjs le-dernier-jour-d-un-condamne         # écrit les pages
+npx tsx scripts/check-study-paths.mjs                                      # contrôle final
+```
+
+Le script affiche les textes introuvables : corriger la citation (elle doit être mot pour mot dans le PDF)
+ou la remplacer, puis relancer. Les chapitres XIX à XLIX ont été résumés sans le PDF sous les yeux : relire
+les bornes des parties (from/to) et les résumés avec le texte.

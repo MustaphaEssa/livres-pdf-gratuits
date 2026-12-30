@@ -167,7 +167,7 @@ export default async function HomePage() {
           <section className="section wrap" aria-labelledby="bac-title">
             <div className="section-head">
               <div>
-                <div className="eyebrow">{locale === "en" ? "GCSE English Literature" : "Bac de français 2027"}</div>
+                <div className="eyebrow">{locale === "en" ? "GCSE English Literature" : "Bac de français 2027 et bac marocain"}</div>
                 <h2 id="bac-title">{locale === "en" ? "Revise your set text" : "Je prépare mon livre"}</h2>
                 <p>
                   {locale === "en"

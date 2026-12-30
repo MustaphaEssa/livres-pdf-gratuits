@@ -8,6 +8,7 @@ import { LE_MENTEUR } from "./study-path-le-menteur";
 import { BADINE } from "./study-path-badine";
 import { POT_BOUILLE } from "./study-path-pot-bouille";
 import { CHRISTMAS_CAROL } from "./study-path-christmas-carol";
+import { DERNIER_JOUR } from "./study-path-dernier-jour";
 import { withAnalysis } from "./study-analyses-fr";
 
 export interface StudyPart {
@@ -96,6 +97,7 @@ export interface StudyPath {
 const PATHS: Record<string, StudyPath> = {
   "a-christmas-carol": CHRISTMAS_CAROL,
   "cahier-de-douai": CAHIER_DE_DOUAI,
+  "le-dernier-jour-d-un-condamne": DERNIER_JOUR,
   "le-menteur": LE_MENTEUR,
   "on-ne-badine-pas-avec-l-amour": BADINE,
   "pot-bouille": POT_BOUILLE,
@@ -471,6 +473,12 @@ const PATHS: Record<string, StudyPath> = {
   },
 };
 
-export const STUDY_PATHS: Record<string, StudyPath> = Object.fromEntries(
+/** Tous les parcours, y compris ceux dont les pages n'ont pas encore été relevées (scripts). */
+export const ALL_STUDY_PATHS: Record<string, StudyPath> = Object.fromEntries(
   Object.entries(PATHS).map(([slug, path]) => [slug, withAnalysis(slug, path)])
+);
+
+/** Parcours publiables : un parcours sans pages (lastPage à 0) attend scripts/fill-study-pages.mjs. */
+export const STUDY_PATHS: Record<string, StudyPath> = Object.fromEntries(
+  Object.entries(ALL_STUDY_PATHS).filter(([, path]) => path.lastPage > 0)
 );
