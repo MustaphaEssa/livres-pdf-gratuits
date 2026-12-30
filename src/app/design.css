@@ -457,6 +457,13 @@
   .dl-block .row strong { font-size: 16px; }
   .dl-block .row span { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
   .dl-block p { margin-bottom: 4px; font-size: 14px; color: var(--muted); }
+  .guide-sub { margin: 24px 0 12px; font-size: 19px; }
+  .guide-people { display: grid; gap: 8px; max-width: 66ch; padding: 0; list-style: none; line-height: 1.6; }
+  .guide-quotes { display: grid; gap: 28px; max-width: 66ch; padding: 0; list-style: none; line-height: 1.6; }
+  .guide-quotes blockquote { margin: 0; font-family: var(--ma-serif); font-size: 21px; line-height: 1.5; text-wrap: pretty; }
+  .guide-ref { margin: 6px 0; font-size: 14px; color: var(--muted); }
+  .guide-ending { margin-inline-start: 10px; font-weight: 600; }
+  .guide-quotes a { display: inline-block; padding: 8px 0; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
   .small-note { margin-top: 12px; font-size: 13px; color: var(--muted); }
   .small-note a { color: var(--accent); text-decoration: underline; text-decoration-color: var(--brand-orange); text-underline-offset: 2px; }
   .report { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 13px; color: var(--muted); text-decoration: none; }

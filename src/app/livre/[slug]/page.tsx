@@ -9,6 +9,7 @@ import { ResumeLabel } from "@/components/design/continue-reading";
 import BookActionBar from "@/components/design/book-action-bar";
 import BookCover from "@/components/design/book-cover";
 import BookMini from "@/components/design/book-mini";
+import BookGuideSections from "@/components/design/book-guide";
 import BookCard from "@/components/design/book-card";
 import BuyCard from "@/components/design/buy-card";
 import FavButton from "@/components/design/fav-button";
@@ -405,6 +406,8 @@ export default async function BookPage({ params }: BookPageProps) {
                   </p>
                 )}
               </section>
+
+              {locale === "fr" && <BookGuideSections slug={book.slug} canRead={hasPdf} />}
 
               {hasAudio && (
                 <section id="ecouter" aria-labelledby="listen" style={{ scrollMarginTop: 90 }}>

@@ -1,0 +1,66 @@
+import Link from "@/i18n/navigation";
+import { BOOK_GUIDES, readingHours } from "@/content/book-guides";
+
+function hoursLabel(hours: number): string {
+  const whole = Math.floor(hours);
+  const half = hours % 1 ? " 30" : "";
+  return whole === 0 ? "30 minutes" : `${whole} h${half}`;
+}
+
+const capitalize = (s: string) => s[0].toUpperCase() + s.slice(1);
+
+/** Durée, personnages et citations expliquées : fiches françaises qui ont un guide. */
+export default function BookGuideSections({ slug, canRead }: { slug: string; canRead: boolean }) {
+  const guide = BOOK_GUIDES[slug];
+  if (!guide) return null;
+  return (
+    <>
+      <section aria-labelledby="before-reading">
+        <h2 id="before-reading">Avant de lire</h2>
+        <p className="prose">
+          <strong>Durée de lecture : environ {hoursLabel(readingHours(guide.words))}.</strong> {guide.level}
+        </p>
+        <h3 className="guide-sub">Les personnages, sans dévoiler la fin</h3>
+        <ul className="guide-people">
+          {guide.characters.map((c) => (
+            <li key={c.name}>
+              <strong>{c.name}</strong> : {c.role}.
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="quotes">
+        <h2 id="quotes">Citations expliquées</h2>
+        <ol className="guide-quotes">
+          {guide.quotes.map((q) => (
+            <li key={`${q.page}-${q.text}`}>
+              <blockquote>« {q.text} »</blockquote>
+              <p className="guide-ref">
+                {capitalize(q.who ? `${q.who}, ${q.where}` : q.where)}
+                {q.ending && <span className="guide-ending">Fin du livre</span>}
+              </p>
+              <p>{q.meaning}</p>
+              {canRead && (
+                <Link href={`/livre/${slug}/lire#page=${q.page}`} rel="nofollow">
+                  Voir cette phrase dans le livre, page {q.page}
+                </Link>
+              )}
+            </li>
+          ))}
+        </ol>
+        <p className="small-note">
+          Citations vérifiées dans le PDF de cette page. Les numéros de page changent d&apos;une édition à l&apos;autre, pas
+          les chapitres.
+        </p>
+        {guide.article && (
+          <p style={{ marginTop: 16 }}>
+            <Link href={`/blog/${guide.article.slug}`} className="btn btn-outline">
+              {guide.article.label}
+            </Link>
+          </p>
+        )}
+      </section>
+    </>
+  );
+}

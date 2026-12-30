@@ -67,34 +67,40 @@ export async function getFeaturedBooks(limit = 6): Promise<BookWithCategories[]>
 // Archive / Wikipédia, cf. scripts/compute-popularity.mjs), puis téléchargements du site.
 const BY_POPULARITY: Prisma.BookOrderByWithRelationInput[] = [{ popularity: "desc" }, { downloadCount: "desc" }];
 
-// Livres par langue (étagères de l'accueil) : les plus importants d'abord, un par auteur
+/**
+ * Livres importants d'une langue (ou de toutes), un par auteur : d'abord ceux qui ont une
+ * présentation rédigée par nous, puis le reste, par score de popularité dans chaque groupe.
+ */
+async function presentedFirst(language: string | undefined, limit: number): Promise<BookWithCategories[]> {
+  const pick = (where: Prisma.BookWhereInput) =>
+    prisma.book.findMany({
+      where: { isPublished: true, mediaType: "PDF", ...(language ? { language } : {}), ...where },
+      include: bookWithCategories.include,
+      orderBy: BY_POPULARITY,
+      distinct: ["author"], // un livre par auteur : rangée variée
+      take: limit,
+    });
+  const presented = await pick({ descriptionSource: { startsWith: "editorial" } });
+  if (presented.length >= limit) return presented;
+  const rest = await pick({ author: { notIn: presented.map((b) => b.author) } });
+  return [...presented, ...rest].slice(0, limit);
+}
+
+// Livres par langue (étagères de l'accueil)
 export async function getBooksByLang(language: string, limit = 8): Promise<BookWithCategories[]> {
-  return prisma.book.findMany({
-    where: { isPublished: true, mediaType: "PDF", language },
-    include: bookWithCategories.include,
-    orderBy: BY_POPULARITY,
-    distinct: ["author"], // un livre par auteur : rangée variée
-    take: limit,
-  });
+  return presentedFirst(language, limit);
 }
 
 /**
- * Sélection « à la une » de l'accueil : les livres les plus importants (score de
- * popularité externe) dans la langue de la page, un par auteur ; sans langue (ou si
- * elle n'a pas assez de livres) : les plus importants tous langues confondues.
+ * Sélection « à la une » de l'accueil, dans la langue de la page ; sans langue (ou si
+ * elle n'a pas assez de livres) : les plus importants toutes langues confondues.
  */
 export async function getHomePicks(language: string | null, limit = 6): Promise<BookWithCategories[]> {
-  const pick = (lang?: string) =>
-    prisma.book.findMany({
-      where: { isPublished: true, mediaType: "PDF", ...(lang ? { language: lang } : {}) },
-      include: bookWithCategories.include,
-      orderBy: BY_POPULARITY,
-      distinct: ["author"],
-      take: limit,
-    });
-  const picked = language ? await pick(language) : [];
+  const picked = language ? await presentedFirst(language, limit) : [];
   if (picked.length >= limit) return picked;
-  const rest = (await pick()).filter((b) => !picked.some((p) => p.id === b.id || p.author === b.author));
+  const rest = (await presentedFirst(undefined, limit)).filter(
+    (b) => !picked.some((p) => p.id === b.id || p.author === b.author)
+  );
   return [...picked, ...rest].slice(0, limit);
 }
 
