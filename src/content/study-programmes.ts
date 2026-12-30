@@ -81,7 +81,7 @@ export const STUDY_PROGRAMMES: StudyProgramme[] = [
     works: [
       { title: "Aux champs", author: "Guy de Maupassant", note: "Nouvelle réaliste" },
       { title: "La Ficelle", author: "Guy de Maupassant", note: "Nouvelle réaliste" },
-      { title: "La Vénus d'Ille", author: "Prosper Mérimée", bookSlug: "la-venus-d-ille", note: "Nouvelle fantastique" },
+      { title: "La Vénus d'Ille", author: "Prosper Mérimée", path: "la-venus-d-ille", bookSlug: "la-venus-d-ille", note: "Nouvelle fantastique" },
       { title: "Le Chevalier double", author: "Théophile Gautier", note: "Nouvelle fantastique" },
       { title: "Le Bourgeois gentilhomme", author: "Molière", note: "Comédie-ballet" },
     ],

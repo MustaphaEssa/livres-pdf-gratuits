@@ -1,7 +1,8 @@
 // Relève les pages d'un parcours de révision dans le PDF du site et les écrit dans son fichier.
 //   npx tsx scripts/fill-study-pages.mjs <clé du parcours> [dossier des PDF] [--dry]
 // Pour un fichier où les pages valent 0 :
-//  - chapterPages : page où l'on trouve le titre « I », « II »… (seul sur sa ligne), après le début du texte ;
+//  - chapterPages : page où l'on trouve le titre « I », « II »… (seul sur sa ligne), après le début du texte,
+//    ou, si le parcours a `unitStarts`, page où commence chaque unité ;
 //  - quiz (proof), citations (start + end), passages d'analyse (quote) : page où le texte est trouvé ;
 //  - `page: 0 /* qN */` : page de la citation N ; `page: 0 /* zN */` : page de la question N du quiz ;
 //  - lastPage : dernière page du PDF.
@@ -49,6 +50,13 @@ const start = Math.max(1, find(p.quiz[0]?.proof ?? "") || find(`${p.quotes[0]?.s
 const chapterPages = [];
 let from = Math.max(1, start - 1);
 for (let n = 1; n <= p.chapterPages.length; n++) {
+  if (p.unitStarts) {
+    const page = find(p.unitStarts[n - 1], from);
+    if (!page) missing.push(`début de l'unité ${n} : ${p.unitStarts[n - 1]}`);
+    chapterPages.push(page || from);
+    from = page || from;
+    continue;
+  }
   const names = p.unitNames ? [p.unitNames[n - 1]] : [roman(n), `${roman(n)}.`];
   let page = 0;
   for (let i = from; i <= pdf.numPages && !page; i++) if (lines[i].some((l) => names.includes(l))) page = i;

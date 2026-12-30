@@ -9,6 +9,7 @@ import { BADINE } from "./study-path-badine";
 import { POT_BOUILLE } from "./study-path-pot-bouille";
 import { CHRISTMAS_CAROL } from "./study-path-christmas-carol";
 import { DERNIER_JOUR } from "./study-path-dernier-jour";
+import { VENUS_D_ILLE } from "./study-path-venus-d-ille";
 import { withAnalysis } from "./study-analyses-fr";
 
 export interface StudyPart {
@@ -75,6 +76,8 @@ export interface StudyPath {
   unitNames?: string[];
   /** Page où commence chaque chapitre */
   chapterPages: number[];
+  /** Premiers mots de chaque unité quand le texte n'a pas de titres de chapitre (scripts/fill-study-pages.mjs) */
+  unitStarts?: string[];
   lastPage: number;
   parts: StudyPart[];
   quiz: StudyQuestion[];
@@ -98,6 +101,7 @@ const PATHS: Record<string, StudyPath> = {
   "a-christmas-carol": CHRISTMAS_CAROL,
   "cahier-de-douai": CAHIER_DE_DOUAI,
   "le-dernier-jour-d-un-condamne": DERNIER_JOUR,
+  "la-venus-d-ille": VENUS_D_ILLE,
   "le-menteur": LE_MENTEUR,
   "on-ne-badine-pas-avec-l-amour": BADINE,
   "pot-bouille": POT_BOUILLE,

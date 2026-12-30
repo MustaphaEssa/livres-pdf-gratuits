@@ -12,9 +12,9 @@ chaque citation doit être trouvée mot pour mot dans le PDF du site, à la bonn
 | Programme | Œuvre | Livre sur le site | Remarque |
 |---|---|---|---|
 | Maroc 1re bac | Le Dernier Jour d'un condamné (Hugo) | le-dernier-jour-d-un-condamne | **écrit** (study-path-dernier-jour.ts), pages à relever : voir plus bas |
-| Maroc 2e bac | Candide (Voltaire) | à vérifier (slug candide…) | |
-| Maroc 2e bac | Le Père Goriot (Balzac) | le-pere-goriot | |
-| Maroc TC | La Vénus d'Ille (Mérimée) | la-venus-d-ille | nouvelle courte |
+| Maroc 2e bac | Candide (Voltaire) | **pas de PDF** : candide-ou-l-optimisme-brivox n'a que l'audio | ajouter un PDF texte (pas un scan) avant d'écrire le parcours |
+| Maroc 2e bac | Le Père Goriot (Balzac) | le-pere-goriot | **PDF = scan Charpentier 1839 avec erreurs d'OCR** : remplacer par une édition texte propre |
+| Maroc TC | La Vénus d'Ille (Mérimée) | la-venus-d-ille | **écrit** (study-path-venus-d-ille.ts, 6 parties via unitStarts), pages à relever |
 | Maroc TC | Aux champs, La Ficelle (Maupassant) | à trouver dans un recueil de contes | parcours sur une œuvre d'un recueil : voir Badine (tome 3) |
 | Maroc TC | Le Chevalier double (Gautier) | à trouver dans un recueil | |
 | Maroc TC | Le Bourgeois gentilhomme (Molière) | à vérifier | |
@@ -33,6 +33,7 @@ Un parcours dont `lastPage` vaut 0 n'est pas publié (STUDY_PATHS l'écarte). Su
 ```bash
 npx tsx scripts/fill-study-pages.mjs le-dernier-jour-d-un-condamne --dry   # essai, n'écrit rien
 npx tsx scripts/fill-study-pages.mjs le-dernier-jour-d-un-condamne         # écrit les pages
+npx tsx scripts/fill-study-pages.mjs la-venus-d-ille
 npx tsx scripts/check-study-paths.mjs                                      # contrôle final
 ```
 

@@ -2,7 +2,7 @@
 // Les pages valent 0 tant que `node scripts/fill-study-pages.mjs le-dernier-jour-d-un-condamne` n'a pas été
 // lancé sur une machine qui a le PDF : le script trouve chaque citation, chaque preuve et chaque début de
 // chapitre dans le PDF, écrit les pages ici, puis `check-study-paths.mjs` vérifie le tout.
-// `page: 0 /* qN */` reprend la page de la citation N, `/* zN */` celle de la question N du quiz.
+// Une page à zéro suivie de /* qN */ reprend la page de la citation N, /* zN */ celle de la question N du quiz.
 import type { StudyPath } from "./study-paths";
 
 export const DERNIER_JOUR: StudyPath = {
