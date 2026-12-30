@@ -608,33 +608,6 @@ export async function lightestIaPdf(
   };
 }
 
-// Cherche sur Internet Archive une édition de la même œuvre (titre+auteur) dont
-// le PDF le plus léger est < maxSize. Correspondance stricte sur le titre.
-export async function searchIaLighterPdf(
-  title: string,
-  author: string,
-  maxSize: number
-): Promise<{ url: string; size: number } | null> {
-  let docs: SearchDoc[];
-  try {
-    docs = await searchAuthor(author, 40);
-  } catch {
-    return null;
-  }
-  const want = titleTokens(title);
-  if (!want.length) return null;
-  let best: { url: string; size: number } | null = null;
-  for (const d of docs) {
-    const dt = Array.isArray(d.title) ? d.title.join(" ") : d.title ?? "";
-    const got = titleTokens(dt);
-    const overlap = want.filter((t) => got.includes(t)).length;
-    if (overlap < Math.min(2, want.length) || overlap / want.length < 0.6) continue;
-    const pdf = await lightestIaPdf(d.identifier).catch(() => null);
-    if (pdf && pdf.size < maxSize && (!best || pdf.size < best.size)) best = pdf;
-  }
-  return best;
-}
-
 // Importe un livre audio : métadonnées + playlist de chapitres (streaming) + couverture.
 export async function importAudiobook(
   identifier: string,

@@ -9,7 +9,6 @@ import {
   formatAuthorName,
   findAudioForWork,
   lightestIaPdf,
-  searchIaLighterPdf,
 } from "@/lib/import-archive";
 
 /**
@@ -703,12 +702,9 @@ export async function reimportFromGutenberg(bookId: string): Promise<ReimportRes
   // 1) Gutenberg : texte → PDF léger (+ EPUB) si plus léger que l'actuel
   const rows = await searchGutenbergAuthor(book.author, 80, toGutenbergLang(book.language));
   const nt = titleKey(book.title, book.author);
-  const gMatch =
-    rows.find((r) => titleKey(r.title, book.author) === nt) ??
-    rows.find((r) => {
-      const t = titleKey(r.title, book.author);
-      return t.length > 6 && (t.includes(nt) || nt.includes(t));
-    });
+  // Titre identique seulement : « contient » confondait un tome, une pièce ou un
+  // recueil avec l'œuvre cherchée.
+  const gMatch = nt ? rows.find((r) => titleKey(r.title, book.author) === nt) : undefined;
   if (gMatch) {
     const authorName = formatAuthorName(book.author);
     const files = await buildGutenbergFiles(gMatch.id, book.slug, book.title, authorName);
@@ -727,18 +723,16 @@ export async function reimportFromGutenberg(bookId: string): Promise<ReimportRes
     }
   }
 
-  // 2) Repli Internet Archive : PDF le plus léger de la même œuvre
+  // 2) Repli Internet Archive : PDF le plus léger du même document
   let lighter: { url: string; size: number } | null = null;
-  // a) le plus léger du MÊME identifiant IA (l'import d'origine avait pu prendre un gros scan)
+  // Le plus léger du MÊME identifiant IA (l'import d'origine avait pu prendre un gros scan)
   if (book.sourceId && !book.sourceId.startsWith("gutenberg:")) {
     const same = await lightestIaPdf(book.sourceId).catch(() => null);
     if (same && (oldSize === 0 || same.size < oldSize)) lighter = same;
   }
-  // b) sinon, une autre édition IA plus légère (recherche titre+auteur)
-  if (!lighter) {
-    const cap = oldSize > 0 ? oldSize : 45 * 1024 * 1024;
-    lighter = await searchIaLighterPdf(book.title, book.author, cap).catch(() => null);
-  }
+  // Jamais une AUTRE édition trouvée par titre + auteur : « Œuvres complètes »,
+  // un autre tome ou une adaptation théâtrale passaient pour le même livre, et
+  // des dizaines de fiches ont ainsi reçu le PDF d'un autre ouvrage.
   if (lighter) {
     try {
       const buf = await fetchBuffer(lighter.url);
