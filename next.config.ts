@@ -21,6 +21,14 @@ function oldCollectedWorks(authorSlug: string, slugs: string[]) {
 const nextConfig: NextConfig = {
   // Ne pas annoncer la techno du serveur (en-tête « x-powered-by: Next.js »)
   poweredByHeader: false,
+  async rewrites() {
+    return {
+      // Avant les fichiers de public/ : la route vérifie que le livre est publié.
+      beforeFiles: [{ source: "/uploads/books/:path*", destination: "/fichiers-livres/books/:path*" }],
+      afterFiles: [],
+      fallback: [],
+    };
+  },
   async redirects() {
     return [
       {
@@ -80,7 +88,8 @@ const nextConfig: NextConfig = {
         // Couvertures, photos, PDF importés : 7 jours en cache navigateur (au lieu de
         // max-age=0, qui forçait une revalidation à chaque visite). Un fichier
         // remplacé (réimport) reste servi au pire 7 jours dans son ancienne version.
-        source: "/uploads/:path*",
+        // Pas /uploads/books : la route fixe la même durée, sauf pour un fichier refusé.
+        source: "/uploads/:path((?!books/).*)",
         headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" }],
       },
     ];

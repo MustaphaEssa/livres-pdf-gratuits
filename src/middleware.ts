@@ -28,6 +28,15 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(target, 301);
   }
 
+  // Adresse encodée (/uploads/%62ooks/x.pdf) : Next la décode pour servir le fichier, mais elle
+  // échappe à la réécriture de next.config.ts, donc au contrôle des livres dépubliés.
+  if (pathname.includes("%")) {
+    if (!pathname.startsWith("/uploads/books/") && isBookFile(pathname)) {
+      return new NextResponse("Not found", { status: 404, headers: { "Cache-Control": "no-store" } });
+    }
+    if (UNTOUCHED.test(pathname)) return NextResponse.next();
+  }
+
   if (pathname.startsWith("/admin")) return adminGuard(request);
 
   const wait = await pageLimit(request.headers);
@@ -147,6 +156,22 @@ function tooManyPages(seconds: number) {
   );
 }
 
+// Adresses exclues par la première règle du matcher (à garder identique)
+const UNTOUCHED = /^\/(api|_next\/static|_next\/image|uploads)|\.[a-zA-Z0-9]+$/;
+
+function isBookFile(pathname: string): boolean {
+  try {
+    const parts: string[] = [];
+    for (const p of decodeURIComponent(pathname).split(/[\\/]+/)) {
+      if (p === "..") parts.pop();
+      else if (p && p !== ".") parts.push(p);
+    }
+    return parts[0] === "uploads" && parts[1] === "books";
+  } catch {
+    return false; // encodage invalide : Next répond 400
+  }
+}
+
 async function adminGuard(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const token = request.cookies.get(ADMIN_SESSION_COOKIE)?.value;
@@ -173,5 +198,6 @@ export const config = {
   runtime: "nodejs",
   // Toutes les pages, sauf API, fichiers internes Next et fichiers statiques (avec extension).
   // Les routes /uploads et les fichiers SEO (sitemap.xml, robots.txt) sont exclus aussi.
-  matcher: ["/((?!api|_next/static|_next/image|uploads|.*\\.[a-zA-Z0-9]+$).*)"],
+  // Seconde règle : toute adresse contenant « % » (voir isBookFile).
+  matcher: ["/((?!api|_next/static|_next/image|uploads|.*\\.[a-zA-Z0-9]+$).*)", "/(.*%.*)"],
 };

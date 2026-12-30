@@ -1,4 +1,5 @@
 import { createReadStream } from "fs";
+import { isHiddenFile } from "@/lib/hidden-files";
 import { SITE_URL } from "@/lib/site";
 import { stat } from "fs/promises";
 import path from "path";
@@ -14,6 +15,9 @@ export const dynamic = "force-dynamic";
  * au démarrage : une couverture importée ensuite renvoie 404 jusqu'au redémarrage PM2.
  * Les fichiers connus au démarrage restent servis directement par Next ; les nouveaux
  * tombent sur cette route, qui les lit sur le disque.
+ *
+ * Exception : /uploads/books/* passe TOUJOURS ici (réécriture dans next.config.ts), pour
+ * refuser les fichiers des livres dépubliés.
  */
 
 const ROOT = path.join(process.cwd(), "public", "uploads");
@@ -32,7 +36,7 @@ const TYPES: Record<string, string> = {
   ".mp3": "audio/mpeg",
 };
 
-const notFound = () => new Response("Not found", { status: 404 });
+const notFound = () => new Response("Not found", { status: 404, headers: { "Cache-Control": "no-store" } });
 
 export async function GET(request: Request, { params }: { params: Promise<{ path: string[] }> }) {
   const parts = (await params).path ?? [];
@@ -45,6 +49,10 @@ export async function GET(request: Request, { params }: { params: Promise<{ path
 
   const type = TYPES[path.extname(file).toLowerCase()];
   if (!type) return notFound();
+
+  // Chemin réel du fichier, pas l'adresse demandée (« a%2F..%2Fx.pdf » désigne x.pdf)
+  const url = `/uploads/${path.relative(ROOT, file).split(path.sep).join("/")}`;
+  if (url.startsWith("/uploads/books/") && (await isHiddenFile(url))) return notFound();
 
   let size: number;
   let mtime: Date;
@@ -61,7 +69,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ path
     "Content-Type": type,
     "Accept-Ranges": "bytes",
     "Last-Modified": mtime.toUTCString(),
-    "Cache-Control": "public, max-age=86400",
+    "Cache-Control": "public, max-age=604800, stale-while-revalidate=86400",
     "X-Content-Type-Options": "nosniff",
   });
   // Fichiers d'un livre (/uploads/books/{slug}.pdf|.epub) : canonical vers la fiche
@@ -71,6 +79,10 @@ export async function GET(request: Request, { params }: { params: Promise<{ path
     headers.set("Link", `<${SITE_URL}/livre/${encodeURIComponent(slug)}>; rel="canonical"`);
   }
   if (type === "image/svg+xml") headers.set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'");
+
+  // Fichier déjà en cache chez le visiteur et inchangé
+  const since = Date.parse(request.headers.get("if-modified-since") ?? "");
+  if (since >= Math.floor(mtime.getTime() / 1000) * 1000) return new Response(null, { status: 304, headers });
 
   // Requêtes partielles (lecteur PDF, audio)
   const range = request.headers.get("range");
