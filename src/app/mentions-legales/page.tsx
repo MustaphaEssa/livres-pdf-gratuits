@@ -58,7 +58,7 @@ export default async function LegalNoticePage() {
               <p>
                 Les ouvrages proposés au téléchargement appartiennent au{" "}
                 <strong>domaine public</strong> et sont issus de bibliothèques numériques
-                ouvertes (notamment Internet Archive). La structure du site, son design et ses
+                ouvertes (Project Gutenberg, Internet Archive, Wikisource). La structure du site, son design et ses
                 textes originaux sont la propriété de l&apos;éditeur. Toute reproduction non
                 autorisée de ces éléments est interdite.
               </p>

@@ -74,6 +74,28 @@ function imageExt(buf: Buffer): "jpg" | "png" | "webp" | null {
   return null;
 }
 
+// ---------------------------------------------------------------- droits
+
+/**
+ * Livre à ne pas publier : auteur ou traducteur mort il y a moins de 70 ans (règle de l'UE,
+ * comme scripts/copyright-audit.mjs), ou notice Gutenberg « Copyrighted ». Notice illisible :
+ * refusé aussi, l'import peut être relancé.
+ */
+async function isProtected(row: GutenbergRow): Promise<boolean> {
+  const lastFreeDeath = new Date().getFullYear() - 71;
+  const recent = row.authors
+    .split(";")
+    .filter((p) => !p.includes("[") || p.includes("[Translator]"))
+    .some((p) => Number(p.match(/-(\d{4})\b/)?.[1] ?? 0) > lastFreeDeath);
+  if (recent) return true;
+  try {
+    const rdf = (await fetchGutenberg([`/cache/epub/${row.id}/pg${row.id}.rdf`], 30000)).toString("utf8");
+    return !/<dcterms:rights>\s*Public domain/i.test(rdf);
+  } catch {
+    return true;
+  }
+}
+
 // ---------------------------------------------------------------- catalogue
 
 export interface GutenbergRow {
@@ -553,6 +575,8 @@ export async function importGutenbergBook(
   // Anti-doublon par identifiant source
   const dup = await prisma.book.findFirst({ where: { sourceId }, select: { title: true } });
   if (dup) return { status: "duplicate", title: dup.title };
+
+  if (await isProtected(row)) return { status: "skip" };
 
   const title = (row.title || `Gutenberg ${row.id}`).replace(/\s+/g, " ").trim().slice(0, 250);
   // Auteur enregistré : celui du livre d'après le catalogue. Le nom demandé ne sert que s'il

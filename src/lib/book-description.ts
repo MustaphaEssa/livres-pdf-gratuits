@@ -14,6 +14,7 @@ import type { SeoMessages } from "@/i18n/seo-messages";
 import { formatAuthorName } from "@/lib/utils";
 import { detectLanguage } from "@/lib/text-language";
 import { BOOK_TRANSLATIONS } from "@/i18n/book-translations";
+import { bookIndexLocales } from "@/i18n/seo";
 
 // « victor hugo » → « Victor Hugo » (noms saisis tout en minuscules à l'import)
 function displayAuthor(raw: string): string {
@@ -151,7 +152,7 @@ export function autoDescription(
 
 // « Volume 08 », « tome III », « Dritter Band », « deuxième partie », « 2 de 2 »…
 const VOLUME =
-  /(?:^|[^\p{L}])(?:vol(?:ume|umen)?|tom[eo]|band|teil|b(?:oo)?k|parts?|partie|parte|deel|livre|libro)\.?\s*(?:\d+|[ivxlc]+)(?=$|[^\p{L}\d])|\d+\s*(?:\(?of|de|di|van|von|sur)\s*\d+|(?:premi|deuxi|secon|troisi|quatri|cinqui|first|third|fourth|erste|zweite|dritte|vierte|primer|segund|tercer|prim|terz|eerste|tweede|derde)\p{L}*\s+(?:vol|tom|band|teil|part|deel|livre|série|serie)/iu;
+  /(?:^|[^\p{L}])(?:vol(?:ume|umen)?|tom[eo]|band|teil|b(?:oo)?k|parts?|partie|parte|deel|livre|libro)\.?\s*(?:\d+|[ivxlc]+)(?=$|[^\p{L}\d])|\d+\s*(?:\(?of|de|di|van|von|sur|\/)\s*\d+|(?:premi|deuxi|secon|troisi|quatri|cinqui|first|third|fourth|erste|zweite|dritte|vierte|primer|segund|tercer|prim|terz|eerste|tweede|derde)\p{L}*\s+(?:vol|tom|band|teil|part|deel|livre|série|serie)/iu;
 
 /**
  * Vrai si le titre désigne un tome : les présentations reprises d'ailleurs décrivent l'œuvre
@@ -159,6 +160,38 @@ const VOLUME =
  */
 export function isVolumeTitle(title: string): boolean {
   return VOLUME.test(title);
+}
+
+/** Extrait Wikipédia plus court : une phrase de définition, pas une présentation. */
+const MIN_EXTERNAL_TEXT = 250;
+
+interface IndexableBook extends StoredDescription {
+  slug: string;
+  title: string;
+  license?: string | null;
+}
+
+/**
+ * Langues, parmi celles où la fiche peut être indexée (bookIndexLocales), où elle a un vrai
+ * texte de présentation propre au livre. Liste vide : noindex et hors sitemap ; la fiche reste
+ * accessible aux visiteurs. Refus AdSense du 30/12/2026 (« contenu à faible valeur
+ * informative ») : 9 fiches sur 10 n'avaient que la phrase d'autoDescription.
+ *
+ * Comptent : nos présentations (editorial, BOOK_TRANSLATIONS), celle d'un auteur qui a soumis
+ * son livre, un extrait Wikipédia assez long (sauf tomes : même texte d'un tome à l'autre).
+ * Ne comptent pas : les textes sans source, presque tous des notices de bibliothèque
+ * (« Signatures: v.1, a-h⁸… », « With: La fausse maîtresse… »).
+ */
+export function presentedLocales(book: IndexableBook): Locale[] {
+  return bookIndexLocales(book.language, book.slug).filter((l) => {
+    if (BOOK_TRANSLATIONS[book.slug]?.[l]) return true;
+    if (book.license === "author") return (book.description ?? "").trim().length >= 60;
+    const text = pageDescription(l, book);
+    if (!text) return false;
+    const source = book.descriptionSource ?? "";
+    if (source.startsWith("editorial")) return true;
+    return source.startsWith("http") && text.length >= MIN_EXTERNAL_TEXT && !isVolumeTitle(book.title);
+  });
 }
 
 /**

@@ -42,25 +42,11 @@ export async function getAuthorInfo(
   };
 }
 
-/** Langue la plus fréquente parmi des comptes { language, count } (égalité : ordre alphabétique). */
-export function mainLanguage(counts: { language: string; count: number }[]): string | null {
-  let best: { language: string; count: number } | null = null;
-  for (const c of counts)
-    if (!best || c.count > best.count || (c.count === best.count && c.language < best.language)) best = c;
-  return best?.language ?? null;
-}
-
 /**
  * Langues où la fiche auteur est indexée (cf. authorIndexLocales). Même calcul que
  * le sitemap : une page listée dans le sitemap n'est jamais en noindex.
  */
 export async function getAuthorIndexLocales(slug: string): Promise<Locale[]> {
-  const [a, langs] = await Promise.all([
-    prisma.author.findUnique({ where: { slug }, select: { bio: true, bioI18n: true } }),
-    prisma.book.groupBy({ by: ["language"], where: { isPublished: true, authorSlug: slug }, _count: { _all: true } }),
-  ]);
-  return authorIndexLocales(
-    a ? bioLocales(a) : [],
-    mainLanguage(langs.map((l) => ({ language: l.language, count: l._count._all })))
-  );
+  const a = await prisma.author.findUnique({ where: { slug }, select: { bio: true, bioI18n: true } });
+  return authorIndexLocales(a ? bioLocales(a) : []);
 }

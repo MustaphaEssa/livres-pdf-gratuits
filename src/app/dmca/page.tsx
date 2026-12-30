@@ -30,7 +30,7 @@ export default async function DmcaPage() {
             <p>
               {settings.siteName} met à disposition des livres relevant du{" "}
               <strong>domaine public</strong>, provenant de bibliothèques
-              numériques publiques (notamment Internet Archive). Nous respectons
+              numériques publiques (Project Gutenberg, Internet Archive, Wikisource). Nous respectons
               les droits de propriété intellectuelle et nous attendons de nos
               utilisateurs qu&apos;ils en fassent autant.
             </p>

@@ -2,6 +2,8 @@ import DesignShell from "@/components/design/shell";
 import { getServerI18n } from "@/i18n/server";
 import { i18nAlternates, localeRobots } from "@/i18n/seo";
 import { clip } from "@/lib/seo";
+import { ABOUT_DETAILS } from "@/i18n/about";
+import Link from "@/i18n/navigation";
 
 export async function generateMetadata() {
   const { locale, t } = await getServerI18n();
@@ -9,7 +11,8 @@ export async function generateMetadata() {
 }
 
 export default async function AboutPage() {
-  const { t } = await getServerI18n();
+  const { locale, t } = await getServerI18n();
+  const details = ABOUT_DETAILS[locale];
 
   const values = [
     { title: t.about.value1Title, description: t.about.value1Desc },
@@ -53,13 +56,32 @@ export default async function AboutPage() {
           </div>
         </section>
 
+        {details?.sections.map((s) => (
+          <section key={s.title} className="section">
+            <div className="section-head">
+              <h2>{s.title}</h2>
+            </div>
+            {s.paragraphs.map((p, i) => (
+              <p key={i} className="prose" style={i > 0 ? { marginTop: 16 } : undefined}>
+                {p}
+              </p>
+            ))}
+          </section>
+        ))}
+
         <section className="section">
           <div className="section-head">
-            <h2>{t.about.teamTitle}</h2>
+            <h2>{details?.publisherTitle ?? t.about.teamTitle}</h2>
           </div>
-          <p className="prose">{t.about.teamP1}</p>
+          <p className="prose">{details?.publisher ?? t.about.teamP1}</p>
           <p className="prose" style={{ marginTop: 16 }}>
-            {t.about.teamP2}
+            {details ? (
+              <>
+                {details.contact} <Link href="/contact">{t.nav.contact}</Link> · <Link href="/dmca">DMCA</Link>
+              </>
+            ) : (
+              t.about.teamP2
+            )}
           </p>
         </section>
       </div>

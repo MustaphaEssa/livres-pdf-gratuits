@@ -77,16 +77,9 @@ export function bookIndexLocales(language: string | null | undefined, slug: stri
 
 /**
  * Langues dans lesquelles une fiche auteur est indexée : celles où l'auteur a une bio
- * (Wikipédia de cette langue), plus la langue principale de ses livres. Sans bio, la
- * page n'est qu'une liste de livres identique d'une langue à l'autre : quasi-doublon.
- * `bioLocales` : langues ayant une bio ; `mainLanguage` : langue la plus fréquente
- * de ses livres publiés.
+ * (Wikipédia de cette langue). Sans bio, la page n'est qu'une liste de livres : noindex
+ * partout (liste vide). `bioLocales` : langues ayant une bio.
  */
-export function authorIndexLocales(
-  bioLocales: readonly string[],
-  mainLanguage: string | null | undefined
-): Locale[] {
-  const main = bookLocale(mainLanguage);
-  const out = INDEXED_LOCALES.filter((l) => l === main || bioLocales.includes(l));
-  return out.length ? out : [main];
+export function authorIndexLocales(bioLocales: readonly string[]): Locale[] {
+  return INDEXED_LOCALES.filter((l) => bioLocales.includes(l));
 }

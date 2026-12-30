@@ -1,10 +1,10 @@
 import prisma from "@/lib/db";
 import { SUBMIT_INDEXED } from "@/i18n/submit";
 import { SITE_URL } from "@/lib/site";
-import { authorIndexLocales, bookIndexLocales, BLOG_LOCALES, INDEXED_LOCALES } from "@/i18n/seo";
+import { authorIndexLocales, BLOG_LOCALES, INDEXED_LOCALES } from "@/i18n/seo";
 import { bioLocales } from "@/lib/author-bios";
-import { mainLanguage } from "@/lib/authors";
 import { isLowValueBook } from "@/lib/book-quality";
+import { presentedLocales } from "@/lib/book-description";
 import { DEFAULT_LOCALE, LOCALES, X_DEFAULT_LOCALE, isLocale, localizePath, type Locale } from "@/i18n/config";
 
 // Sitemaps XML écrits à la main (plutôt que app/sitemap.ts) pour :
@@ -64,7 +64,9 @@ export async function sitemapEntries(): Promise<Entry[]> {
           language: true,
           title: true,
           fullTitle: true,
+          description: true,
           descriptionSource: true,
+          license: true,
           popularity: true,
           popularityData: true,
           downloadCount: true,
@@ -89,17 +91,11 @@ export async function sitemapEntries(): Promise<Entry[]> {
     const bios = new Map(
       (await prisma.author.findMany({ select: { slug: true, name: true, image: true, bio: true, bioI18n: true } })).map((a) => [a.slug, a])
     );
-    // Langues des livres de chaque auteur (même calcul que getAuthorIndexLocales)
-    const authorLangs = new Map<string, Map<string, number>>();
     let lastBook: Date | undefined;
     let lastAudio: Date | undefined;
     for (const b of books) {
       if (!lastBook || b.updatedAt > lastBook) lastBook = b.updatedAt;
       if (b.mediaType === "AUDIO" && (!lastAudio || b.updatedAt > lastAudio)) lastAudio = b.updatedAt;
-      if (!b.authorSlug) continue;
-      const m = authorLangs.get(b.authorSlug) ?? new Map<string, number>();
-      m.set(b.language, (m.get(b.language) ?? 0) + 1);
-      authorLangs.set(b.authorSlug, m);
     }
     home.lastmod = catalogue.lastmod = lastBook;
     audio.lastmod = lastAudio ?? lastBook;
@@ -115,6 +111,8 @@ export async function sitemapEntries(): Promise<Entry[]> {
       });
     for (const a of authors) {
       if (!a.authorSlug) continue;
+      const locales = authorIndexLocales(bioLocales(bios.get(a.authorSlug) ?? { bio: null }));
+      if (!locales.length) continue;
       entries.push({
         path: `/auteur/${a.authorSlug}`,
         lastmod: a._max.updatedAt ?? undefined,
@@ -124,22 +122,23 @@ export async function sitemapEntries(): Promise<Entry[]> {
         images: bios.get(a.authorSlug)?.image
           ? [{ url: bios.get(a.authorSlug)!.image!, title: bios.get(a.authorSlug)!.name }]
           : undefined,
-        locales: authorIndexLocales(
-          bioLocales(bios.get(a.authorSlug) ?? { bio: null }),
-          mainLanguage([...(authorLangs.get(a.authorSlug) ?? [])].map(([language, count]) => ({ language, count })))
-        ),
+        locales,
       });
     }
-    for (const b of books.filter((x) => !isLowValueBook(x)))
+    for (const b of books) {
+      // Même règle que le noindex de la fiche
+      const locales = isLowValueBook(b) ? [] : presentedLocales({ ...b, title: b.fullTitle ?? b.title });
+      if (!locales.length) continue;
       entries.push({
         path: `/livre/${b.slug}`,
         lastmod: b.updatedAt,
         freq: "monthly",
         priority: 0.8,
         i18n: true,
-        locales: bookIndexLocales(b.language, b.slug),
+        locales,
         images: b.coverImage ? [{ url: b.coverImage, title: b.title }] : undefined,
       });
+    }
     for (const p of posts) {
       // Article dans une seule langue : FR → sitemap fr (sans hreflang) ; autre → sitemap de sa langue
       const lang = isLocale(p.language) ? p.language : DEFAULT_LOCALE;

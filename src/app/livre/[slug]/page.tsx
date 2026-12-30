@@ -34,10 +34,10 @@ import { SITE_URL, SITE_NAME } from "@/lib/site";
 import { getServerI18n } from "@/i18n/server";
 import { getSubmitMessages } from "@/i18n/submit";
 import { localizePath } from "@/i18n/config";
-import { bookIndexLocales, bookLocale } from "@/i18n/seo";
+import { bookLocale } from "@/i18n/seo";
 import { isLowValueBook } from "@/lib/book-quality";
 import { categoryLabel, fmt, formatNumber, authorLabel } from "@/i18n/format";
-import { pageDescription, autoDescription, bookMetaDescription, isVolumeTitle, truncateText } from "@/lib/book-description";
+import { pageDescription, autoDescription, bookMetaDescription, isVolumeTitle, presentedLocales, truncateText } from "@/lib/book-description";
 import { pageMetadata, descriptionWithCta, mainTitle, clip, absoluteUrl } from "@/lib/seo";
 import { seoMessages } from "@/i18n/seo-messages";
 import { seoContent, fill } from "@/i18n/seo-content";
@@ -85,8 +85,8 @@ export async function generateMetadata({ params }: BookPageProps): Promise<Metad
     absoluteTitle: true,
     description: metaDesc,
     type: "book",
-    indexLocales: bookIndexLocales(book.language, book.slug),
-    // Revue, bulletin, catalogue… ou livre téléchargé nulle part : hors index (reste accessible)
+    // Sans vraie présentation, ou revue, bulletin, catalogue… : hors index (reste accessible)
+    indexLocales: presentedLocales({ ...book, title: book.fullTitle ?? book.title }),
     noindex: isLowValueBook(book),
     // Carte 1200×630 générée (couverture + titre), cf. /og/livre/[slug]
     image: { url: `/og/livre/${encodeURIComponent(book.slug)}`, width: 1200, height: 630, alt: book.title },
