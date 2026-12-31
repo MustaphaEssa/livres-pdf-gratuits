@@ -26,6 +26,9 @@ const fr = {
   heading: (title: string) => `Je prépare ${title}`,
   theme: (t: string) => `Parcours : ${t}`,
   examDate: "Date de mon examen",
+  accountInvite: "Créez un compte pour continuer plus tard",
+  accountReason: "Retrouvez votre parcours sur un autre appareil.",
+  accountSaved: "Votre avancement est enregistré dans votre compte.",
   dateHint: "Votre planning se règle sur cette date.",
   summary: (days: number, reading: number, pages: number, revision: number) =>
     `${days} jour${s(days)} devant vous : ${reading} pour lire, environ ${pages} pages par jour${revision ? `, puis ${revision} pour réviser` : ""}.`,
@@ -121,6 +124,9 @@ const en: StudyStrings = {
   heading: (title) => `Revise ${title}`,
   theme: (t) => t,
   examDate: "My exam date",
+  accountInvite: "Create an account to continue later",
+  accountReason: "Find your revision plan again on any device.",
+  accountSaved: "Your progress is saved to your account.",
   dateHint: "Your plan is built around this date.",
   summary: (days, reading, pages, revision) =>
     `${days} day${s(days)} to go: ${reading} for reading, about ${pages} pages a day${revision ? `, then ${revision} for revision` : ""}.`,

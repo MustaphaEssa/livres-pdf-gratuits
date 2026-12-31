@@ -13,6 +13,8 @@ import prisma from "@/lib/db";
 import { formatDateLocale } from "@/i18n/format";
 import { localizePath } from "@/i18n/config";
 import { getSubmitMessages } from "@/i18n/submit";
+import { STUDY_PATHS } from "@/content/study-paths";
+import { percentDone } from "@/lib/study-progress";
 
 export async function generateMetadata() {
   const { t } = await getServerI18n();
@@ -52,6 +54,14 @@ export default async function ComptePage() {
     getUserDownloads(session.sub, 12),
   ]);
   const favoriteBooks = favorites.map((f) => f.book);
+  const studyRows = await prisma.studyProgress.findMany({ where: { userId: session.sub }, orderBy: { savedAt: "desc" } });
+  const studies = studyRows.flatMap((row) => {
+    const found = Object.entries(STUDY_PATHS).find(([, p]) => p.bookSlug === row.slug);
+    if (!found) return [];
+    const [key, path] = found;
+    const href = `${path.lang ? `/${path.lang}` : ""}/preparer/${key}`;
+    return [{ key, href, title: path.title, author: path.author, percent: percentDone(path, row) }];
+  });
 
   const infoRows = [
     { Icon: User, label: t.compte.fullName, value: user.name },
@@ -121,6 +131,33 @@ export default async function ComptePage() {
           <Link href="/compte/soumissions" className="btn btn-outline">{getSubmitMessages(locale).account.title}</Link>
           <Link href="/submit-book" className="btn btn-gold">{getSubmitMessages(locale).cta}</Link>
         </p>
+
+        {studies.length > 0 && (
+          <section style={{ marginBottom: 40 }} aria-labelledby="study-title">
+            <h2 id="study-title" style={{ fontSize: 22, marginBottom: 16 }}>
+              {locale === "fr" ? "Mes parcours de révision" : "My study paths"}
+            </h2>
+            <ul style={{ display: "grid", gap: 12, listStyle: "none", padding: 0, margin: 0 }}>
+              {studies.map((x) => (
+                <li
+                  key={x.key}
+                  style={{ ...cardStyle, padding: 16, display: "flex", flexWrap: "wrap", gap: 12, alignItems: "center", justifyContent: "space-between" }}
+                >
+                  <div>
+                    <strong>{x.title}</strong>
+                    <div style={{ color: "var(--muted)", fontSize: 14 }}>
+                      {x.author} · {x.percent} %
+                    </div>
+                  </div>
+                  {/* Adresse déjà complète (avec sa langue) */}
+                  <a href={x.href} className="btn btn-gold">
+                    {locale === "fr" ? "Reprendre" : "Resume"}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         {/* Lectures en cours (synchronisées avec le compte) */}
         <section style={{ marginBottom: 40 }} aria-labelledby="reading-title">

@@ -355,6 +355,7 @@ model User {
   favorites   Favorite[]
   readings    ReadingProgress[]
   readSessions ReadingSession[]
+  studyProgress StudyProgress[]
   downloads   Download[]
   resetTokens PasswordResetToken[]
   submissions Submission[]
@@ -378,6 +379,21 @@ model Favorite {
 
 // Lecture en cours d'un utilisateur (page atteinte dans le lecteur PDF), synchronisée
 // entre ses appareils. readAt = horodatage client de la dernière lecture (le plus récent gagne).
+// Avancement d'un parcours de révision (/preparer), clé : slug du livre du parcours
+model StudyProgress {
+  id        String   @id @default(cuid())
+  userId    String
+  slug      String
+  examDate  String?  // AAAA-MM-JJ, choisie par l'élève
+  done      String[] // chapitres lus (c1, c2…) et révisions faites (r-quiz…)
+  parts     Int[]    // parties du résumé comprises
+  best      Int?     // meilleur score au quiz
+  savedAt   DateTime // horodatage de la dernière modification (le plus récent gagne)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, slug])
+}
+
 model ReadingProgress {
   id        String   @id @default(cuid())
   userId    String

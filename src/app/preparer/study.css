@@ -171,3 +171,6 @@
   .ma .study-cols { display: block; padding: 0; }
   .ma .study-sheet { max-width: none; margin: 0; padding: 0; border: 0; }
 }
+
+.study-date .study-account { margin-top: 8px; }
+.study-account button { background: none; border: 0; padding: 4px 0; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; text-align: start; }

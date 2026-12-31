@@ -44,7 +44,8 @@ export default async function PrivacyPage() {
               <h2 className="text-xl font-semibold text-slate-900 dark:text-white mb-2">2. Données que nous collectons</h2>
               <ul className="list-disc pl-6 space-y-1">
                 <li><strong>Compte</strong> : nom et adresse e-mail lors de l&apos;inscription.</li>
-                <li><strong>Activité</strong> : livres téléchargés, favoris, avis déposés.</li>
+                <li><strong>Activité</strong> : livres téléchargés, favoris, avis déposés, lectures en cours.</li>
+                <li><strong>Parcours de révision</strong> (avec un compte) : date d&apos;examen choisie, chapitres lus, parties comprises et meilleur score au quiz, pour reprendre sur un autre appareil. Sans compte, ces informations restent dans votre navigateur. Elles sont effacées avec le compte.</li>
                 <li><strong>Formulaire de contact</strong> : les informations que vous nous transmettez.</li>
                 <li><strong>Données techniques</strong> : adresse IP, type de navigateur, pages consultées (à des fins de sécurité et de statistiques).</li>
               </ul>

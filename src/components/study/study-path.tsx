@@ -6,21 +6,14 @@ import type { StudyPath } from "@/content/study-paths";
 import { buildStudyPlan, toRoman } from "@/lib/study-plan";
 import { STUDY_STRINGS, type StudyStrings } from "./strings";
 import Schema from "./schema";
+import { useAuth } from "@/components/auth/auth-modal";
+import { EMPTY, mergeProgress, percentDone, type Saved } from "@/lib/study-progress";
 
 const ALL_TABS = ["planning", "comprendre", "analyse", "quiz", "citations", "oral", "fiche"] as const;
 type Tab = (typeof ALL_TABS)[number];
 
 const DEFAULT_DAYS = 14;
 const REVISION_TABS = { quiz: "quiz", citations: "citations", oral: "oral", all: "quiz" } as const;
-
-interface Saved {
-  date: string | null;
-  /** Chapitres lus et révisions faites : changer la date ne les efface pas */
-  done: string[];
-  parts: number[];
-  best: number | null;
-}
-const EMPTY: Saved = { date: null, done: [], parts: [], best: null };
 
 const today = () => {
   const d = new Date();
@@ -56,22 +49,63 @@ export default function StudyPathView({ path, cover }: { path: StudyPath; cover:
   const [ready, setReady] = useState(false);
   const mainRef = useRef<HTMLDivElement>(null);
 
+  const { user, loadingUser, openAuth } = useAuth();
+  const uid = useRef<string | null>(null);
+  const savedRef = useRef<Saved>(EMPTY);
+
+  const store = (next: Saved) => {
+    savedRef.current = next;
+    setSaved(next);
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(next));
+    } catch {}
+  };
+  const push = (next: Saved) => {
+    fetch("/api/parcours", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ slug: path.bookSlug, uid: uid.current, saved: next }),
+      keepalive: true,
+    }).catch(() => {});
+  };
+  const withDate = (s: Saved) =>
+    !s.date || !(daysUntil(s.date) >= 1) ? { ...s, date: iso(addDays(today(), DEFAULT_DAYS)) } : s;
+
   useEffect(() => {
     let s = EMPTY;
     try {
       s = { ...EMPTY, ...JSON.parse(localStorage.getItem(storageKey) ?? "{}") };
     } catch {}
-    if (!s.date || !(daysUntil(s.date) >= 1)) s = { ...s, date: iso(addDays(today(), DEFAULT_DAYS)) };
+    s = withDate(s);
+    savedRef.current = s;
     setSaved(s);
     setReady(true);
   }, [storageKey]);
 
+  // Élève connecté : on rapproche ce navigateur et le compte
+  useEffect(() => {
+    uid.current = null;
+    if (!ready || !user) return;
+    let cancelled = false;
+    fetch(`/api/parcours?slug=${encodeURIComponent(path.bookSlug)}`, { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (cancelled || !data) return;
+        uid.current = data.uid;
+        const { merged, push: send } = mergeProgress(savedRef.current, data.saved, data.uid);
+        store(withDate(merged));
+        if (send) push(merged);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [ready, user?.email, path.bookSlug]);
+
   const update = (patch: Partial<Saved>) => {
-    const next = { ...saved, ...patch };
-    setSaved(next);
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(next));
-    } catch {}
+    const next = { ...savedRef.current, ...patch, at: Date.now() };
+    store(next);
+    if (uid.current) push(next);
   };
 
   const s = STUDY_STRINGS[path.lang ?? "fr"];
@@ -115,11 +149,7 @@ export default function StudyPathView({ path, cover }: { path: StudyPath; cover:
   const next = rows.findIndex((r) => !isDone(r.keys));
 
   const chaptersRead = saved.done.filter((k) => /^c\d+$/.test(k)).length;
-  const progress = Math.round(
-    (chaptersRead / path.chapterPages.length) * 60 +
-      (saved.parts.length / path.parts.length) * 20 +
-      ((saved.best ?? 0) / path.quiz.length) * 20
-  );
+  const progress = percentDone(path, saved);
   const badge: Partial<Record<Tab, string>> = {
     planning: chaptersRead ? `${chaptersRead}/${path.chapterPages.length}` : "",
     comprendre: saved.parts.length ? `${saved.parts.length}/${path.parts.length}` : "",
@@ -196,6 +226,17 @@ export default function StudyPathView({ path, cover }: { path: StudyPath; cover:
                 ? s.summary(days, readingDays, Math.ceil((path.lastPage - 1) / readingDays), plan.revision)
                 : s.pickDate}
           </p>
+          {ready && !loadingUser && (
+            <p className="study-account">
+              {user ? (
+                s.accountSaved
+              ) : (
+                <button type="button" onClick={() => openAuth({ mode: "signup", reason: s.accountReason })}>
+                  {s.accountInvite}
+                </button>
+              )}
+            </p>
+          )}
         </div>
       </header>
 
