@@ -426,7 +426,7 @@ export default function StudyPathView({ path, cover }: { path: StudyPath; cover:
               </div>
               <article className="study-sheet">
                 <h3 className="study-sheet-title">
-                  {path.title}, {path.author}, {path.year}
+                  {path.title}, {path.author}, {path.year < 0 ? `${-path.year} BC` : path.year}
                 </h3>
                 <p>{s.sheetTheme(path.theme)}</p>
                 <h4>{isCollection ? s.collection : s.story}</h4>

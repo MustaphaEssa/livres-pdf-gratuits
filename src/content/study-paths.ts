@@ -10,7 +10,19 @@ import { POT_BOUILLE } from "./study-path-pot-bouille";
 import { CHRISTMAS_CAROL } from "./study-path-christmas-carol";
 import { DERNIER_JOUR } from "./study-path-dernier-jour";
 import { VENUS_D_ILLE } from "./study-path-venus-d-ille";
+import { BOULE_DE_SUIF } from "./study-path-boule-de-suif";
+import { LE_HORLA } from "./study-path-horla";
+import { L_AVARE } from "./study-path-avare";
+import { CHEVALIER_DOUBLE } from "./study-path-chevalier";
+import { MACBETH } from "./study-path-macbeth";
+import { OTHELLO } from "./study-path-othello";
+import { KING_LEAR } from "./study-path-king-lear";
+import { AS_YOU_LIKE_IT } from "./study-path-as-you-like-it";
+import { MRS_WARREN } from "./study-path-mrs-warren";
+import { OEDIPUS_THE_KING } from "./study-path-oedipus";
+import { GOOSEBERRIES } from "./study-path-gooseberries";
 import { AUX_CHAMPS } from "./study-path-aux-champs";
+import { MEDECIN_MALGRE_LUI } from "./study-path-medecin";
 import { JEKYLL } from "./study-path-jekyll";
 import { TWELFTH_NIGHT } from "./study-path-twelfth-night";
 import { ANTONY_CLEOPATRA } from "./study-path-antony-cleopatra";
@@ -87,7 +99,7 @@ export interface StudyPath {
   /** Examen concerné, avec sa source */
   exam: string;
   theme: string;
-  source: { label: string; url: string };
+  source?: { label: string; url: string };
   metaTitle: string;
   metaDescription: string;
   lead: string;
@@ -125,6 +137,18 @@ const PATHS: Record<string, StudyPath> = {
   "le-dernier-jour-d-un-condamne": DERNIER_JOUR,
   "la-venus-d-ille": VENUS_D_ILLE,
   "aux-champs": AUX_CHAMPS,
+  "gooseberries": GOOSEBERRIES,
+  "oedipus-the-king": OEDIPUS_THE_KING,
+  "mrs-warren": MRS_WARREN,
+  "as-you-like-it": AS_YOU_LIKE_IT,
+  "king-lear": KING_LEAR,
+  "othello": OTHELLO,
+  "macbeth": MACBETH,
+  "le-chevalier-double": CHEVALIER_DOUBLE,
+  "l-avare": L_AVARE,
+  "le-horla": LE_HORLA,
+  "boule-de-suif": BOULE_DE_SUIF,
+  "le-medecin-malgre-lui": MEDECIN_MALGRE_LUI,
   "jekyll-and-hyde": JEKYLL,
   "twelfth-night": TWELFTH_NIGHT,
   "antony-and-cleopatra": ANTONY_CLEOPATRA,

@@ -92,13 +92,13 @@ export default async function StudyPage({ params }: Props) {
         <StudyPathView path={path} cover={<BookCover book={cover} priority />} />
         {en ? (
           <p className="study-source">
-            Set text list: <a href={path.source.url}>{path.source.label}</a>. Quotes and page numbers checked against the PDF
+            {path.source && <>Set text list: <a href={path.source.url}>{path.source.label}</a>. </>}Quotes and page numbers checked against the PDF
             on this site on {checked}. In the exam, follow your own specification and your teacher&apos;s edition. Your
             progress stays on this device. Spotted a mistake? <Link href="/contact">Write to us</Link>.
           </p>
         ) : (
           <p className="study-source">
-            Programme : <a href={path.source.url}>{path.source.label}</a>. Citations et pages vérifiées dans le PDF du site le{" "}
+            {path.source && <>Programme : <a href={path.source.url}>{path.source.label}</a>. </>}Citations et pages vérifiées dans le PDF du site le{" "}
             {checked}. Pour un devoir, citez l&apos;édition demandée par votre professeur. Votre avancement reste sur cet
             appareil. Une erreur ? <Link href="/contact">Écrivez-nous</Link>.
           </p>
