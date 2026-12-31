@@ -195,4 +195,58 @@ export const STUDY_PROGRAMMES: StudyProgramme[] = [
       { title: "The Sign of Four", author: "Arthur Conan Doyle" },
     ],
   },
+  {
+    id: "leaving-cert-irlande",
+    stage: "lycee",
+    country: "Irlande",
+    flag: "🇮🇪",
+    title: "Leaving Certificate English 2027",
+    level: "Dernière année du lycée irlandais",
+    intro:
+      "Chaque élève étudie une œuvre seule, puis trois autres en les comparant. Voici les textes de la liste 2027 disponibles ici en anglais et en entier.",
+    source: {
+      label: "Prescribed Material for the Leaving Certificate English Examination 2027",
+      url: "https://curriculumonline.ie/getmedia/ee4aa8b9-06c6-4091-974b-ea444dbae0af/Prescribed-Material-for-the-Leaving-Certificate-English-Examination-2027.pdf",
+    },
+    works: [
+      { title: "The Great Gatsby", author: "F. Scott Fitzgerald", bookSlug: "the-great-gatsby-f-scott-fitzgerald", note: "Étude seule ou comparée" },
+      { title: "Othello", author: "William Shakespeare", bookSlug: "othello-william-shakespeare", note: "Étude seule ou comparée" },
+      { title: "Dracula", author: "Bram Stoker", bookSlug: "dracula-bram-stoker", note: "Étude seule ou comparée" },
+      { title: "Wuthering Heights", author: "Emily Brontë", bookSlug: "wuthering-heights-emily-bronte", note: "Étude comparée" },
+      { title: "Macbeth", author: "William Shakespeare", bookSlug: "macbeth-william-shakespeare", note: "Étude comparée" },
+    ],
+  },
+  {
+    id: "portugal-10-ano",
+    stage: "lycee",
+    country: "Portugal",
+    flag: "🇵🇹",
+    title: "Português : 10.º ano",
+    level: "Première année du lycée portugais",
+    intro:
+      "La liste d'éducation littéraire de la dixième année comprend notamment l'épopée de Camões, disponible ici en portugais.",
+    source: { label: "Aprendizagens Essenciais, Português 10.º ano (DGE, mars 2026)", url: "https://www.dge.mec.pt/sites/default/files/es_10_portugues.pdf" },
+    works: [
+      { title: "Os Lusíadas", author: "Luís de Camões", bookSlug: "os-lusiadas", note: "Épopée : les réflexions du poète" },
+    ],
+  },
+  {
+    id: "portugal-11-ano",
+    stage: "lycee",
+    country: "Portugal",
+    flag: "🇵🇹",
+    title: "Português : 11.º ano",
+    level: "Deuxième année du lycée portugais",
+    intro:
+      "Théâtre, roman et poésie du XIXe siècle. Pour certains auteurs, la classe choisit une œuvre parmi trois.",
+    source: { label: "Aprendizagens Essenciais, Português 11.º ano (DGE, mars 2026)", url: "https://www.dge.mec.pt/sites/default/files/es_11_portugues.pdf" },
+    works: [
+      { title: "Frei Luís de Sousa", author: "Almeida Garrett", bookSlug: "frei-luiz-de-sousa", note: "Drame, lecture intégrale" },
+      { title: "Os Maias", author: "Eça de Queirós", bookSlug: "os-maias-episodios-da-vida-romantica", note: "Roman, au choix" },
+      { title: "A Cidade e as Serras", author: "Eça de Queirós", bookSlug: "a-cidade-e-as-serras", note: "Roman, au choix" },
+      { title: "A Ilustre Casa de Ramires", author: "Eça de Queirós", bookSlug: "a-illustre-casa-de-ramires", note: "Roman, au choix" },
+      { title: "Amor de Perdição", author: "Camilo Castelo Branco", bookSlug: "amor-de-perdicao-memorias-d-uma-familia", note: "Roman, au choix" },
+      { title: "Sonetos completos", author: "Antero de Quental", bookSlug: "os-sonetos-completos-de-anthero-de-quental", note: "Poésie : quatre sonnets à choisir" },
+    ],
+  },
 ];

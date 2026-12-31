@@ -57,12 +57,12 @@ export interface StudyAnalysis {
 
 export interface StudySchema {
   /** Les trois personnages au centre du livre, et ce qui relie le 1er au 2e puis le 2e au 3e */
-  main: [StudyPerson, StudyPerson, StudyPerson];
-  links: [string, string];
+  main?: [StudyPerson, StudyPerson, StudyPerson];
+  links?: [string, string];
   crime?: { text: string; chapter: number };
-  others: StudyPerson[];
+  others?: StudyPerson[];
   /** Grands moments, avec leurs chapitres (à partir de 1) */
-  timeline: { title: string; text: string; from: number; to: number }[];
+  timeline?: { title: string; text: string; from: number; to: number }[];
   themes: { name: string; scenes: { label: string; chapter: number }[] }[];
 }
 
