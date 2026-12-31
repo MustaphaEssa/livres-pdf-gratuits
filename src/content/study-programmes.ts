@@ -300,7 +300,7 @@ export const STUDY_PROGRAMMES: StudyProgramme[] = [
     },
     works: [
       { title: "Don Quijote de la Mancha", author: "Miguel de Cervantes", bookSlug: "don-quijote", note: "Chapitres choisis" },
-      { title: "La vida es sueño", author: "Pedro Calderón de la Barca", bookSlug: "teatro-selecto-tomo-1-de-4-calderon-de-la-barca", note: "Théâtre, dans le tome 1 du Teatro selecto" },
+      { title: "La vida es sueño", author: "Pedro Calderón de la Barca", bookSlug: "teatro-selecto-tomo-1-de-4", note: "Théâtre, dans le tome 1 du Teatro selecto" },
       { title: "Los pazos de Ulloa", author: "Emilia Pardo Bazán", bookSlug: "los-pazos-de-ulloa-g18005", note: "Roman" },
       { title: "Luces de Bohemia", author: "Ramón del Valle-Inclán", bookSlug: "luces-de-bohemia-esperpento", note: "Théâtre" },
       { title: "Luciérnagas", author: "Ana María Matute", protectedWork: true },
@@ -344,7 +344,7 @@ export const STUDY_PROGRAMMES: StudyProgramme[] = [
       { title: "Oedipus the King", author: "Sophocles", bookSlug: "plays-of-sophocles-oedipus-the-king-oedipus-at-colonus-antigone", note: "Literature, traduction de F. Storr" },
       { title: "Gooseberries", author: "Anton Chekhov", bookSlug: "the-wife-and-other-stories-anton-chekhov", note: "Literature, nouvelle du recueil The Wife" },
       { title: "Silas Marner", author: "George Eliot", bookSlug: "silas-marner-george-eliot", note: "English" },
-      { title: "Lady Audley's Secret", author: "Mary Elizabeth Braddon", bookSlug: "lady-audley-s-secret-mary-elizabeth-braddon", note: "English" },
+      { title: "Lady Audley's Secret", author: "Mary Elizabeth Braddon", bookSlug: "lady-audley-s-secret", note: "English" },
       { title: "The Age of Innocence", author: "Edith Wharton", bookSlug: "the-age-of-innocence-edith-wharton", note: "English" },
       { title: "As You Like It", author: "William Shakespeare", bookSlug: "as-you-like-it-william-shakespeare", note: "English" },
       { title: "King Lear", author: "William Shakespeare", bookSlug: "king-lear-william-shakespeare", note: "English" },
