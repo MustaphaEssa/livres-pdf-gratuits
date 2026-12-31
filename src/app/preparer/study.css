@@ -88,6 +88,28 @@
   .study-sheet-foot { margin-top: 18px; font-size: 13px; color: var(--muted); }
   .study-source { max-width: 80ch; margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
 
+  /* Schéma « Comprendre » */
+  .schema h3 { margin: 28px 0 12px; font-size: 20px; }
+  .schema h3:first-child { margin-top: 0; }
+  .schema-main { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr); align-items: stretch; gap: 0; }
+  .schema-person { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border: 1px solid var(--line-strong); border-radius: 14px; background: var(--ivory); }
+  .schema-person.is-key { border: 2px solid var(--brand-orange); }
+  .schema-person strong { font-family: var(--ma-serif); font-size: 19px; line-height: 1.2; }
+  .schema-person span { font-size: 14px; color: var(--muted); }
+  .schema-link { align-self: center; position: relative; min-width: 76px; padding: 0 8px 10px; text-align: center; font-size: 13px; color: var(--muted); }
+  .schema-link::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; border-top: 2px solid var(--brand-orange); }
+  .schema-crime { margin: 10px 0; padding: 12px 16px; border: 2px dashed var(--brand-orange); border-radius: 14px; text-align: center; font-weight: 600; }
+  .schema-others { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 8px; }
+  .schema-time { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; list-style: none; padding: 0; counter-reset: etape; }
+  .schema-time li { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: 14px; background: var(--sand-2); counter-increment: etape; }
+  .schema-time li strong::before { content: counter(etape) '. '; color: var(--terra); }
+  .schema-time li span { font-size: 14px; }
+  .schema-time small { margin-top: auto; font-size: 13px; color: var(--muted); }
+  .schema-themes { list-style: none; padding: 0; }
+  .schema-themes li { padding: 12px 0; border-top: 1px solid var(--line); }
+  .schema-themes strong { display: block; }
+  .schema-themes span { font-size: 15px; }
+
   /* Page /preparer : programmes par pays */
   .programmes { padding-bottom: 48px; }
   .programmes-head { max-width: 760px; padding: 32px 0 8px; }
@@ -134,6 +156,12 @@
     .study-part summary span { display: block; margin: 2px 0 0 18px; }
     .study-quiz, .study-oral, .study-sheet { padding: 20px; }
     .study-two { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 760px) {
+    .schema-main { display: flex; flex-direction: column; }
+    .schema-link { padding: 8px 0 8px 14px; margin-inline-start: 24px; align-self: flex-start; text-align: start; }
+    .schema-link::after { top: 0; right: auto; border-top: 0; border-left: 2px solid var(--brand-orange); }
+    .schema-time { grid-template-columns: 1fr; }
   }
 }
 

@@ -11,6 +11,7 @@ import { CHRISTMAS_CAROL } from "./study-path-christmas-carol";
 import { DERNIER_JOUR } from "./study-path-dernier-jour";
 import { VENUS_D_ILLE } from "./study-path-venus-d-ille";
 import { withAnalysis } from "./study-analyses-fr";
+import { withSchema } from "./study-schemas";
 
 export interface StudyPart {
   title: string;
@@ -54,6 +55,22 @@ export interface StudyAnalysis {
   questions: { question: string; plan: string[] }[];
 }
 
+export interface StudySchema {
+  /** Les trois personnages au centre du livre, et ce qui relie le 1er au 2e puis le 2e au 3e */
+  main: [StudyPerson, StudyPerson, StudyPerson];
+  links: [string, string];
+  crime?: { text: string; chapter: number };
+  others: StudyPerson[];
+  /** Grands moments, avec leurs chapitres (à partir de 1) */
+  timeline: { title: string; text: string; from: number; to: number }[];
+  themes: { name: string; scenes: { label: string; chapter: number }[] }[];
+}
+
+export interface StudyPerson {
+  name: string;
+  role: string;
+}
+
 export interface StudyPath {
   /** Langue du parcours et de son interface : français si absent */
   lang?: "en";
@@ -93,6 +110,7 @@ export interface StudyPath {
   };
   article?: { slug: string; label: string };
   analysis?: StudyAnalysis;
+  schema?: StudySchema;
   /** Date de la dernière vérification du programme et des pages */
   checked: string;
 }
@@ -479,7 +497,7 @@ const PATHS: Record<string, StudyPath> = {
 
 /** Tous les parcours, y compris ceux dont les pages n'ont pas encore été relevées (scripts). */
 export const ALL_STUDY_PATHS: Record<string, StudyPath> = Object.fromEntries(
-  Object.entries(PATHS).map(([slug, path]) => [slug, withAnalysis(slug, path)])
+  Object.entries(PATHS).map(([slug, path]) => [slug, withSchema(slug, withAnalysis(slug, path))])
 );
 
 /** Parcours publiables : un parcours sans pages (lastPage à 0) attend scripts/fill-study-pages.mjs. */

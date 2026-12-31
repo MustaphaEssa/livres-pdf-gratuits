@@ -27,6 +27,9 @@ import {
 } from "@/lib/books";
 import { getHomeCollections } from "@/lib/collections";
 import { getStudyPathCards } from "@/lib/study-paths-home";
+import { getExplorerWorks } from "@/lib/study-explorer";
+import StudyExplorer from "@/components/design/study-explorer";
+import { STUDY_PROGRAMMES } from "@/content/study-programmes";
 import { localizeCollection } from "@/i18n/collections";
 import { getLatestPosts, blogLanguageFor } from "@/lib/posts";
 import { languageLabel, sortLanguages } from "@/lib/languages";
@@ -69,7 +72,7 @@ export default async function HomePage() {
   ) + (totalBooks >= 1000 ? "+" : "");
   const homeFaq = sc.homeFaq;
 
-  const [newest, langBooks, picks, categories, collections, authors, audiobooks, posts, settings, studyPaths] =
+  const [newest, langBooks, picks, categories, collections, authors, audiobooks, posts, settings, studyPaths, explorer] =
     await Promise.all([
       getLatestBooks(8),
       Promise.all(shelfLangs.map((l) => getBooksByLang(l.code, 8))),
@@ -82,7 +85,12 @@ export default async function HomePage() {
       getSiteSettings(),
       // Révisions du bac : en français seulement, comme les parcours eux-mêmes
       getStudyPathCards(locale),
+      locale === "fr" ? getExplorerWorks() : Promise.resolve([]),
     ]);
+
+  const countries = [...new Map(STUDY_PROGRAMMES.map((p) => [p.country, { name: p.country }])).values()].filter(
+    (c) => explorer.some((w) => w.country === c.name)
+  );
 
   // L'arche montre les premiers titres ; « les classiques » en bas de page en montre
   // d'autres, absents de l'arche et de l'étagère affichée à l'ouverture.
@@ -163,7 +171,46 @@ export default async function HomePage() {
           langs={shelfLangs.map((l, i) => ({ code: l.code, label: languageLabel(l.code), books: langBooks[i] }))}
         />
 
-        {studyPaths.length > 0 && (
+        {explorer.length > 0 && (
+          <section className="section wrap" aria-labelledby="bac-title">
+            <div className="section-head">
+              <div>
+                <div className="eyebrow">Au programme</div>
+                <h2 id="bac-title">Choisissez votre pays</h2>
+                <p>Les livres étudiés au collège, au lycée et à l’université. Parcours complet quand il est prêt, sinon lecture du livre.</p>
+              </div>
+            </div>
+            <StudyExplorer
+              countries={countries}
+              items={explorer.map((w) => ({
+                key: `${w.country}|${w.title}`,
+                country: w.country,
+                stages: w.stages,
+                card: (
+                  <a href={w.href} className="list-card">
+                    <span className="list-stack is-single" aria-hidden="true">
+                      <span className="list-stack-item">
+                        <BookCover book={w.book} />
+                      </span>
+                    </span>
+                    <span className="list-card-text">
+                      <span className="list-card-title">{w.title}</span>
+                      <span className="list-card-desc">{w.author}</span>
+                      <span className="list-card-count">{w.ready ? "Parcours complet" : "Lecture seule"}</span>
+                    </span>
+                  </a>
+                ),
+              }))}
+            />
+            <p style={{ marginTop: 24 }}>
+              <Link href="/preparer" className="btn btn-outline">
+                Voir les programmes complets
+              </Link>
+            </p>
+          </section>
+        )}
+
+        {locale !== "fr" && studyPaths.length > 0 && (
           <section className="section wrap" aria-labelledby="bac-title">
             <div className="section-head">
               <div>
@@ -192,13 +239,6 @@ export default async function HomePage() {
                 </Link>
               ))}
             </div>
-            {locale === "fr" && (
-              <p style={{ marginTop: 24 }}>
-                <Link href="/preparer" className="btn btn-outline">
-                  Tous les programmes : France, Maroc, Royaume-Uni
-                </Link>
-              </p>
-            )}
           </section>
         )}
 

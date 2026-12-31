@@ -22,6 +22,8 @@ export interface StudyProgramme {
   flag: string;
   title: string;
   level: string;
+  /** Pour le filtre de l'accueil */
+  stage: "college" | "lycee" | "universite";
   intro: string;
   /** Source publique de la liste, si elle existe */
   source?: { label: string; url: string };
@@ -31,6 +33,7 @@ export interface StudyProgramme {
 export const STUDY_PROGRAMMES: StudyProgramme[] = [
   {
     id: "bac-france-2027",
+    stage: "lycee",
     country: "France",
     flag: "🇫🇷",
     title: "Bac de français 2027",
@@ -72,6 +75,7 @@ export const STUDY_PROGRAMMES: StudyProgramme[] = [
   },
   {
     id: "college-france",
+    stage: "college",
     country: "France",
     flag: "🇫🇷",
     title: "Collège : des classiques souvent étudiés",
@@ -89,6 +93,7 @@ export const STUDY_PROGRAMMES: StudyProgramme[] = [
   },
   {
     id: "college-maroc",
+    stage: "college",
     country: "Maroc",
     flag: "🇲🇦",
     title: "Collège : contes, théâtre et nouvelles",
@@ -105,6 +110,7 @@ export const STUDY_PROGRAMMES: StudyProgramme[] = [
   },
   {
     id: "maroc-tronc-commun",
+    stage: "lycee",
     country: "Maroc",
     flag: "🇲🇦",
     title: "Tronc commun",
@@ -121,6 +127,7 @@ export const STUDY_PROGRAMMES: StudyProgramme[] = [
   },
   {
     id: "maroc-1-bac",
+    stage: "lycee",
     country: "Maroc",
     flag: "🇲🇦",
     title: "1re année du baccalauréat",
@@ -141,6 +148,7 @@ export const STUDY_PROGRAMMES: StudyProgramme[] = [
   },
   {
     id: "maroc-2-bac",
+    stage: "lycee",
     country: "Maroc",
     flag: "🇲🇦",
     title: "2e année du baccalauréat",
@@ -155,6 +163,7 @@ export const STUDY_PROGRAMMES: StudyProgramme[] = [
   },
   {
     id: "universite-maroc",
+    stage: "universite",
     country: "Maroc",
     flag: "🇲🇦",
     title: "Université : études françaises",
@@ -169,6 +178,7 @@ export const STUDY_PROGRAMMES: StudyProgramme[] = [
   },
   {
     id: "gcse-english-literature",
+    stage: "lycee",
     country: "Royaume-Uni",
     flag: "🇬🇧",
     title: "GCSE English Literature",

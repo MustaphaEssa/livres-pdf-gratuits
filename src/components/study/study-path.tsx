@@ -5,6 +5,7 @@ import Link from "@/i18n/navigation";
 import type { StudyPath } from "@/content/study-paths";
 import { buildStudyPlan, toRoman } from "@/lib/study-plan";
 import { STUDY_STRINGS, type StudyStrings } from "./strings";
+import Schema from "./schema";
 
 const ALL_TABS = ["planning", "comprendre", "analyse", "quiz", "citations", "oral", "fiche"] as const;
 type Tab = (typeof ALL_TABS)[number];
@@ -275,6 +276,7 @@ export default function StudyPathView({ path, cover }: { path: StudyPath; cover:
             <>
               <h2>{s.understandTitle}</h2>
               <p className="study-sub">{s.understandSub}</p>
+              {path.schema && <Schema schema={path.schema} path={path} pageLink={pageLink} />}
               {path.parts.map((p, i) => (
                 <details key={p.title} open={i === 0} className="study-part">
                   <summary>
