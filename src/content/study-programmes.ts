@@ -71,6 +71,38 @@ export const STUDY_PROGRAMMES: StudyProgramme[] = [
     ],
   },
   {
+    id: "college-france",
+    country: "France",
+    flag: "🇫🇷",
+    title: "Collège : des classiques souvent étudiés",
+    level: "De la sixième à la troisième",
+    intro:
+      "Au collège, aucune liste d'œuvres n'est imposée : le programme fixe des thèmes et chaque professeur choisit ses livres. Voici des classiques libres de droits souvent lus en classe, à lire ici en entier.",
+    works: [
+      { title: "Fables", author: "Jean de La Fontaine", bookSlug: "fables-de-la-fontaine", note: "Récits et morales" },
+      { title: "Le Médecin malgré lui", author: "Molière", bookSlug: "le-medecin-malgre-lui", note: "Théâtre : la farce" },
+      { title: "L'Avare", author: "Molière", bookSlug: "l-avare", note: "Théâtre : la comédie" },
+      { title: "Boule de suif", author: "Guy de Maupassant", bookSlug: "boule-de-suif", note: "Nouvelle réaliste" },
+      { title: "Le Horla", author: "Guy de Maupassant", bookSlug: "le-horla", note: "Nouvelle fantastique" },
+      { title: "Claude Gueux", author: "Victor Hugo", bookSlug: "claude-gueux", note: "Récit contre l'injustice" },
+    ],
+  },
+  {
+    id: "college-maroc",
+    country: "Maroc",
+    flag: "🇲🇦",
+    title: "Collège : contes, théâtre et nouvelles",
+    level: "Les trois années du collège",
+    intro:
+      "Au collège marocain, il n'y a pas de liste unique de livres : le français s'étudie surtout à partir des manuels. Ces textes libres de droits correspondent aux genres abordés (théâtre, nouvelle) et préparent au lycée.",
+    works: [
+      { title: "L'Avare", author: "Molière", bookSlug: "l-avare", note: "Théâtre" },
+      { title: "Le Médecin malgré lui", author: "Molière", bookSlug: "le-medecin-malgre-lui", note: "Théâtre" },
+      { title: "Fables", author: "Jean de La Fontaine", bookSlug: "fables-de-la-fontaine", note: "Récit et morale" },
+      { title: "Le Horla", author: "Guy de Maupassant", bookSlug: "le-horla", note: "Nouvelle fantastique" },
+    ],
+  },
+  {
     id: "maroc-tronc-commun",
     country: "Maroc",
     flag: "🇲🇦",
@@ -79,11 +111,11 @@ export const STUDY_PROGRAMMES: StudyProgramme[] = [
     intro:
       "Les œuvres de français lues en tronc commun : des nouvelles du XIXe siècle, réalistes ou fantastiques, et une comédie de Molière. Ce sont des textes courts, idéaux pour apprendre à résumer, à repérer le schéma narratif et à commenter un passage.",
     works: [
-      { title: "Aux champs", author: "Guy de Maupassant", note: "Nouvelle réaliste" },
-      { title: "La Ficelle", author: "Guy de Maupassant", note: "Nouvelle réaliste" },
+      { title: "Aux champs", author: "Guy de Maupassant", bookSlug: "contes-de-la-becasse", note: "Nouvelle réaliste, dans les Contes de la Bécasse" },
+      { title: "La Ficelle", author: "Guy de Maupassant", bookSlug: "miss-harriet-l-orient-un-million", note: "Nouvelle réaliste, dans le recueil Miss Harriet" },
       { title: "La Vénus d'Ille", author: "Prosper Mérimée", path: "la-venus-d-ille", bookSlug: "la-venus-d-ille", note: "Nouvelle fantastique" },
-      { title: "Le Chevalier double", author: "Théophile Gautier", note: "Nouvelle fantastique" },
-      { title: "Le Bourgeois gentilhomme", author: "Molière", note: "Comédie-ballet" },
+      { title: "Le Chevalier double", author: "Théophile Gautier", bookSlug: "romans-et-contes", note: "Nouvelle fantastique, dans Romans et contes" },
+      { title: "Le Bourgeois gentilhomme", author: "Molière", bookSlug: "le-bourgeois-gentilhomme-moliere", note: "Comédie-ballet" },
     ],
   },
   {
