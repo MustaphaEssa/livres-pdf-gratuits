@@ -21,6 +21,13 @@ import { AS_YOU_LIKE_IT } from "./study-path-as-you-like-it";
 import { MRS_WARREN } from "./study-path-mrs-warren";
 import { OEDIPUS_THE_KING } from "./study-path-oedipus";
 import { GOOSEBERRIES } from "./study-path-gooseberries";
+import { THE_GREAT_GATSBY } from "./study-path-gatsby";
+import { SILAS_MARNER } from "./study-path-silas-marner";
+import { WUTHERING_HEIGHTS } from "./study-path-wuthering-heights";
+import { DRACULA } from "./study-path-dracula";
+import { THE_AGE_OF_INNOCENCE } from "./study-path-age-of-innocence";
+import { JANE_EYRE } from "./study-path-jane-eyre";
+import { LADY_AUDLEYS_SECRET } from "./study-path-lady-audley";
 import { AUX_CHAMPS } from "./study-path-aux-champs";
 import { MEDECIN_MALGRE_LUI } from "./study-path-medecin";
 import { JEKYLL } from "./study-path-jekyll";
@@ -137,6 +144,13 @@ const PATHS: Record<string, StudyPath> = {
   "le-dernier-jour-d-un-condamne": DERNIER_JOUR,
   "la-venus-d-ille": VENUS_D_ILLE,
   "aux-champs": AUX_CHAMPS,
+  "lady-audleys-secret": LADY_AUDLEYS_SECRET,
+  "jane-eyre": JANE_EYRE,
+  "the-age-of-innocence": THE_AGE_OF_INNOCENCE,
+  "dracula": DRACULA,
+  "wuthering-heights": WUTHERING_HEIGHTS,
+  "silas-marner": SILAS_MARNER,
+  "the-great-gatsby": THE_GREAT_GATSBY,
   "gooseberries": GOOSEBERRIES,
   "oedipus-the-king": OEDIPUS_THE_KING,
   "mrs-warren": MRS_WARREN,
