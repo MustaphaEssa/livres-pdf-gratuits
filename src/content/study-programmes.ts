@@ -83,7 +83,7 @@ export const STUDY_PROGRAMMES: StudyProgramme[] = [
     intro:
       "Au collège, aucune liste d'œuvres n'est imposée : le programme fixe des thèmes et chaque professeur choisit ses livres. Voici des classiques libres de droits souvent lus en classe, à lire ici en entier.",
     works: [
-      { title: "Fables", author: "Jean de La Fontaine", bookSlug: "fables-de-la-fontaine", note: "Récits et morales" },
+      { title: "Fables", author: "Jean de La Fontaine", path: "fables-de-la-fontaine", note: "Récits et morales" },
       { title: "Le Médecin malgré lui", author: "Molière", path: "le-medecin-malgre-lui", note: "Théâtre : la farce" },
       { title: "L'Avare", author: "Molière", path: "l-avare", note: "Théâtre : la comédie" },
       { title: "Boule de suif", author: "Guy de Maupassant", path: "boule-de-suif", note: "Nouvelle réaliste" },
@@ -103,7 +103,7 @@ export const STUDY_PROGRAMMES: StudyProgramme[] = [
     works: [
       { title: "L'Avare", author: "Molière", path: "l-avare", note: "Théâtre" },
       { title: "Le Médecin malgré lui", author: "Molière", bookSlug: "le-medecin-malgre-lui", note: "Théâtre" },
-      { title: "Fables", author: "Jean de La Fontaine", bookSlug: "fables-de-la-fontaine", note: "Récit et morale" },
+      { title: "Fables", author: "Jean de La Fontaine", path: "fables-de-la-fontaine", note: "Récit et morale" },
       { title: "Le Horla", author: "Guy de Maupassant", path: "le-horla", note: "Nouvelle fantastique" },
       { title: "Le Bourgeois gentilhomme", author: "Molière", bookSlug: "le-bourgeois-gentilhomme-moliere", note: "Théâtre" },
     ],
@@ -171,9 +171,9 @@ export const STUDY_PROGRAMMES: StudyProgramme[] = [
     intro:
       "À l'université, il n'y a pas de liste nationale : chaque professeur choisit ses œuvres selon les modules. Voici, à titre indicatif, de grands romans du XIXe siècle souvent cités pour la licence, à lire ici en entier.",
     works: [
-      { title: "Madame Bovary", author: "Gustave Flaubert", bookSlug: "madame-bovary", note: "Roman réaliste" },
-      { title: "Le Rouge et le Noir", author: "Stendhal", bookSlug: "le-rouge-et-le-noir", note: "Roman" },
-      { title: "Germinal", author: "Émile Zola", bookSlug: "germinal", note: "Roman naturaliste" },
+      { title: "Madame Bovary", author: "Gustave Flaubert", path: "madame-bovary", note: "Roman réaliste" },
+      { title: "Le Rouge et le Noir", author: "Stendhal", path: "le-rouge-et-le-noir", note: "Roman" },
+      { title: "Germinal", author: "Émile Zola", path: "germinal", note: "Roman naturaliste" },
     ],
   },
   {

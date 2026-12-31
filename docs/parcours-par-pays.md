@@ -51,3 +51,5 @@ les bornes des parties (from/to) et les résumés avec le texte.
 - Parcours ajoutés (en local) : `le-medecin-malgre-lui`, `boule-de-suif`, `le-horla`, `l-avare`, `le-chevalier-double` ; contrôle des citations : « Tout est exact ». PDF scannés à remplacer par un texte propre avant parcours : Claude Gueux, Le Père Goriot, La Ficelle.
 - Parcours ajoutés ensuite (en local) : `macbeth`, `othello` (Irlande), `king-lear`, `as-you-like-it`, `mrs-warren`, `oedipus-the-king`, `gooseberries` (VCE) ; contrôle des citations : « Tout est exact ». Schémas pas encore faits.
 - Ensuite (en local, pas publiés) : `the-great-gatsby`, `wuthering-heights`, `dracula` (Irlande), `silas-marner`, `the-age-of-innocence`, `lady-audleys-secret` (VCE English), `jane-eyre` (VCE Literature) ; contrôle des citations : « Tout est exact ».
+
+- 2026-12-31 : 4 parcours : Fables, Germinal, Le Rouge et le Noir, Madame Bovary (contrôle des citations : « Tout est exact »). Le Bourgeois gentilhomme : PDF scanné avec erreurs de lecture, à remplacer avant de faire le parcours.

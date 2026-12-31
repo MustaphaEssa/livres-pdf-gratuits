@@ -28,6 +28,10 @@ import { DRACULA } from "./study-path-dracula";
 import { THE_AGE_OF_INNOCENCE } from "./study-path-age-of-innocence";
 import { JANE_EYRE } from "./study-path-jane-eyre";
 import { LADY_AUDLEYS_SECRET } from "./study-path-lady-audley";
+import { FABLES } from "./study-path-fables";
+import { GERMINAL } from "./study-path-germinal";
+import { ROUGE_ET_NOIR } from "./study-path-rouge-et-noir";
+import { MADAME_BOVARY } from "./study-path-madame-bovary";
 import { AUX_CHAMPS } from "./study-path-aux-champs";
 import { MEDECIN_MALGRE_LUI } from "./study-path-medecin";
 import { JEKYLL } from "./study-path-jekyll";
@@ -144,6 +148,10 @@ const PATHS: Record<string, StudyPath> = {
   "le-dernier-jour-d-un-condamne": DERNIER_JOUR,
   "la-venus-d-ille": VENUS_D_ILLE,
   "aux-champs": AUX_CHAMPS,
+  "madame-bovary": MADAME_BOVARY,
+  "le-rouge-et-le-noir": ROUGE_ET_NOIR,
+  "germinal": GERMINAL,
+  "fables-de-la-fontaine": FABLES,
   "lady-audleys-secret": LADY_AUDLEYS_SECRET,
   "jane-eyre": JANE_EYRE,
   "the-age-of-innocence": THE_AGE_OF_INNOCENCE,
