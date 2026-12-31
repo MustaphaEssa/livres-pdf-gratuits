@@ -97,6 +97,31 @@ const SCHEMAS: Record<string, StudySchema> = {
       },
     ],
   },
+  "jekyll-and-hyde": {"main":[{"name":"Utterson","role":"Lawyer and friend of Jekyll"},{"name":"Dr Jekyll","role":"Respected doctor"},{"name":"Mr Hyde","role":"His violent double"}],"links":["investigates for","transforms into"],"crime":{"text":"Hyde kills Sir Danvers Carew","chapter":4},"others":[{"name":"Lanyon","role":"Doctor who sees the change"},{"name":"Poole","role":"The butler"},{"name":"Enfield","role":"Tells the first story"}],"timeline":[{"title":"The mystery","text":"The door, the will, Hyde.","from":1,"to":3},{"title":"The murder","text":"A crime and a suspect letter.","from":4,"to":5},{"title":"The silence","text":"Lanyon dies, Jekyll withdraws.","from":6,"to":7},{"title":"The truth","text":"A broken door and two confessions.","from":8,"to":10}],"themes":[{"name":"Duality","scenes":[{"label":"the will","chapter":2},{"label":"man is truly two","chapter":10}]},{"name":"Reputation","scenes":[{"label":"blackmail suspected","chapter":1},{"label":"a good name at stake","chapter":5}]},{"name":"Science","scenes":[{"label":"Lanyon disagrees","chapter":2},{"label":"the potion","chapter":9}]}]},
+  "twelfth-night": {"main":[{"name":"Orsino","role":"Duke in love with Olivia"},{"name":"Viola","role":"Disguised as Cesario"},{"name":"Olivia","role":"Countess in mourning"}],"links":["is served and loved by","is loved by"],"others":[{"name":"Sebastian","role":"Viola’s twin"},{"name":"Malvolio","role":"The steward"},{"name":"Maria","role":"Writes the letter"},{"name":"Sir Toby","role":"Olivia’s uncle"}],"timeline":[{"title":"Disguise","text":"Viola serves Orsino and woos Olivia.","from":1,"to":5},{"title":"The trick","text":"Malvolio finds the letter.","from":6,"to":10},{"title":"Confusion","text":"Declarations, duel, twins mistaken.","from":11,"to":17},{"title":"Recognition","text":"The twins meet.","from":18,"to":18}],"themes":[{"name":"Love","scenes":[{"label":"Orsino’s music","chapter":1},{"label":"patience on a monument","chapter":9},{"label":"Olivia declares herself","chapter":11}]},{"name":"Disguise and identity","scenes":[{"label":"Viola’s plan","chapter":2},{"label":"Sir Topas","chapter":16},{"label":"two persons","chapter":18}]},{"name":"Folly","scenes":[{"label":"the Clown and Olivia","chapter":5},{"label":"the letter","chapter":10},{"label":"midsummer madness","chapter":14}]}]},
+  "antony-and-cleopatra": {"main":[{"name":"Cleopatra","role":"Queen of Egypt"},{"name":"Antony","role":"One of the three rulers of Rome"},{"name":"Octavius Caesar","role":"His rival"}],"links":["holds the love of","is defeated by"],"others":[{"name":"Enobarbus","role":"Friend of Antony"},{"name":"Octavia","role":"Caesar’s sister"},{"name":"Charmian","role":"Attendant of the queen"}],"timeline":[{"title":"Egypt and Rome","text":"Antony is called home.","from":1,"to":5},{"title":"Alliance","text":"The marriage to Octavia.","from":6,"to":12},{"title":"Actium","text":"Defeat at sea.","from":13,"to":25},{"title":"Antony’s death","text":"Betrayal feared, then suicide.","from":26,"to":40},{"title":"Cleopatra’s death","text":"The asp.","from":41,"to":42}],"themes":[{"name":"Love and power","scenes":[{"label":"Rome may melt","chapter":1},{"label":"the flight","chapter":22},{"label":"death in her arms","chapter":40}]},{"name":"Loyalty","scenes":[{"label":"Enobarbus hesitates","chapter":25},{"label":"Enobarbus dies","chapter":34},{"label":"Charmian stays","chapter":42}]},{"name":"Egypt and Rome","scenes":[{"label":"Caesar’s reproach","chapter":4},{"label":"the barge","chapter":7},{"label":"the triumph refused","chapter":42}]}]},
+  "aux-champs": {
+    main: [
+      { name: "Les Tuvache", role: "Paysans pauvres, parents de Charlot" },
+      { name: "Mme d'Hubières", role: "Femme riche qui n'a pas d'enfant" },
+      { name: "Les Vallin", role: "Leurs voisins, parents de Jean" },
+    ],
+    links: ["refusent de lui céder Charlot", "lui confient Jean contre une rente"],
+    others: [
+      { name: "M. d'Hubières", role: "Le mari, qui fait l'offre" },
+      { name: "Charlot", role: "Le fils gardé" },
+      { name: "Jean", role: "Le fils adopté" },
+    ],
+    timeline: [
+      { title: "L'offre", text: "Une même proposition, deux réponses.", from: 1, to: 2 },
+      { title: "Les années", text: "Reproches et jalousie entre voisins.", from: 3, to: 3 },
+      { title: "Le retour", text: "Jean revient riche, Charlot s'en va.", from: 4, to: 4 },
+    ],
+    themes: [
+      { name: "L'argent", scenes: [{ label: "La rente", chapter: 2 }, { label: "La pension", chapter: 3 }] },
+      { name: "La famille", scenes: [{ label: "Le refus", chapter: 2 }, { label: "La rupture", chapter: 4 }] },
+    ],
+  },
   "la-venus-d-ille": {
     main: [
       { name: "Mlle de Puygarrig", role: "La fiancée, jeune et riche" },

@@ -118,7 +118,7 @@ export const STUDY_PROGRAMMES: StudyProgramme[] = [
     intro:
       "Les œuvres de français lues en tronc commun : des nouvelles du XIXe siècle, réalistes ou fantastiques, et une comédie de Molière. Ce sont des textes courts, idéaux pour apprendre à résumer, à repérer le schéma narratif et à commenter un passage.",
     works: [
-      { title: "Aux champs", author: "Guy de Maupassant", bookSlug: "contes-de-la-becasse", note: "Nouvelle réaliste, dans les Contes de la Bécasse" },
+      { title: "Aux champs", author: "Guy de Maupassant", path: "aux-champs", note: "Nouvelle réaliste, dans les Contes de la Bécasse" },
       { title: "La Ficelle", author: "Guy de Maupassant", bookSlug: "miss-harriet-l-orient-un-million", note: "Nouvelle réaliste, dans le recueil Miss Harriet" },
       { title: "La Vénus d'Ille", author: "Prosper Mérimée", path: "la-venus-d-ille", bookSlug: "la-venus-d-ille", note: "Nouvelle fantastique" },
       { title: "Le Chevalier double", author: "Théophile Gautier", bookSlug: "romans-et-contes", note: "Nouvelle fantastique, dans Romans et contes" },
@@ -187,7 +187,7 @@ export const STUDY_PROGRAMMES: StudyProgramme[] = [
       "Au GCSE d'AQA, chaque élève étudie un roman du XIXe siècle choisi dans une liste de sept. Tous ces romans sont libres de droits. Les parcours sont en anglais, comme l'examen.",
     works: [
       { title: "A Christmas Carol", author: "Charles Dickens", path: "a-christmas-carol" },
-      { title: "The Strange Case of Dr Jekyll and Mr Hyde", author: "Robert Louis Stevenson" },
+      { title: "The Strange Case of Dr Jekyll and Mr Hyde", author: "Robert Louis Stevenson", path: "jekyll-and-hyde" },
       { title: "Great Expectations", author: "Charles Dickens" },
       { title: "Jane Eyre", author: "Charlotte Brontë" },
       { title: "Frankenstein", author: "Mary Shelley" },
@@ -265,6 +265,127 @@ export const STUDY_PROGRAMMES: StudyProgramme[] = [
     works: [
       { title: "Der zerbrochne Krug", author: "Heinrich von Kleist", bookSlug: "der-zerbrochne-krug-heinrich-von-kleist", note: "Comédie" },
       { title: "Heimsuchung", author: "Jenny Erpenbeck", protectedWork: true },
+    ],
+  },
+  {
+    id: "italie-licei",
+    stage: "lycee",
+    country: "Italie",
+    flag: "🇮🇹",
+    title: "Liceo : lettere italiane",
+    level: "Lycée italien",
+    intro:
+      "Les « Indicazioni nazionali » des licei demandent de lire I promessi sposi de Manzoni, au cours des deux premières années, et la Commedia de Dante pendant les trois dernières. Les deux œuvres sont ici en italien.",
+    source: {
+      label: "Indicazioni nazionali, D.M. 211 de 2010 (en italien)",
+      url: "https://it.wikisource.org/wiki/D.M._7_ottobre_2010,_n._211/Liceo_Classico",
+    },
+    works: [
+      { title: "I promessi sposi", author: "Alessandro Manzoni", bookSlug: "i-promessi-sposi-alessandro-manzoni", note: "Roman" },
+      { title: "La Divina Commedia", author: "Dante Alighieri", bookSlug: "la-divina-commedia-di-dante-dante-alighieri", note: "Poésie" },
+    ],
+  },
+  {
+    id: "espagne-pau-catalogne-2026",
+    stage: "lycee",
+    country: "Espagne",
+    flag: "🇪🇸",
+    title: "PAU 2026, littérature castillane (Catalogne)",
+    level: "Fin du Bachillerato, examen d'entrée à l'université",
+    intro:
+      "La Catalogne publie chaque année les lectures de l'épreuve de littérature castillane. Les autres régions d'Espagne ont leurs propres listes. Quatre des six lectures de 2026 sont libres de droits et disponibles ici en espagnol.",
+    source: {
+      label: "liste des lectures PAU 2026, Generalitat de Catalunya (PDF)",
+      url: "https://www.gencat.cat/recercaiuniversitats/accesuniversitat/centres/PAU_2026_lectures_literatura_castellana.pdf",
+    },
+    works: [
+      { title: "Don Quijote de la Mancha", author: "Miguel de Cervantes", bookSlug: "don-quijote", note: "Chapitres choisis" },
+      { title: "La vida es sueño", author: "Pedro Calderón de la Barca", bookSlug: "teatro-selecto-tomo-1-de-4-calderon-de-la-barca", note: "Théâtre, dans le tome 1 du Teatro selecto" },
+      { title: "Los pazos de Ulloa", author: "Emilia Pardo Bazán", bookSlug: "los-pazos-de-ulloa-g18005", note: "Roman" },
+      { title: "Luces de Bohemia", author: "Ramón del Valle-Inclán", bookSlug: "luces-de-bohemia-esperpento", note: "Théâtre" },
+      { title: "Luciérnagas", author: "Ana María Matute", protectedWork: true },
+    ],
+  },
+  {
+    id: "malte-am-italien-2027",
+    stage: "lycee",
+    country: "Malte",
+    flag: "🇲🇹",
+    title: "MATSEC Advanced, italien 2027",
+    level: "Fin du secondaire",
+    intro:
+      "L'examen d'italien de niveau avancé porte sur une anthologie d'extraits de Dante à Pirandello. Trois des œuvres citées sont ici en entier : le programme précise les chants, les poèmes et les passages à préparer.",
+    source: {
+      label: "programme AM Italian 2027, université de Malte (PDF, en anglais et en italien)",
+      url: "https://www.um.edu.mt/media/um/docs/directorates/matsec/syllabi/2027/am/Syllabus-AM20Italian2027.pdf",
+    },
+    works: [
+      { title: "La Divina Commedia : Inferno", author: "Dante Alighieri", bookSlug: "la-divina-commedia-di-dante-dante-alighieri", note: "Chants I, III, V, XXVI et XXXIII, en partie" },
+      { title: "I Canti", author: "Giacomo Leopardi", bookSlug: "i-canti-giacomo-leopardi", note: "L'infinito, A Silvia, Il sabato del villaggio" },
+      { title: "I promessi sposi", author: "Alessandro Manzoni", bookSlug: "i-promessi-sposi-alessandro-manzoni", note: "Extraits des chapitres I, VIII et XXI" },
+    ],
+  },
+  {
+    id: "australie-vce-2027",
+    stage: "lycee",
+    country: "Australie",
+    flag: "🇦🇺",
+    title: "VCE 2027, English et Literature (Victoria)",
+    level: "Année 12",
+    intro:
+      "Listes de textes de l'État de Victoria, les écoles en choisissent une partie. Les autres États australiens ont leurs propres listes. Voici les textes libres de droits disponibles sur le site, en anglais ; les textes récents de la liste sont protégés et ne figurent pas ici.",
+    source: {
+      label: "VCE Literature Text List 2027, VCAA (document Word, en anglais)",
+      url: "https://www.vcaa.vic.edu.au/sites/default/files/2026-04/2027VCELiteratureTextList1.1.docx",
+    },
+    works: [
+      { title: "Jane Eyre", author: "Charlotte Brontë", bookSlug: "jane-eyre-an-autobiography-charlotte-bronte", note: "Literature" },
+      { title: "Twelfth Night", author: "William Shakespeare", path: "twelfth-night", note: "Literature" },
+      { title: "Oedipus the King", author: "Sophocles", bookSlug: "plays-of-sophocles-oedipus-the-king-oedipus-at-colonus-antigone", note: "Literature, traduction de F. Storr" },
+      { title: "Gooseberries", author: "Anton Chekhov", bookSlug: "the-wife-and-other-stories-anton-chekhov", note: "Literature, nouvelle du recueil The Wife" },
+      { title: "Silas Marner", author: "George Eliot", bookSlug: "silas-marner-george-eliot", note: "English" },
+      { title: "Lady Audley's Secret", author: "Mary Elizabeth Braddon", bookSlug: "lady-audley-s-secret-mary-elizabeth-braddon", note: "English" },
+      { title: "The Age of Innocence", author: "Edith Wharton", bookSlug: "the-age-of-innocence-edith-wharton", note: "English" },
+      { title: "As You Like It", author: "William Shakespeare", bookSlug: "as-you-like-it-william-shakespeare", note: "English" },
+      { title: "King Lear", author: "William Shakespeare", bookSlug: "king-lear-william-shakespeare", note: "English" },
+      { title: "Mrs Warren's Profession", author: "George Bernard Shaw", bookSlug: "mrs-warren-s-profession-bernard-shaw", note: "English" },
+    ],
+  },
+  {
+    id: "afrique-ouest-wassce-2030",
+    stage: "lycee",
+    country: "Afrique de l'Ouest",
+    flag: "🌍",
+    title: "WASSCE 2026 à 2030, Literature-in-English",
+    level: "Nigeria, Ghana, Sierra Leone, Gambie et Liberia",
+    intro:
+      "Une seule liste, fixée par le conseil des examens d'Afrique de l'Ouest (WAEC), vaut pour ces cinq pays. La pièce de Shakespeare est libre de droits ; la plupart des autres textes sont protégés.",
+    source: {
+      label: "liste officielle WAEC 2026-2030 (PDF, en anglais)",
+      url: "https://waecnigeria.org/sites/default/files/2023-06/LITERATURE-IN-ENG%202026-2030.pdf",
+    },
+    works: [
+      { title: "Antony and Cleopatra", author: "William Shakespeare", path: "antony-and-cleopatra", note: "Théâtre" },
+      { title: "To Kill a Mockingbird", author: "Harper Lee", protectedWork: true },
+      { title: "An Inspector Calls", author: "J. B. Priestley", protectedWork: true },
+      { title: "A Man for All Seasons", author: "Robert Bolt", protectedWork: true },
+    ],
+  },
+  {
+    id: "ecosse-english-2026",
+    stage: "lycee",
+    country: "Royaume-Uni",
+    flag: "🏴󠁧󠁢󠁳󠁣󠁴󠁿",
+    title: "Écosse : National 5 et Higher English",
+    level: "Fin du secondaire, textes écossais",
+    intro:
+      "L'Écosse a sa propre liste de textes écossais, renouvelée pour les examens à partir de 2026. Le roman de Stevenson y figure aux deux niveaux.",
+    source: {
+      label: "Scottish texts for National 5 and Higher English (PDF, en anglais)",
+      url: "https://sqa.org.uk/sqa/files_ccc/202411-scottish-texts-n5-h-english.pdf",
+    },
+    works: [
+      { title: "The Strange Case of Dr Jekyll and Mr Hyde", author: "Robert Louis Stevenson", path: "jekyll-and-hyde", note: "Roman" },
     ],
   },
 ];

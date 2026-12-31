@@ -11,9 +11,9 @@ import { getBookBySlug } from "@/lib/books";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import "./study.css";
 
-const TITLE = "Réviser les œuvres au programme : bac de français et programmes de 6 pays";
+const TITLE = "Réviser les œuvres au programme : bac de français et programmes de 15 pays";
 const DESCRIPTION =
-  "Les œuvres au programme du bac de français 2027, du lycée marocain, du GCSE anglais, d'Irlande, du Portugal et d'Allemagne, avec un parcours de révision gratuit pour chaque livre libre de droits : planning, quiz avec la page, citations et oral.";
+  "Les œuvres au programme dans 15 pays, de la France au Maroc, de l'Italie à l'Australie et à l'Afrique de l'Ouest, avec la source officielle et les livres libres de droits à lire gratuitement.";
 
 export async function generateMetadata() {
   const { locale } = await getServerI18n();

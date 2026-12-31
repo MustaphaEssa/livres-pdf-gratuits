@@ -38,9 +38,11 @@ interface Wanted {
   title: string;
   /** Nom d'auteur affiché sur le site */
   author: string;
-  lang: "en" | "fr";
+  lang: "en" | "fr" | "it" | "es";
   /** Titre à enregistrer si celui du catalogue est mal présenté (casse…) */
   display?: string;
+  /** Champ Authors du catalogue, pour les lignes au titre sur plusieurs lignes (non lues) */
+  catalogAuthors?: string;
 }
 
 const WANTED: Wanted[] = [
@@ -97,6 +99,22 @@ const WANTED: Wanted[] = [
   { id: 1952, title: "The Yellow Wallpaper", author: "Charlotte Perkins Gilman", lang: "en" },
   { id: 219, title: "Heart of Darkness", author: "Joseph Conrad", lang: "en" },
   { id: 844, title: "The Importance of Being Earnest", author: "Oscar Wilde", lang: "en" },
+  // ---- Programmes d'Italie, de Malte et d'Espagne
+  { id: 45334, title: "promessi sposi", author: "Alessandro Manzoni", lang: "it", display: "I promessi sposi", catalogAuthors: "Manzoni, Alessandro, 1785-1873" },
+  { id: 1012, title: "Divina Commedia", author: "Dante Alighieri", lang: "it" },
+  { id: 55236, title: "I Canti", author: "Giacomo Leopardi", lang: "it" },
+  { id: 54436, title: "Teatro selecto", author: "Calderón de la Barca", lang: "es" },
+  // ---- Programmes d'Australie et d'Afrique de l'Ouest
+  { id: 1526, title: "Twelfth Night", author: "William Shakespeare", lang: "en" },
+  { id: 1523, title: "As You Like It", author: "William Shakespeare", lang: "en" },
+  { id: 1532, title: "King Lear", author: "William Shakespeare", lang: "en" },
+  { id: 1534, title: "Antony and Cleopatra", author: "William Shakespeare", lang: "en" },
+  { id: 550, title: "Silas Marner", author: "George Eliot", lang: "en" },
+  { id: 31, title: "Oedipus", author: "Sophocles", lang: "en" },
+  { id: 1883, title: "Wife", author: "Anton Chekhov", lang: "en", display: "The Wife, and Other Stories" },
+  { id: 541, title: "Age of Innocence", author: "Edith Wharton", lang: "en" },
+  { id: 8954, title: "Lady Audley's Secret", author: "Mary Elizabeth Braddon", lang: "en" },
+  { id: 1097, title: "Warren", author: "George Bernard Shaw", lang: "en" },
   // ---- Traductions françaises (recherche titre + auteur dans le catalogue)
   { title: "Odyssée", author: "Homère", lang: "fr" },
   { title: "Orgueil et préjugés", author: "Jane Austen", lang: "fr" },
@@ -127,6 +145,8 @@ const SURNAME_ALIASES: Record<string, string[]> = {
   "Léon Tolstoï": ["tolstoy", "tolstoi"],
   "Fyodor Dostoyevsky": ["dostoyevsky", "dostoevsky"],
   "Leo Tolstoy": ["tolstoy"],
+  "Anton Chekhov": ["chekhov"],
+  "Dante Alighieri": ["dante"],
   "Emily Brontë": ["bronte"],
   "Charlotte Brontë": ["bronte"],
 };
@@ -168,6 +188,9 @@ async function run(
     let row: GutenbergRow | undefined;
     if (w.id) {
       row = byId.get(w.id);
+      if (!row && w.catalogAuthors) {
+        row = { id: w.id, title: w.display ?? w.title, authors: w.catalogAuthors, language: w.lang, subjects: "", bookshelves: "" };
+      }
       if (row && !matches(row, w)) {
         console.log(`✗ #${w.id} ne correspond pas à « ${w.title} » (${row.title} — ${row.authors}) : ignoré`);
         continue;

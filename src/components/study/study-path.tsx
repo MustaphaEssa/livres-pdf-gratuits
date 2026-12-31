@@ -111,7 +111,7 @@ export default function StudyPathView({ path, cover }: { path: StudyPath; cover:
   const s = STUDY_STRINGS[path.lang ?? "fr"];
   const unit = path.unit ?? s.unit;
   const TABS = ALL_TABS.filter((t) => t !== "analyse" || path.analysis);
-  const isCollection = Boolean(path.unitNames) && !path.unit?.one.startsWith("Scène");
+  const isCollection = Boolean(path.unitNames) && path.unit?.one === "Poème";
   const unitName = (i: number) => path.unitNames?.[i] ?? toRoman(i + 1);
   const days = ready ? (saved.date ? daysUntil(saved.date) : NaN) : DEFAULT_DAYS;
   const valid = days >= 1;

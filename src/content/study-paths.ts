@@ -10,6 +10,10 @@ import { POT_BOUILLE } from "./study-path-pot-bouille";
 import { CHRISTMAS_CAROL } from "./study-path-christmas-carol";
 import { DERNIER_JOUR } from "./study-path-dernier-jour";
 import { VENUS_D_ILLE } from "./study-path-venus-d-ille";
+import { AUX_CHAMPS } from "./study-path-aux-champs";
+import { JEKYLL } from "./study-path-jekyll";
+import { TWELFTH_NIGHT } from "./study-path-twelfth-night";
+import { ANTONY_CLEOPATRA } from "./study-path-antony-cleopatra";
 import { withAnalysis } from "./study-analyses-fr";
 import { withSchema } from "./study-schemas";
 
@@ -120,6 +124,10 @@ const PATHS: Record<string, StudyPath> = {
   "cahier-de-douai": CAHIER_DE_DOUAI,
   "le-dernier-jour-d-un-condamne": DERNIER_JOUR,
   "la-venus-d-ille": VENUS_D_ILLE,
+  "aux-champs": AUX_CHAMPS,
+  "jekyll-and-hyde": JEKYLL,
+  "twelfth-night": TWELFTH_NIGHT,
+  "antony-and-cleopatra": ANTONY_CLEOPATRA,
   "le-menteur": LE_MENTEUR,
   "on-ne-badine-pas-avec-l-amour": BADINE,
   "pot-bouille": POT_BOUILLE,

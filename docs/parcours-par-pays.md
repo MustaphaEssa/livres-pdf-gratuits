@@ -40,3 +40,11 @@ npx tsx scripts/check-study-paths.mjs                                      # con
 Le script affiche les textes introuvables : corriger la citation (elle doit être mot pour mot dans le PDF)
 ou la remplacer, puis relancer. Les chapitres XIX à XLIX ont été résumés sans le PDF sous les yeux : relire
 les bornes des parties (from/to) et les résumés avec le texte.
+
+## Mise à jour du 31/12/2026 (en local, non publié)
+
+- Pays ajoutés : Italie, Espagne (Catalogne), Malte, Australie (Victoria), Afrique de l'Ouest (WAEC : Nigeria, Ghana, Sierra Leone, Gambie, Liberia) ; programme Écosse au Royaume-Uni. Sources officielles dans `src/content/study-programmes.ts`.
+- Parcours ajouté : `aux-champs` (contrôle des citations : « Tout est exact »).
+- Parcours en anglais ajoutés : `jekyll-and-hyde` (AQA et Écosse), `twelfth-night` (VCE), `antony-and-cleopatra` (WASSCE) ; contrôle des citations : « Tout est exact ».
+- La Ficelle : le PDF du site est un scan fautif, à remplacer avant d'écrire le parcours.
+- Au déploiement : `./node_modules/.bin/tsx scripts/import-classics.ts --apply --no-audio --only 45334,1012,55236,54436,1526,1523,1532,1534,550,31,1883,541,8954,1097`
