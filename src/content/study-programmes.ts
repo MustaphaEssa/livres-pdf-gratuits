@@ -249,4 +249,22 @@ export const STUDY_PROGRAMMES: StudyProgramme[] = [
       { title: "Sonetos completos", author: "Antero de Quental", bookSlug: "os-sonetos-completos-de-anthero-de-quental", note: "Poésie : quatre sonnets à choisir" },
     ],
   },
+  {
+    id: "abitur-allemagne",
+    stage: "lycee",
+    country: "Allemagne",
+    flag: "🇩🇪",
+    title: "Abitur Deutsch 2026 à 2028",
+    level: "Lycée allemand, lectures communes à plusieurs Länder",
+    intro:
+      "Pour les Abitur 2026 à 2028, les lectures communes sont une pièce de Kleist et un roman de Jenny Erpenbeck. La pièce est libre de droits et disponible ici en allemand. Cette édition ne contient pas la variante du douzième « Auftritt », que l'examen demande aussi de connaître : prenez-la dans votre édition scolaire.",
+    source: {
+      label: "lettre du ministère de Bavière sur les lectures communes (en allemand)",
+      url: "https://deutschabitur.bayern.de/fileadmin/user_upload/deutschabitur/KMS_Laendergemeinsame_Lektueren_2026-2028.pdf",
+    },
+    works: [
+      { title: "Der zerbrochne Krug", author: "Heinrich von Kleist", bookSlug: "der-zerbrochne-krug-heinrich-von-kleist", note: "Comédie" },
+      { title: "Heimsuchung", author: "Jenny Erpenbeck", protectedWork: true },
+    ],
+  },
 ];
