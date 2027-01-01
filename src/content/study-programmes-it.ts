@@ -104,13 +104,37 @@ export const TEXTS_IT: Record<string, ProgrammeText> = {
       "Le Indicazioni nazionali per i licei prevedono I promessi sposi di Manzoni nel primo biennio e la Commedia di Dante negli ultimi tre anni. Le due opere sono qui, complete e in italiano.",
     sourceLabel: "Indicazioni nazionali, D.M. 211 del 2010",
   },
-  "espagne-pau-catalogne-2026": {
+  "espagne-pau-catalogne-2027": {
     country: "Spagna",
-    title: "PAU 2026, Literatura castellana (Catalogna)",
+    title: "PAU 2027, Literatura castellana (Catalogna)",
     level: "Fine del Bachillerato, accesso all'università",
     intro:
-      "La Catalogna pubblica ogni anno le letture della prova di Literatura castellana. Le altre comunità hanno le loro liste. Quattro delle sei letture del 2026 sono di pubblico dominio e si possono leggere qui.",
-    sourceLabel: "lista delle letture PAU 2026, Generalitat de Catalunya (PDF, in catalano)",
+      "La Catalogna pubblica ogni anno le letture della prova di Literatura castellana. Nel 2027 Fuenteovejuna e il Romancero gitano sostituiscono La vida es sueño e Luces de bohemia. Tre delle sei letture hanno già qui il loro percorso, in spagnolo.",
+    sourceLabel: "lista delle letture PAU 2027, Generalitat de Catalunya (PDF, in catalano)",
+  },
+  "espagne-pau-baleares-2027": {
+    country: "Spagna",
+    title: "PAU 2027, Lengua Castellana y Literatura II (Baleari)",
+    level: "Fine del Bachillerato, accesso all'università",
+    intro:
+      "L'università delle Baleari propone delle letture per la prova comune di castigliano. La lista comprende anche poesie di Machado, Salinas, Lorca, Cernuda, Figuera e González.",
+    sourceLabel: "letture proposte PAU 2027, Universitat de les Illes Balears (PDF, in spagnolo)",
+  },
+  "espagne-pau-pays-basque-2027": {
+    country: "Spagna",
+    title: "PAU 2027, Lengua Castellana y Literatura II (Paesi Baschi)",
+    level: "Fine del Bachillerato, accesso all'università",
+    intro:
+      "Nei Paesi Baschi le letture obbligatorie sono tre: un romanzo, un'opera teatrale e una scelta di poesie. All'esame le domande riguardano due delle tre opere.",
+    sourceLabel: "presentazione della prova PAU 2027, Università dei Paesi Baschi (PDF, in spagnolo)",
+  },
+  "espagne-pau-canaries-2027": {
+    country: "Spagna",
+    title: "PAU 2027, Lengua Castellana y Literatura II (Canarie)",
+    level: "Fine del Bachillerato, accesso all'università",
+    intro:
+      "L'antologia ufficiale delle Canarie propone vari titoli per ogni genere e ogni periodo. Questi sono i più noti. La tua scuola ti dirà quali studiare.",
+    sourceLabel: "Antología literaria PAU 2027, Gobierno de Canarias (PDF, in spagnolo)",
   },
   "espagne-bachibac-2027": {
     country: "Spagna",
@@ -229,6 +253,7 @@ export const NOTES_IT: Record<string, string> = {
   "Literature, traduction de F. Storr": "Literature, traduzione di F. Storr",
   "Literature, nouvelle du recueil The Wife": "Literature, racconto della raccolta The Wife",
   "Chapitres choisis": "Capitoli scelti",
+  "Poèmes choisis": "Poesie scelte",
   "Extraits des chapitres I, VIII et XXI": "Brani dei capitoli I, VIII e XXI",
   "Chants I, III, V, XXVI et XXXIII, en partie": "Canti I, III, V, XXVI e XXXIII, in parte",
   "L'infinito, A Silvia, Il sabato del villaggio": "L'infinito, A Silvia, Il sabato del villaggio",

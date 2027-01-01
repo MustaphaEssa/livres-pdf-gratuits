@@ -7,9 +7,9 @@ export const LOS_PAZOS_DE_ULLOA: StudyPath = {
   title: "Los pazos de Ulloa",
   author: "Emilia Pardo Bazán",
   year: 1886,
-  exam: "PAU 2026, Literatura castellana (Cataluña)",
+  exam: "PAU 2027, Literatura castellana (Cataluña)",
   theme: "Naturaleza, violencia y caciquismo",
-  source: { label: "Lecturas PAU 2026, Generalitat de Catalunya (PDF)", url: "https://www.gencat.cat/recercaiuniversitats/accesuniversitat/centres/PAU_2026_lectures_literatura_castellana.pdf" },
+  source: { label: "Lecturas PAU 2027, Generalitat de Catalunya (PDF)", url: "https://universitats.gencat.cat/web/.content/01_acces_i_admissio/proves-acces-PAU-PAP/ambits/literatura-castellana/02_PAU27_LiteCastellana_Lectures-Obligatories.pdf" },
   metaTitle: "Los pazos de Ulloa: resumen por capítulos, test y análisis",
   metaDescription:
     "Los pazos de Ulloa de Emilia Pardo Bazán: plan de lectura, resumen por partes, test de 20 preguntas con la página, citas, análisis y ficha para imprimir.",

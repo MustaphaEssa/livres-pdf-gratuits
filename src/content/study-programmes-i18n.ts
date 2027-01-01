@@ -173,7 +173,7 @@ const FIRST: Record<Translated, string[]> = {
     "ecosse-english-2026",
   ],
   pt: ["portugal-10-ano", "portugal-11-ano", "bresil-fuvest"],
-  es: ["espagne-pau-catalogne-2026", "espagne-bachibac-2027"],
+  es: ["espagne-pau-catalogne-2027", "espagne-pau-baleares-2027", "espagne-pau-pays-basque-2027", "espagne-pau-canaries-2027", "espagne-bachibac-2027"],
   it: ["italie-licei", "malte-am-italien-2027"],
   de: ["abitur-allemagne"],
 };
@@ -291,13 +291,37 @@ const TEXTS: Record<Translated, Record<string, ProgrammeText>> = {
         "The national guidelines for the licei ask students to read Manzoni's I promessi sposi in the first two years and Dante's Commedia in the last three. Both works are here in Italian.",
       sourceLabel: "Indicazioni nazionali, D.M. 211 of 2010 (in Italian)",
     },
-    "espagne-pau-catalogne-2026": {
+    "espagne-pau-catalogne-2027": {
       country: "Spain",
-      title: "PAU 2026, Spanish literature (Catalonia)",
+      title: "PAU 2027, Spanish literature (Catalonia)",
       level: "End of the Bachillerato, university entrance exam",
       intro:
-        "Catalonia publishes the set texts for its Spanish literature paper every year. The other regions of Spain have their own lists. Four of the six texts for 2026 are in the public domain and available here in Spanish.",
-      sourceLabel: "PAU 2026 reading list, Generalitat de Catalunya (PDF)",
+        "Catalonia publishes the set texts for its Spanish literature paper every year. In 2027, Fuenteovejuna and Romancero gitano replace La vida es sueño and Luces de bohemia. Three of the six texts already have a study guide here, in Spanish.",
+      sourceLabel: "PAU 2027 reading list, Generalitat de Catalunya (PDF, in Catalan)",
+    },
+    "espagne-pau-baleares-2027": {
+      country: "Spain",
+      title: "PAU 2027, Spanish language and literature II (Balearic Islands)",
+      level: "End of the Bachillerato, university entrance exam",
+      intro:
+        "The University of the Balearic Islands suggests texts for the common Spanish paper. The list also includes poems by Machado, Salinas, Lorca, Cernuda, Figuera and González.",
+      sourceLabel: "suggested texts for PAU 2027, Universitat de les Illes Balears (PDF, in Spanish)",
+    },
+    "espagne-pau-pays-basque-2027": {
+      country: "Spain",
+      title: "PAU 2027, Spanish language and literature II (Basque Country)",
+      level: "End of the Bachillerato, university entrance exam",
+      intro:
+        "Three texts are compulsory in the Basque Country: a novel, a play and a selection of poems. In the exam, the questions are about two of the three.",
+      sourceLabel: "PAU 2027 exam presentation, University of the Basque Country (PDF, in Spanish)",
+    },
+    "espagne-pau-canaries-2027": {
+      country: "Spain",
+      title: "PAU 2027, Spanish language and literature II (Canary Islands)",
+      level: "End of the Bachillerato, university entrance exam",
+      intro:
+        "The official Canary Islands anthology offers several titles for each genre and period. These are the best known. Your school will tell you which ones you study.",
+      sourceLabel: "Antología literaria PAU 2027, Gobierno de Canarias (PDF, in Spanish)",
     },
     "espagne-bachibac-2027": {
       country: "Spain",
@@ -474,13 +498,37 @@ const TEXTS: Record<Translated, Record<string, ProgrammeText>> = {
         "As «Indicazioni nazionali» dos licei pedem a leitura de I promessi sposi, de Manzoni, nos dois primeiros anos, e da Commedia, de Dante, nos três últimos. As duas obras estão aqui em italiano.",
       sourceLabel: "Indicazioni nazionali, D.M. 211 de 2010 (em italiano)",
     },
-    "espagne-pau-catalogne-2026": {
+    "espagne-pau-catalogne-2027": {
       country: "Espanha",
-      title: "PAU 2026, literatura castelhana (Catalunha)",
+      title: "PAU 2027, literatura castelhana (Catalunha)",
       level: "Fim do Bachillerato, exame de acesso à universidade",
       intro:
-        "A Catalunha publica todos os anos as leituras da prova de literatura castelhana. As outras regiões de Espanha têm as suas próprias listas. Quatro das seis leituras de 2026 estão em domínio público e disponíveis aqui em espanhol.",
-      sourceLabel: "lista das leituras PAU 2026, Generalitat de Catalunya (PDF)",
+        "A Catalunha publica todos os anos as leituras da prova de literatura castelhana. Em 2027, Fuenteovejuna e o Romancero gitano substituem La vida es sueño e Luces de bohemia. Três das seis leituras já têm aqui o seu percurso, em espanhol.",
+      sourceLabel: "lista das leituras PAU 2027, Generalitat de Catalunya (PDF, em catalão)",
+    },
+    "espagne-pau-baleares-2027": {
+      country: "Espanha",
+      title: "PAU 2027, língua castelhana e literatura II (Baleares)",
+      level: "Fim do Bachillerato, exame de acesso à universidade",
+      intro:
+        "A Universidade das Ilhas Baleares propõe leituras para a prova comum de castelhano. A lista inclui também poemas de Machado, Salinas, Lorca, Cernuda, Figuera e González.",
+      sourceLabel: "leituras propostas PAU 2027, Universitat de les Illes Balears (PDF, em espanhol)",
+    },
+    "espagne-pau-pays-basque-2027": {
+      country: "Espanha",
+      title: "PAU 2027, língua castelhana e literatura II (País Basco)",
+      level: "Fim do Bachillerato, exame de acesso à universidade",
+      intro:
+        "No País Basco há três leituras obrigatórias: um romance, uma peça e uma seleção de poemas. No exame, as perguntas incidem sobre duas das três obras.",
+      sourceLabel: "apresentação da prova PAU 2027, Universidade do País Basco (PDF, em espanhol)",
+    },
+    "espagne-pau-canaries-2027": {
+      country: "Espanha",
+      title: "PAU 2027, língua castelhana e literatura II (Canárias)",
+      level: "Fim do Bachillerato, exame de acesso à universidade",
+      intro:
+        "A antologia oficial das Canárias propõe vários títulos para cada género e cada período. Estes são os mais conhecidos. A tua escola dirá quais vais estudar.",
+      sourceLabel: "Antología literaria PAU 2027, Gobierno de Canarias (PDF, em espanhol)",
     },
     "espagne-bachibac-2027": {
       country: "Espanha",
@@ -628,6 +676,7 @@ const NOTES: Record<string, [string, string]> = {
     "Literature, conto da coletânea The Wife",
   ],
   "Chapitres choisis": ["Selected chapters", "Capítulos escolhidos"],
+  "Poèmes choisis": ["Selected poems", "Poemas escolhidos"],
   "Extraits des chapitres I, VIII et XXI": ["Extracts from chapters I, VIII and XXI", "Excertos dos capítulos I, VIII e XXI"],
   "Chants I, III, V, XXVI et XXXIII, en partie": [
     "Parts of cantos I, III, V, XXVI and XXXIII",

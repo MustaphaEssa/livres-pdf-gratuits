@@ -7,9 +7,9 @@ export const LUCES_DE_BOHEMIA: StudyPath = {
   title: "Luces de Bohemia",
   author: "Ramón del Valle-Inclán",
   year: 1924,
-  exam: "PAU 2026, Literatura castellana (Cataluña)",
+  exam: "PAU 2027, Lengua Castellana y Literatura II (Baleares y Canarias)",
   theme: "El esperpento y la crítica de España",
-  source: { label: "Lecturas PAU 2026, Generalitat de Catalunya (PDF)", url: "https://www.gencat.cat/recercaiuniversitats/accesuniversitat/centres/PAU_2026_lectures_literatura_castellana.pdf" },
+  source: { label: "Lecturas propuestas PAU 2027, Universitat de les Illes Balears (PDF)", url: "https://estudis.uib.es/documents/d/estudis-de-la-uib/lecturas_propuestas" },
   metaTitle: "Luces de Bohemia: resumen por escenas, test y análisis",
   metaDescription:
     "Luces de Bohemia de Valle-Inclán: plan de lectura, resumen por escenas, test de 20 preguntas con la página, citas, análisis del esperpento y ficha.",

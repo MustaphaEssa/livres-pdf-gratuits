@@ -104,13 +104,37 @@ export const TEXTS_DE: Record<string, ProgrammeText> = {
       "Die „Indicazioni nazionali“ für die Licei sehen in den ersten beiden Jahren I promessi sposi von Manzoni vor und in den letzten drei Jahren die Commedia von Dante. Beide Werke stehen hier auf Italienisch.",
     sourceLabel: "Indicazioni nazionali, D.M. 211 von 2010 (auf Italienisch)",
   },
-  "espagne-pau-catalogne-2026": {
+  "espagne-pau-catalogne-2027": {
     country: "Spanien",
-    title: "PAU 2026, Literatura castellana (Katalonien)",
+    title: "PAU 2027, Literatura castellana (Katalonien)",
     level: "Ende des Bachillerato, Zugang zur Universität",
     intro:
-      "Katalonien veröffentlicht jedes Jahr die Lektüren für die Prüfung in Literatura castellana. Die anderen Regionen haben eigene Listen. Vier der sechs Lektüren von 2026 sind gemeinfrei und können hier gelesen werden.",
-    sourceLabel: "Lektüreliste PAU 2026, Generalitat de Catalunya (PDF, auf Katalanisch)",
+      "Katalonien veröffentlicht jedes Jahr die Lektüren für die Prüfung in Literatura castellana. 2027 ersetzen Fuenteovejuna und Romancero gitano die Werke La vida es sueño und Luces de bohemia. Für drei der sechs Lektüren gibt es hier schon einen Lernpfad auf Spanisch.",
+    sourceLabel: "Lektüreliste PAU 2027, Generalitat de Catalunya (PDF, auf Katalanisch)",
+  },
+  "espagne-pau-baleares-2027": {
+    country: "Spanien",
+    title: "PAU 2027, Lengua Castellana y Literatura II (Balearen)",
+    level: "Ende des Bachillerato, Zugang zur Universität",
+    intro:
+      "Die Universität der Balearen schlägt Lektüren für die gemeinsame Spanischprüfung vor. Zur Liste gehören auch Gedichte von Machado, Salinas, Lorca, Cernuda, Figuera und González.",
+    sourceLabel: "vorgeschlagene Lektüren PAU 2027, Universitat de les Illes Balears (PDF, auf Spanisch)",
+  },
+  "espagne-pau-pays-basque-2027": {
+    country: "Spanien",
+    title: "PAU 2027, Lengua Castellana y Literatura II (Baskenland)",
+    level: "Ende des Bachillerato, Zugang zur Universität",
+    intro:
+      "Im Baskenland sind drei Lektüren Pflicht: ein Roman, ein Theaterstück und eine Auswahl von Gedichten. In der Prüfung geht es um zwei der drei Werke.",
+    sourceLabel: "Vorstellung der Prüfung PAU 2027, Universität des Baskenlandes (PDF, auf Spanisch)",
+  },
+  "espagne-pau-canaries-2027": {
+    country: "Spanien",
+    title: "PAU 2027, Lengua Castellana y Literatura II (Kanaren)",
+    level: "Ende des Bachillerato, Zugang zur Universität",
+    intro:
+      "Die offizielle Anthologie der Kanaren nennt für jede Gattung und jede Epoche mehrere Titel. Das sind die bekanntesten. Deine Schule sagt dir, welche du liest.",
+    sourceLabel: "Antología literaria PAU 2027, Gobierno de Canarias (PDF, auf Spanisch)",
   },
   "espagne-bachibac-2027": {
     country: "Spanien",
@@ -229,6 +253,7 @@ export const NOTES_DE: Record<string, string> = {
   "Literature, traduction de F. Storr": "Literature, Übersetzung von F. Storr",
   "Literature, nouvelle du recueil The Wife": "Literature, Erzählung aus dem Band The Wife",
   "Chapitres choisis": "Ausgewählte Kapitel",
+  "Poèmes choisis": "Ausgewählte Gedichte",
   "Extraits des chapitres I, VIII et XXI": "Auszüge aus den Kapiteln I, VIII und XXI",
   "Chants I, III, V, XXVI et XXXIII, en partie": "Gesänge I, III, V, XXVI und XXXIII, in Auszügen",
   "L'infinito, A Silvia, Il sabato del villaggio": "L'infinito, A Silvia, Il sabato del villaggio",

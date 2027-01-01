@@ -1,5 +1,5 @@
 // Miguel de Cervantes, « Don Quijote de la Mancha » (1605 et 1615) : seulement les chapitres retenus pour
-// la PAU 2026 en Catalogne. Les pages sont celles du PDF du site.
+// la PAU 2027 en Catalogne. Les pages sont celles du PDF du site.
 import type { StudyPath } from "./study-paths";
 
 const part = (n: 1 | 2, chapters: number[]) => [`${n}.ª parte, prólogo`, ...chapters.map((c) => `${n}.ª parte, cap. ${c}`)];
@@ -10,12 +10,12 @@ export const DON_QUIJOTE: StudyPath = {
   title: "Don Quijote de la Mancha",
   author: "Miguel de Cervantes",
   year: 1605,
-  exam: "PAU 2026, Literatura castellana (Cataluña), capítulos seleccionados",
+  exam: "PAU 2027, Literatura castellana (Cataluña), capítulos seleccionados",
   theme: "Locura, ficción y realidad",
-  source: { label: "Lecturas PAU 2026, Generalitat de Catalunya (PDF)", url: "https://www.gencat.cat/recercaiuniversitats/accesuniversitat/centres/PAU_2026_lectures_literatura_castellana.pdf" },
-  metaTitle: "Don Quijote, capítulos de la PAU 2026: resumen y test",
+  source: { label: "Lecturas PAU 2027, Generalitat de Catalunya (PDF)", url: "https://universitats.gencat.cat/web/.content/01_acces_i_admissio/proves-acces-PAU-PAP/ambits/literatura-castellana/02_PAU27_LiteCastellana_Lectures-Obligatories.pdf" },
+  metaTitle: "Don Quijote, capítulos de la PAU 2027: resumen y test",
   metaDescription:
-    "Los capítulos de Don Quijote para la PAU 2026 en Cataluña: plan de lectura, resumen, test de 20 preguntas con la página, citas, análisis y ficha.",
+    "Los capítulos de Don Quijote para la PAU 2027 en Cataluña: plan de lectura, resumen, test de 20 preguntas con la página, citas, análisis y ficha.",
   lead: "Este recorrido sigue solo los prólogos y capítulos que pide la lista oficial: once textos de la primera parte y once de la segunda. Cada respuesta remite a la página exacta.",
   unitNames: [...part(1, [1, 7, 8, 9, 20, 21, 22, 25, 31, 44]), ...part(2, [3, 10, 23, 29, 41, 48, 62, 64, 73, 74])],
   chapterPages: [9, 15, 35, 38, 43, 90, 97, 104, 121, 164, 243, 287, 299, 324, 382, 409, 454, 483, 546, 559, 586, 589],
