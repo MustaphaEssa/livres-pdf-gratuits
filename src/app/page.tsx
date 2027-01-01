@@ -26,7 +26,7 @@ import {
   getLatestAudiobooks,
 } from "@/lib/books";
 import { getHomeCollections } from "@/lib/collections";
-import { getStudyPathCards } from "@/lib/study-paths-home";
+import { isProgrammesLocale } from "@/content/study-programmes-i18n";
 import { getExplorerWorks } from "@/lib/study-explorer";
 import AuProgramme from "@/components/design/au-programme";
 import { localizeCollection } from "@/i18n/collections";
@@ -71,7 +71,7 @@ export default async function HomePage() {
   ) + (totalBooks >= 1000 ? "+" : "");
   const homeFaq = sc.homeFaq;
 
-  const [newest, langBooks, picks, categories, collections, authors, audiobooks, posts, settings, studyPaths, explorer] =
+  const [newest, langBooks, picks, categories, collections, authors, audiobooks, posts, settings, explorer] =
     await Promise.all([
       getLatestBooks(8),
       Promise.all(shelfLangs.map((l) => getBooksByLang(l.code, 8))),
@@ -82,9 +82,8 @@ export default async function HomePage() {
       getLatestAudiobooks(6),
       blogLanguageFor(locale).then((lang) => getLatestPosts(3, lang)),
       getSiteSettings(),
-      // Révisions du bac : en français seulement, comme les parcours eux-mêmes
-      getStudyPathCards(locale),
-      locale === "fr" ? getExplorerWorks() : Promise.resolve([]),
+      // Dans les langues où les programmes sont traduits
+      isProgrammesLocale(locale) ? getExplorerWorks(locale) : [],
     ]);
 
   // L'arche montre les premiers titres ; « les classiques » en bas de page en montre
@@ -168,39 +167,7 @@ export default async function HomePage() {
           langs={shelfLangs.map((l, i) => ({ code: l.code, label: languageLabel(l.code), books: langBooks[i] }))}
         />
 
-        {explorer.length > 0 && <AuProgramme works={explorer} />}
-
-        {locale !== "fr" && studyPaths.length > 0 && (
-          <section className="section wrap" aria-labelledby="bac-title">
-            <div className="section-head">
-              <div>
-                <div className="eyebrow">{locale === "en" ? "GCSE English Literature" : "Bac de français 2027 et bac marocain"}</div>
-                <h2 id="bac-title">{locale === "en" ? "Revise your set text" : "Je prépare mon livre"}</h2>
-                <p>
-                  {locale === "en"
-                    ? "A reading plan, a quiz with page references, checked quotes and essay practice. Free, no sign-up."
-                    : "Un planning de lecture, un quiz avec la page, des citations vérifiées et l’oral. Gratuit, sans inscription."}
-                </p>
-              </div>
-            </div>
-            <div className="list-grid bac-grid">
-              {studyPaths.map((p) => (
-                <Link key={p.slug} href={`/preparer/${p.slug}`} className="list-card">
-                  <span className="list-stack is-single" aria-hidden="true">
-                    <span className="list-stack-item">
-                      <BookCover book={p.book} />
-                    </span>
-                  </span>
-                  <span className="list-card-text">
-                    <span className="list-card-title">{p.title}</span>
-                    <span className="list-card-desc">{p.author}</span>
-                    <span className="list-card-count">{locale === "en" ? "Revise this book" : "Réviser ce livre"}</span>
-                  </span>
-                </Link>
-              ))}
-            </div>
-          </section>
-        )}
+        {isProgrammesLocale(locale) && explorer.length > 0 && <AuProgramme works={explorer} locale={locale} />}
 
         {collections.length > 0 && (
           <section className="section wrap" aria-labelledby="lists-title">

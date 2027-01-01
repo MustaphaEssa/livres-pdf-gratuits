@@ -1,13 +1,10 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import type { StudyHomeUi } from "@/content/study-home-i18n";
+import { fmt } from "@/i18n/format";
 
-const STAGES = [
-  ["", "Tous les niveaux"],
-  ["college", "Collège"],
-  ["lycee", "Lycée"],
-  ["universite", "Université"],
-] as const;
+const STAGES = ["college", "lycee", "universite"] as const;
 
 /** Nombre de livres montrés sur l'accueil ; la liste complète est sur /preparer. */
 const SHOWN = 5;
@@ -28,14 +25,24 @@ export interface ExplorerProgramme {
 }
 
 /** Filtre par pays et par niveau. Toutes les cartes sont dans la page : le filtre ne fait que les masquer. */
-export default function StudyExplorer({ programmes, items }: { programmes: ExplorerProgramme[]; items: Item[] }) {
+export default function StudyExplorer({
+  ui,
+  programmes,
+  programmesHref,
+  items,
+}: {
+  ui: StudyHomeUi;
+  programmes: ExplorerProgramme[];
+  programmesHref: string;
+  items: Item[];
+}) {
   const countries = [...new Set(programmes.map((p) => p.country))].filter((name) => items.some((i) => i.country === name));
   const [country, setCountry] = useState(countries[0] ?? "");
   const [stage, setStage] = useState("");
   const inCountry = items.filter((i) => i.country === country);
   const matching = inCountry.filter((i) => !stage || i.stages.includes(stage));
   const visible = new Set(matching.slice(0, SHOWN).map((i) => i.key));
-  const stages = STAGES.filter(([id]) => id && inCountry.some((i) => i.stages.includes(id)));
+  const stages = STAGES.filter((id) => inCountry.some((i) => i.stages.includes(id)));
   const lists = programmes.filter((p) => p.country === country && (!stage || p.stage === stage));
   const sources = [...new Map(lists.flatMap((p) => (p.source ? [[p.source.url, p.source]] : []))).values()];
   const unsourced = lists.some((p) => !p.source);
@@ -43,7 +50,7 @@ export default function StudyExplorer({ programmes, items }: { programmes: Explo
   return (
     <>
       <div className="ap-filters">
-        <div className="ap-countries" role="group" aria-label="Pays">
+        <div className="ap-countries" role="group" aria-label={ui.countries}>
           {countries.map((name) => (
             <button
               key={name}
@@ -60,10 +67,10 @@ export default function StudyExplorer({ programmes, items }: { programmes: Explo
           ))}
         </div>
         {stages.length > 1 && (
-          <div className="ap-stages" role="group" aria-label="Niveau">
-            {[STAGES[0], ...stages].map(([id, label]) => (
+          <div className="ap-stages" role="group" aria-label={ui.levels}>
+            {(["", ...stages] as const).map((id) => (
               <button key={id} type="button" aria-pressed={stage === id} onClick={() => setStage(id)}>
-                {label}
+                {ui.stages[id || "all"]}
               </button>
             ))}
           </div>
@@ -75,7 +82,7 @@ export default function StudyExplorer({ programmes, items }: { programmes: Explo
         <p className="ap-source">
           {sources.length > 0 && (
             <>
-              Source :{" "}
+              {ui.source}{" "}
               {sources.map((s, i) => (
                 <span key={s.url}>
                   {i > 0 && " ; "}
@@ -87,12 +94,12 @@ export default function StudyExplorer({ programmes, items }: { programmes: Explo
               .{" "}
             </>
           )}
-          {unsourced && "Sélection indicative : vérifiez la liste de votre établissement."}
+          {unsourced && ui.unsourced}
         </p>
       </div>
 
       <p className="sr-only" aria-live="polite">
-        {visible.size} œuvres affichées sur {matching.length} pour {country}
+        {fmt(ui.live, { shown: visible.size, total: matching.length, country })}
       </p>
       <ul className="ap-grid" key={`${country}|${stage}`}>
         {items.map((i) => (
@@ -103,13 +110,11 @@ export default function StudyExplorer({ programmes, items }: { programmes: Explo
       </ul>
 
       <p className="ap-more">
-        <a href={`/preparer#${lists[0]?.id ?? ""}`} className="btn btn-outline">
-          Voir tout le programme : {country}
+        <a href={`${programmesHref}#${lists[0]?.id ?? ""}`} className="btn btn-outline">
+          {fmt(ui.more, { country })}
         </a>
         {matching.length > visible.size && (
-          <span>
-            {visible.size} œuvres sur {matching.length}
-          </span>
+          <span>{fmt(ui.shown, { shown: visible.size, total: matching.length })}</span>
         )}
       </p>
     </>

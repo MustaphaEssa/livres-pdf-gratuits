@@ -1,5 +1,7 @@
 import { STUDY_PATHS } from "@/content/study-paths";
-import { STUDY_PROGRAMMES, type StudyProgramme } from "@/content/study-programmes";
+import type { StudyProgramme } from "@/content/study-programmes";
+import { IN_LANGUAGE, localizedProgrammes, type ProgrammesLocale } from "@/content/study-programmes-i18n";
+import { localizePath } from "@/i18n/config";
 import { getBookBySlug } from "@/lib/books";
 
 export interface ExplorerWork {
@@ -9,6 +11,8 @@ export interface ExplorerWork {
   author: string;
   /** Genre ou thème indiqué par le programme */
   note?: string;
+  /** Langue du parcours ou du livre, si elle diffère de celle de la page */
+  inLanguage?: string;
   href: string;
   /** Parcours complet, sinon seule la lecture est proposée */
   ready: boolean;
@@ -16,9 +20,9 @@ export interface ExplorerWork {
 }
 
 /** Les œuvres des programmes qu'on peut ouvrir sur le site, une seule fois par pays. */
-export async function getExplorerWorks(): Promise<ExplorerWork[]> {
-  const found = new Map<string, Omit<ExplorerWork, "book"> & { bookSlug: string }>();
-  for (const programme of STUDY_PROGRAMMES) {
+export async function getExplorerWorks(locale: ProgrammesLocale): Promise<ExplorerWork[]> {
+  const found = new Map<string, Omit<ExplorerWork, "book" | "inLanguage"> & { bookSlug: string; lang?: string }>();
+  for (const programme of localizedProgrammes(locale)) {
     for (const work of programme.works) {
       const path = work.path ? STUDY_PATHS[work.path] : undefined;
       const bookSlug = path?.bookSlug ?? work.bookSlug;
@@ -37,17 +41,19 @@ export async function getExplorerWorks(): Promise<ExplorerWork[]> {
         note: work.note,
         bookSlug,
         ready: Boolean(path),
-        href: path ? `${path.lang ? `/${path.lang}` : ""}/preparer/${work.path}` : `/livre/${bookSlug}`,
+        lang: path && (path.lang ?? "fr"),
+        href: localizePath(path ? (path.lang ?? "fr") : locale, path ? `/preparer/${work.path}` : `/livre/${bookSlug}`),
       });
     }
   }
   const works = await Promise.all(
-    [...found.values()].map(async ({ bookSlug, ...work }) => {
+    [...found.values()].map(async ({ bookSlug, lang, ...work }) => {
       const book = await getBookBySlug(bookSlug);
       if (!book?.pdfUrl) return null;
       const { slug, coverImage, language } = book;
       // Titre et auteur de l'œuvre : le livre peut être un recueil
-      return { ...work, book: { slug, title: work.title, author: work.author, coverImage, language } };
+      const inLanguage = locale === "fr" ? undefined : IN_LANGUAGE[locale][lang ?? language];
+      return { ...work, inLanguage, book: { slug, title: work.title, author: work.author, coverImage, language } };
     })
   );
   // Les parcours complets d'abord
