@@ -408,7 +408,7 @@ export default async function BookPage({ params }: BookPageProps) {
               </section>
 
               {locale === "fr" && <BookGuideSections slug={book.slug} canRead={hasPdf} />}
-              {locale === "en" && <StudyPathLink slug={book.slug} canRead={hasPdf} />}
+              {(locale === "en" || locale === "pt") && <StudyPathLink slug={book.slug} canRead={hasPdf} lang={locale} />}
 
               {hasAudio && (
                 <section id="ecouter" aria-labelledby="listen" style={{ scrollMarginTop: 90 }}>

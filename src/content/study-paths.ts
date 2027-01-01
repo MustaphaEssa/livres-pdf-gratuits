@@ -41,6 +41,8 @@ import { MEDECIN_MALGRE_LUI } from "./study-path-medecin";
 import { JEKYLL } from "./study-path-jekyll";
 import { TWELFTH_NIGHT } from "./study-path-twelfth-night";
 import { ANTONY_CLEOPATRA } from "./study-path-antony-cleopatra";
+import { ANTERO_SONETOS } from "./study-path-antero-sonetos";
+import { FREI_LUIS } from "./study-path-frei-luis";
 import { withAnalysis } from "./study-analyses-fr";
 import { withSchema } from "./study-schemas";
 
@@ -104,7 +106,7 @@ export interface StudyPerson {
 
 export interface StudyPath {
   /** Langue du parcours et de son interface : français si absent */
-  lang?: "en";
+  lang?: "en" | "pt";
   bookSlug: string;
   /** Nom du PDF s'il diffère de l'adresse du livre (contrôle local) */
   pdfFile?: string;
@@ -185,6 +187,8 @@ const PATHS: Record<string, StudyPath> = {
   "le-menteur": LE_MENTEUR,
   "on-ne-badine-pas-avec-l-amour": BADINE,
   "pot-bouille": POT_BOUILLE,
+  "frei-luis-de-sousa": FREI_LUIS,
+  "sonetos-antero-de-quental": ANTERO_SONETOS,
   "therese-raquin": {
     bookSlug: "therese-raquin",
     title: "Thérèse Raquin",

@@ -241,12 +241,12 @@ export const STUDY_PROGRAMMES: StudyProgramme[] = [
       "Théâtre, roman et poésie du XIXe siècle. Pour certains auteurs, la classe choisit une œuvre parmi trois.",
     source: { label: "Aprendizagens Essenciais, Português 11.º ano (DGE, mars 2026)", url: "https://www.dge.mec.pt/sites/default/files/es_11_portugues.pdf" },
     works: [
-      { title: "Frei Luís de Sousa", author: "Almeida Garrett", bookSlug: "frei-luiz-de-sousa", note: "Drame, lecture intégrale" },
+      { title: "Frei Luís de Sousa", author: "Almeida Garrett", path: "frei-luis-de-sousa", bookSlug: "frei-luiz-de-sousa", note: "Drame, lecture intégrale" },
       { title: "Os Maias", author: "Eça de Queirós", bookSlug: "os-maias-episodios-da-vida-romantica", note: "Roman, au choix" },
       { title: "A Cidade e as Serras", author: "Eça de Queirós", bookSlug: "a-cidade-e-as-serras", note: "Roman, au choix" },
       { title: "A Ilustre Casa de Ramires", author: "Eça de Queirós", bookSlug: "a-illustre-casa-de-ramires", note: "Roman, au choix" },
       { title: "Amor de Perdição", author: "Camilo Castelo Branco", bookSlug: "amor-de-perdicao-memorias-d-uma-familia", note: "Roman, au choix" },
-      { title: "Sonetos completos", author: "Antero de Quental", bookSlug: "os-sonetos-completos-de-anthero-de-quental", note: "Poésie : quatre sonnets à choisir" },
+      { title: "Sonetos completos", author: "Antero de Quental", path: "sonetos-antero-de-quental", bookSlug: "os-sonetos-completos-de-anthero-de-quental", note: "Poésie : quatre sonnets à choisir" },
     ],
   },
   {

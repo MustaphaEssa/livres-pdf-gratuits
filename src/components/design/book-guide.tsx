@@ -10,19 +10,31 @@ function hoursLabel(hours: number): string {
 
 const capitalize = (s: string) => s[0].toUpperCase() + s.slice(1);
 
-/** Fiches anglaises : lien vers le parcours de révision, s'il existe. */
-export function StudyPathLink({ slug, canRead }: { slug: string; canRead: boolean }) {
-  const [pathSlug, path] = Object.entries(STUDY_PATHS).find(([, p]) => p.lang === "en" && p.bookSlug === slug) ?? [];
+const OTHER_LANGS = {
+  en: {
+    title: "Exam revision",
+    text: (t: string) => `A reading plan, a quiz with page references, checked quotes and essay practice for ${t}.`,
+    button: (t: string) => `Revise “${t}” for your exam`,
+  },
+  pt: {
+    title: "Preparar o exame",
+    text: (t: string) => `Plano de leitura, quiz com a página, citações verificadas e treino oral sobre «${t}».`,
+    button: (t: string) => `Preparar «${t}» para o exame`,
+  },
+};
+
+/** Fiches non françaises : lien vers le parcours dans la langue de la page, s'il existe. */
+export function StudyPathLink({ slug, canRead, lang }: { slug: string; canRead: boolean; lang: keyof typeof OTHER_LANGS }) {
+  const [pathSlug, path] = Object.entries(STUDY_PATHS).find(([, p]) => p.lang === lang && p.bookSlug === slug) ?? [];
   if (!canRead || !path) return null;
+  const t = OTHER_LANGS[lang];
   return (
     <section aria-labelledby="revise">
-      <h2 id="revise">Exam revision</h2>
-      <p className="prose">
-        A reading plan, a quiz with page references, checked quotes and essay practice for {path.title}.
-      </p>
+      <h2 id="revise">{t.title}</h2>
+      <p className="prose">{t.text(path.title)}</p>
       <p style={{ marginTop: 20 }}>
         <Link href={`/preparer/${pathSlug}`} className="btn btn-gold">
-          Revise “{path.title}” for your exam
+          {t.button(path.title)}
         </Link>
       </p>
     </section>

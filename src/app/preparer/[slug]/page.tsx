@@ -49,11 +49,11 @@ export default async function StudyPage({ params }: Props) {
   // Un parcours anglais n'existe que sous /en : ailleurs, on y renvoie
   if (path.lang && locale !== path.lang) redirect(localizePath(path.lang, `/preparer/${slug}`));
   const en = lang === "en";
-  const crumb = en ? "Exam revision" : "Préparer l'examen";
+  const crumb = { fr: "Préparer l'examen", en: "Exam revision", pt: "Preparar o exame" }[lang];
   const { title, author, coverImage, language } = book;
   const cover = { slug: book.slug, title: path.lang ? path.title : title, author, coverImage, language };
   const url = localizePath(lang, `/preparer/${slug}`);
-  const checked = new Intl.DateTimeFormat(en ? "en-GB" : "fr-FR", { dateStyle: "long", timeZone: "UTC" }).format(new Date(path.checked));
+  const checked = new Intl.DateTimeFormat({ fr: "fr-FR", en: "en-GB", pt: "pt-PT" }[lang], { dateStyle: "long", timeZone: "UTC" }).format(new Date(path.checked));
 
   return (
     <DesignShell>
@@ -95,6 +95,12 @@ export default async function StudyPage({ params }: Props) {
             {path.source && <>Set text list: <a href={path.source.url}>{path.source.label}</a>. </>}Quotes and page numbers checked against the PDF
             on this site on {checked}. In the exam, follow your own specification and your teacher&apos;s edition. Your
             progress stays on this device. Spotted a mistake? <Link href={`/contact?sujet=${encodeURIComponent(`Study guide: ${path.title}`)}`}>Report it or send a complaint</Link>.
+          </p>
+        ) : lang === "pt" ? (
+          <p className="study-source">
+            {path.source && <>Programa: <a href={path.source.url}>{path.source.label}</a>. </>}Citações e páginas verificadas no PDF deste
+            site em {checked}. Num trabalho, cite a edição pedida pelo seu professor. O seu progresso fica neste aparelho. Encontrou
+            um erro? <Link href={`/contact?sujet=${encodeURIComponent(`Reclamação, percurso: ${path.title}`)}`}>Assinale-o ou envie uma reclamação</Link>.
           </p>
         ) : (
           <p className="study-source">

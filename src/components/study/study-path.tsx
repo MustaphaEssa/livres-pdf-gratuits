@@ -111,7 +111,7 @@ export default function StudyPathView({ path, cover }: { path: StudyPath; cover:
   const s = STUDY_STRINGS[path.lang ?? "fr"];
   const unit = path.unit ?? s.unit;
   const TABS = ALL_TABS.filter((t) => t !== "analyse" || path.analysis);
-  const isCollection = Boolean(path.unitNames) && path.unit?.one === "Poème";
+  const isCollection = Boolean(path.unitNames) && (path.unit?.one === "Poème" || path.unit?.one === "Série");
   const unitName = (i: number) => path.unitNames?.[i] ?? toRoman(i + 1);
   const days = ready ? (saved.date ? daysUntil(saved.date) : NaN) : DEFAULT_DAYS;
   const valid = days >= 1;
@@ -325,7 +325,9 @@ export default function StudyPathView({ path, cover }: { path: StudyPath; cover:
                     <span>
                       {p.units
                         ? p.units.map((u) => (path.unitNames ? unitName(u - 1) : `${unit.one} ${unitName(u - 1)}`)).join(", ")
-                        : s.range(unit.many.toLowerCase(), unitName(p.from! - 1), unitName(p.to! - 1))}
+                        : p.from === p.to
+                          ? `${unit.one} ${unitName(p.from! - 1)}`
+                          : s.range(unit.many.toLowerCase(), unitName(p.from! - 1), unitName(p.to! - 1))}
                     </span>
                   </summary>
                   <p>{p.summary}</p>
@@ -437,7 +439,7 @@ export default function StudyPathView({ path, cover }: { path: StudyPath; cover:
                     <ul>
                       {path.sheet.people.map((x) => (
                         <li key={x.name}>
-                          <strong>{x.name}</strong>{path.lang === "en" ? ":" : " :"} {x.text}
+                          <strong>{x.name}</strong>{path.lang ? ":" : " :"} {x.text}
                         </li>
                       ))}
                     </ul>
@@ -447,7 +449,7 @@ export default function StudyPathView({ path, cover }: { path: StudyPath; cover:
                     <ul>
                       {path.sheet.themes.map((x) => (
                         <li key={x.name}>
-                          <strong>{x.name}</strong>{path.lang === "en" ? ":" : " :"} {x.text}
+                          <strong>{x.name}</strong>{path.lang ? ":" : " :"} {x.text}
                         </li>
                       ))}
                     </ul>
@@ -465,7 +467,7 @@ export default function StudyPathView({ path, cover }: { path: StudyPath; cover:
                 <ul>
                   {path.sheet.passages.map((x) => (
                     <li key={x.name}>
-                      {x.name}{path.lang === "en" ? ":" : " :"} p. {x.page}
+                      {x.name}{path.lang ? ":" : " :"} p. {x.page}
                     </li>
                   ))}
                 </ul>

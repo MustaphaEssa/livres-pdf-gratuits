@@ -10,6 +10,12 @@ const Person = ({ p, key_ }: { p: StudyPerson; key_?: boolean }) => (
 );
 
 /** Personnages, action et thèmes d'un livre. Chaque chapitre renvoie à sa page dans le PDF. */
+const LABELS = {
+  fr: { characters: "Les personnages", timeline: "L'action en un coup d'œil", to: "à", themes: "Les thèmes et les scènes", summary: "Le résumé partie par partie" },
+  en: { characters: "The characters", timeline: "The story at a glance", to: "to", themes: "Themes and scenes", summary: "Summary, part by part" },
+  pt: { characters: "As personagens", timeline: "A ação num relance", to: "a", themes: "Temas e cenas", summary: "Resumo parte por parte" },
+};
+
 export default function Schema({
   schema,
   path,
@@ -19,7 +25,7 @@ export default function Schema({
   path: StudyPath;
   pageLink: (page: number, label?: string) => ReactNode;
 }) {
-  const en = path.lang === "en";
+  const t = LABELS[path.lang ?? "fr"];
   // « ch. IV » pour un roman, « Stave I », « scène II, 5 », ou le titre du poème
   const name = (n: number) => {
     const unit = path.unitNames?.[n - 1];
@@ -33,7 +39,7 @@ export default function Schema({
     <div className="schema">
       {a && b && c && schema.links && (
         <>
-          <h3>{en ? "The characters" : "Les personnages"}</h3>
+          <h3>{t.characters}</h3>
           <div className="schema-main">
             <Person p={a} />
             <p className="schema-link">{schema.links[0]}</p>
@@ -58,7 +64,7 @@ export default function Schema({
 
       {schema.timeline && (
         <>
-          <h3>{en ? "The story at a glance" : <>L&apos;action en un coup d&apos;œil</>}</h3>
+          <h3>{t.timeline}</h3>
           <ol className="schema-time">
             {schema.timeline.map((x) => (
               <li key={x.title}>
@@ -66,7 +72,7 @@ export default function Schema({
                 <span>{x.text}</span>
                 <small>
                   {chapter(x.from)}
-                  {x.to > x.from && ` ${en ? "to" : "à"} ${path.unitNames?.[x.to - 1] ?? toRoman(x.to)}`}
+                  {x.to > x.from && ` ${t.to} ${path.unitNames?.[x.to - 1] ?? toRoman(x.to)}`}
                 </small>
               </li>
             ))}
@@ -74,7 +80,7 @@ export default function Schema({
         </>
       )}
 
-      <h3>{en ? "Themes and scenes" : "Les thèmes et les scènes"}</h3>
+      <h3>{t.themes}</h3>
       <ul className="schema-themes">
         {schema.themes.map((t) => (
           <li key={t.name}>
@@ -91,7 +97,7 @@ export default function Schema({
         ))}
       </ul>
 
-      <h3>{en ? "Summary, part by part" : "Le résumé partie par partie"}</h3>
+      <h3>{t.summary}</h3>
     </div>
   );
 }
