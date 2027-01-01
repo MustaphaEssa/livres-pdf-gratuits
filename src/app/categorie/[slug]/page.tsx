@@ -9,6 +9,7 @@ import { searchBooks } from "@/lib/books";
 import prisma from "@/lib/db";
 import { pageMetadata, withPage, tpl, clip, titleList, MAX_INDEXED_PAGE } from "@/lib/seo";
 import { seoMessages } from "@/i18n/seo-messages";
+import { CATEGORY_INTROS } from "@/content/category-intros";
 import type { Metadata } from "next";
 import JsonLd, { breadcrumbLd, itemListLd } from "@/components/seo/json-ld";
 
@@ -33,8 +34,11 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const { books, total } = await searchBooks({ category: slug, page: 1, sort: "popular" });
   const baseTitle = fmt(t.meta.categoryTitle, { name });
   // Description unique par catégorie et par langue : nombre de livres + titres phares
+  const intro = CATEGORY_INTROS[slug]?.[locale];
   const description =
-    page === 1 && locale === "fr" && category.description && category.description.length >= 120
+    page === 1 && intro
+      ? clip(intro.text[0], 160)
+      : page === 1 && locale === "fr" && category.description && category.description.length >= 120
       ? clip(category.description, 160)
       : clip(tpl(seoMessages(locale).categoryDesc, { name, n: total, titles: titleList(books.map((b) => b.title)) }), 160);
   return pageMetadata({
@@ -58,6 +62,18 @@ export default async function CategoryPage({ params, searchParams }: Props) {
 
   const { books, total, totalPages } = await searchBooks({ category: slug, page, sort: "popular" });
   const seo = seoMessages(locale);
+  // Introduction écrite pour la catégorie (page 1, langues où elle existe)
+  const intro = page === 1 ? CATEGORY_INTROS[slug]?.[locale] : undefined;
+  const pickBooks = intro
+    ? await prisma.book.findMany({
+        where: { slug: { in: intro.picks.map((p) => p.slug) }, isPublished: true },
+        select: { slug: true, title: true, shortTitle: true, author: true },
+      })
+    : [];
+  const picks = (intro?.picks ?? []).flatMap((p) => {
+    const book = pickBooks.find((b) => b.slug === p.slug);
+    return book ? [{ ...p, title: book.shortTitle ?? book.title, author: book.author }] : [];
+  });
   // FAQ visible (page 1 seulement) + balisage FAQPage identique au texte affiché
   const faq =
     page === 1 && total > 0
@@ -106,6 +122,27 @@ export default async function CategoryPage({ params, searchParams }: Props) {
             </p>
           </div>
         </div>
+
+        {intro && (
+          <section style={{ maxWidth: 760, marginBottom: 36, lineHeight: 1.65 }}>
+            {intro.text.map((p) => (
+              <p key={p.slice(0, 30)} style={{ marginBottom: 14 }}>{p}</p>
+            ))}
+            {picks.length > 0 && (
+              <>
+                <h2 style={{ fontSize: 22, margin: "22px 0 10px" }}>{locale === "fr" ? "Par où commencer" : "Where to start"}</h2>
+                <ul style={{ paddingInlineStart: 20, listStyle: "disc" }}>
+                  {picks.map((p) => (
+                    <li key={p.slug} style={{ marginBottom: 8 }}>
+                      <Link href={`/livre/${p.slug}`} style={{ fontWeight: 600, textDecoration: "underline" }}>{p.title}</Link>
+                      {` (${p.author})${locale === "fr" ? " : " : ": "}${p.why}`}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </section>
+        )}
 
         {books.length > 0 ? (
           <div className="grid-books">
