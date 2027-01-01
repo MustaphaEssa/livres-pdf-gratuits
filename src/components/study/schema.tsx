@@ -14,6 +14,7 @@ const LABELS = {
   fr: { characters: "Les personnages", timeline: "L'action en un coup d'œil", to: "à", themes: "Les thèmes et les scènes", summary: "Le résumé partie par partie" },
   en: { characters: "The characters", timeline: "The story at a glance", to: "to", themes: "Themes and scenes", summary: "Summary, part by part" },
   pt: { characters: "As personagens", timeline: "A ação num relance", to: "a", themes: "Temas e cenas", summary: "Resumo parte por parte" },
+  es: { characters: "Los personajes", timeline: "La acción de un vistazo", to: "a", themes: "Temas y escenas", summary: "Resumen parte por parte" },
 };
 
 export default function Schema({

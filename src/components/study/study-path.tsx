@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import Link from "@/i18n/navigation";
 import type { StudyPath } from "@/content/study-paths";
-import { buildStudyPlan, toRoman } from "@/lib/study-plan";
+import { buildStudyPlan, pagesToRead, toRoman } from "@/lib/study-plan";
 import { STUDY_STRINGS, type StudyStrings } from "./strings";
 import Schema from "./schema";
 import { useAuth } from "@/components/auth/auth-modal";
@@ -116,22 +116,28 @@ export default function StudyPathView({ path, cover }: { path: StudyPath; cover:
   const days = ready ? (saved.date ? daysUntil(saved.date) : NaN) : DEFAULT_DAYS;
   const valid = days >= 1;
   const plan = useMemo(
-    () => (valid ? buildStudyPlan(path.chapterPages, path.lastPage, days) : null),
+    () => (valid ? buildStudyPlan(path.chapterPages, path.lastPage, days, path.chapterEnds) : null),
     [path, days, valid]
   );
 
   const rows = useMemo(() => {
     if (!plan) return [];
-    const reading = plan.reading.map((d) => ({
-      keys: Array.from({ length: d.last - d.first + 1 }, (_, i) => `c${d.first + i}`),
-      title:
-        d.first === d.last
-          ? `${unit.one} ${unitName(d.first)}`
-          : s.range(unit.many, unitName(d.first), unitName(d.last)),
-      text: s.fromPage(d.fromPage),
-      page: d.fromPage as number | null,
-      tab: null as Tab | null,
-    }));
+    const reading = plan.reading.map((d) => {
+      const units = Array.from({ length: d.last - d.first + 1 }, (_, i) => d.first + i);
+      const ends = path.chapterEnds;
+      return {
+        keys: units.map((u) => `c${u}`),
+        // Chapitres choisis : on les nomme un par un, « de 1 à 7 » ferait lire ceux du milieu
+        title: ends
+          ? units.map(unitName).join("; ")
+          : d.first === d.last
+            ? `${unit.one} ${unitName(d.first)}`
+            : s.range(unit.many, unitName(d.first), unitName(d.last)),
+        text: ends ? s.pages(units.map((u) => `${path.chapterPages[u]}-${ends[u]}`).join(", ")) : s.fromPage(d.fromPage),
+        page: d.fromPage as number | null,
+        tab: null as Tab | null,
+      };
+    });
     const steps = plan.revision === 3 ? (["quiz", "citations", "oral"] as const) : plan.revision === 1 ? (["all"] as const) : [];
     const revision = steps.map((k) => ({
       keys: [`r-${k}`],
@@ -223,7 +229,7 @@ export default function StudyPathView({ path, cover }: { path: StudyPath; cover:
             {!ready
               ? s.dateHint
               : plan
-                ? s.summary(days, readingDays, Math.ceil((path.lastPage - 1) / readingDays), plan.revision)
+                ? s.summary(days, readingDays, Math.ceil(pagesToRead(path.chapterPages, path.lastPage, path.chapterEnds) / readingDays), plan.revision)
                 : s.pickDate}
           </p>
           {ready && !loadingUser && (

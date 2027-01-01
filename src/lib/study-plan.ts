@@ -16,8 +16,29 @@ export interface StudyPlan {
 
 const MAX_READING_DAYS = 14;
 
-/** `days` : nombre de jours avant l'examen (au moins 1). */
-export function buildStudyPlan(chapterPages: number[], lastPage: number, days: number): StudyPlan {
+/** Nombre de pages à lire : tout le texte, ou seulement les chapitres choisis. */
+export function pagesToRead(chapterPages: number[], lastPage: number, chapterEnds?: number[]): number {
+  return chapterEnds ? chapterEnds.reduce((sum, end, i) => sum + end - chapterPages[i] + 1, 0) : lastPage - 1;
+}
+
+/**
+ * `days` : nombre de jours avant l'examen (au moins 1).
+ * `chapterEnds` : chapitres choisis, non contigus ; les journées se règlent alors sur leur seule longueur.
+ */
+export function buildStudyPlan(chapterPages: number[], lastPage: number, days: number, chapterEnds?: number[]): StudyPlan {
+  if (chapterEnds) {
+    let page = 1;
+    const starts = chapterEnds.map((end, i) => {
+      const start = page;
+      page += end - chapterPages[i] + 1;
+      return start;
+    });
+    const plan = buildStudyPlan(starts, page - 1, days);
+    return {
+      ...plan,
+      reading: plan.reading.map((d) => ({ ...d, fromPage: chapterPages[d.first], toPage: chapterEnds[d.last] })),
+    };
+  }
   const revision = days >= 6 ? 3 : days >= 3 ? 1 : 0;
   const chapters = chapterPages.length;
   const count = Math.min(days - revision, MAX_READING_DAYS, chapters);

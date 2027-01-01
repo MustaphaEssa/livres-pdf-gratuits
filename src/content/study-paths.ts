@@ -63,6 +63,10 @@ import { AMOR_DE_PERDICAO } from "./study-path-amor-de-perdicao";
 import { OS_MAIAS } from "./study-path-os-maias";
 import { A_CIDADE_E_AS_SERRAS } from "./study-path-a-cidade-e-as-serras";
 import { A_ILUSTRE_CASA_DE_RAMIRES } from "./study-path-a-ilustre-casa-de-ramires";
+import { LUCES_DE_BOHEMIA } from "./study-path-luces-de-bohemia";
+import { LA_VIDA_ES_SUENO } from "./study-path-la-vida-es-sueno";
+import { LOS_PAZOS_DE_ULLOA } from "./study-path-los-pazos-de-ulloa";
+import { DON_QUIJOTE } from "./study-path-don-quijote";
 import { withAnalysis } from "./study-analyses-fr";
 import { withSchema } from "./study-schemas";
 
@@ -126,7 +130,7 @@ export interface StudyPerson {
 
 export interface StudyPath {
   /** Langue du parcours et de son interface : français si absent */
-  lang?: "en" | "pt";
+  lang?: "en" | "pt" | "es";
   bookSlug: string;
   /** Nom du PDF s'il diffère de l'adresse du livre (contrôle local) */
   pdfFile?: string;
@@ -146,6 +150,8 @@ export interface StudyPath {
   unitNames?: string[];
   /** Page où commence chaque chapitre */
   chapterPages: number[];
+  /** Page où finit chaque unité, quand on ne lit que des chapitres choisis (ou que les noms d'unités se lisent un par un) */
+  chapterEnds?: number[];
   /** Premiers mots de chaque unité quand le texte n'a pas de titres de chapitre (scripts/fill-study-pages.mjs) */
   unitStarts?: string[];
   lastPage: number;
@@ -170,6 +176,10 @@ export interface StudyPath {
 
 const PATHS: Record<string, StudyPath> = {
   "candide": CANDIDE,
+  "don-quijote": DON_QUIJOTE,
+  "la-vida-es-sueno": LA_VIDA_ES_SUENO,
+  "los-pazos-de-ulloa": LOS_PAZOS_DE_ULLOA,
+  "luces-de-bohemia": LUCES_DE_BOHEMIA,
   "the-sign-of-four": THE_SIGN_OF_FOUR,
   "antigone": ANTIGONE,
   "a-christmas-carol": CHRISTMAS_CAROL,

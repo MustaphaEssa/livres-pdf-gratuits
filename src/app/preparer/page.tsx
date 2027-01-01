@@ -22,7 +22,7 @@ import "./study.css";
 // La liste « Afrique de l'Ouest » vaut pour cinq pays (Nigeria, Ghana, Sierra Leone, Gambie, Liberia)
 const COUNTRIES = new Set(STUDY_PROGRAMMES.map((p) => p.country)).size + 4;
 
-/** Langue de la page : anglais et portugais traduits, français pour toutes les autres. */
+/** Langue de la page : anglais, portugais et espagnol traduits, français pour toutes les autres. */
 const pageLocale = (locale: string): ProgrammesLocale => (isProgrammesLocale(locale) ? locale : "fr");
 
 export async function generateMetadata() {

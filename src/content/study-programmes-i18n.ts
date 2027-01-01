@@ -1,10 +1,12 @@
-// Textes anglais et portugais de la page /preparer (le français est dans study-programmes.ts).
+// Textes anglais et portugais de la page /preparer (le français est dans study-programmes.ts,
+// l'espagnol dans study-programmes-es.ts).
 // Toute nouvelle liste ou note doit être ajoutée ici : scripts/check-programmes-i18n.mjs
 // signale les oublis.
 import { STUDY_PROGRAMMES, type StudyProgramme } from "./study-programmes";
+import { NOTES_ES, TEXTS_ES } from "./study-programmes-es";
 
 /** Langues dans lesquelles la page existe vraiment (indexées, avec hreflang). */
-export const PROGRAMMES_LOCALES = ["fr", "en", "pt"] as const;
+export const PROGRAMMES_LOCALES = ["fr", "en", "pt", "es"] as const;
 export type ProgrammesLocale = (typeof PROGRAMMES_LOCALES)[number];
 type Translated = Exclude<ProgrammesLocale, "fr">;
 
@@ -89,12 +91,32 @@ export const PROGRAMMES_UI: Record<ProgrammesLocale, Ui> = {
     outroLink: "Escreva-nos",
     sep: ": ",
   },
+  es: {
+    metaTitle: (n) => `Preparar el examen de literatura: lecturas de ${n} países`,
+    metaDescription: (n) =>
+      `Las lecturas de literatura en ${n} países, de España a Brasil, con la fuente de cada lista, recorridos de estudio gratuitos y libros de dominio público para leer en línea.`,
+    crumb: "Preparar el examen",
+    eyebrow: "Estudio gratuito, sin registro",
+    h1: "Preparo mi examen de literatura",
+    lead: "Elige tu país y tu nivel, y después la obra del programa. Para cada libro de dominio público, el recorrido te ayuda a leer el texto completo a tu ritmo, comprueba si lo has entendido y te entrena para el examen. Cada respuesta del test y cada cita remiten a la página exacta del libro, que puedes leer aquí gratis.",
+    count: (n) => `${n} recorridos completos en línea y otros en preparación.`,
+    toc: "Programas",
+    source: "Fuente de la lista:",
+    study: "Estudiar este libro",
+    read: "Leer el libro",
+    soon: "Recorrido próximamente",
+    protectedWork: "Obra protegida: léela en tu edición",
+    outro: "Las listas de obras cambian de un año a otro: confirma siempre la de tu centro. ¿Falta una obra o ha cambiado una lista?",
+    outroLink: "Escríbenos",
+    sep: ": ",
+  },
 };
 
 /** Langue du parcours ou du livre, quand elle diffère de celle de la page. */
 export const IN_LANGUAGE: Record<Translated, Record<string, string>> = {
   en: { fr: "in French", pt: "in Portuguese", de: "in German", it: "in Italian", es: "in Spanish" },
   pt: { fr: "em francês", en: "em inglês", de: "em alemão", it: "em italiano", es: "em espanhol" },
+  es: { fr: "en francés", en: "en inglés", pt: "en portugués", de: "en alemán", it: "en italiano" },
 };
 
 /** Listes montrées en premier : celles des pays où l'on parle la langue de la page. */
@@ -109,9 +131,10 @@ const FIRST: Record<Translated, string[]> = {
     "ecosse-english-2026",
   ],
   pt: ["portugal-10-ano", "portugal-11-ano", "bresil-fuvest"],
+  es: ["espagne-pau-catalogne-2026", "espagne-bachibac-2027"],
 };
 
-interface ProgrammeText {
+export interface ProgrammeText {
   country: string;
   title: string;
   level: string;
@@ -487,6 +510,7 @@ const TEXTS: Record<Translated, Record<string, ProgrammeText>> = {
       sourceLabel: "guia oficial do exame, CKE (PDF, em polaco)",
     },
   },
+  es: TEXTS_ES,
 };
 
 /** Notes affichées sous les titres : [anglais, portugais]. */
@@ -592,7 +616,7 @@ const NOTES: Record<string, [string, string]> = {
 export function localizedProgrammes(locale: ProgrammesLocale): StudyProgramme[] {
   if (locale === "fr") return STUDY_PROGRAMMES;
   const rank = (id: string) => (FIRST[locale].includes(id) ? FIRST[locale].indexOf(id) : FIRST[locale].length);
-  const col = locale === "en" ? 0 : 1;
+  const noteText = (note: string) => (locale === "es" ? NOTES_ES[note] : NOTES[note]?.[locale === "en" ? 0 : 1]) ?? note;
   return STUDY_PROGRAMMES.map((p) => {
     const text = TEXTS[locale][p.id];
     if (!text) return p; // oubli : texte français plutôt qu'une page cassée (voir check-programmes-i18n)
@@ -601,7 +625,7 @@ export function localizedProgrammes(locale: ProgrammesLocale): StudyProgramme[] 
       ...p,
       ...rest,
       source: p.source && { ...p.source, label: sourceLabel ?? p.source.label },
-      works: p.works.map((w) => ({ ...w, note: w.note && (NOTES[w.note]?.[col] ?? w.note) })),
+      works: p.works.map((w) => ({ ...w, note: w.note && noteText(w.note) })),
     };
   }).sort((a, b) => rank(a.id) - rank(b.id));
 }
@@ -610,12 +634,12 @@ export function localizedProgrammes(locale: ProgrammesLocale): StudyProgramme[] 
 export function missingTranslations(): string[] {
   const missing: string[] = [];
   for (const p of STUDY_PROGRAMMES) {
-    for (const l of ["en", "pt"] as const) {
+    for (const l of ["en", "pt", "es"] as const) {
       const text = TEXTS[l][p.id];
       if (!text) missing.push(`${l} : programme ${p.id}`);
       else if (p.source && !text.sourceLabel) missing.push(`${l} : source de ${p.id}`);
     }
-    for (const w of p.works) if (w.note && !NOTES[w.note]) missing.push(`note « ${w.note} »`);
+    for (const w of p.works) if (w.note && !(NOTES[w.note] && NOTES_ES[w.note])) missing.push(`note « ${w.note} »`);
   }
   return missing;
 }

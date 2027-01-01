@@ -21,6 +21,11 @@ const OTHER_LANGS = {
     text: (t: string) => `Plano de leitura, quiz com a página, citações verificadas e treino oral sobre «${t}».`,
     button: (t: string) => `Preparar «${t}» para o exame`,
   },
+  es: {
+    title: "Preparar el examen",
+    text: (t: string) => `Plan de lectura, test con la página, citas comprobadas y práctica de preguntas sobre «${t}».`,
+    button: (t: string) => `Preparar «${t}» para el examen`,
+  },
 };
 
 /** Fiches non françaises : lien vers le parcours dans la langue de la page, s'il existe. */
