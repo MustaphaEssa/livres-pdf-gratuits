@@ -1039,3 +1039,60 @@
     .book-action-bar { transition: none; }
   }
 }
+
+/* Accueil : « Au programme » */
+.ma {
+  .ap { position: relative; overflow: hidden; margin-top: 96px; background: var(--accent); color: #e7eaf2; }
+  .ap .pattern-bg { color: var(--brand-orange); opacity: .07; }
+  .ap-inner { position: relative; padding-top: 80px; padding-bottom: 72px; }
+  .ap-head { max-width: 680px; margin-bottom: 32px; }
+  .ap-head .eyebrow { color: var(--brand-orange); }
+  .ap-head h2 { color: #fff; font-size: clamp(30px, 3.4vw, 42px); line-height: 1.08; letter-spacing: -.022em; }
+  .ap-head p { margin-top: 14px; font-size: 17px; line-height: 1.6; color: #c3c9d8; }
+  .ap-filters { display: flex; flex-direction: column; gap: 14px; }
+  .ap-countries { display: flex; flex-wrap: wrap; gap: 8px; }
+  .ap-countries .chip { flex: none; background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.16); color: #e7eaf2; }
+  .ap-countries .chip:hover { border-color: var(--brand-orange); }
+  .ap-countries .chip[aria-pressed='true'] { background: var(--brand-orange); border-color: var(--brand-orange); color: var(--accent); font-weight: 600; }
+  .ap-stages { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+  .ap-stages button { min-height: 40px; padding: 0; border: 0; border-bottom: 2px solid transparent; background: none; font: 500 14px var(--font-sans); color: #aab2c6; cursor: pointer; }
+  .ap-stages button:hover { color: #fff; }
+  .ap-stages button[aria-pressed='true'] { color: #fff; border-bottom-color: var(--brand-orange); }
+  .ap-context { margin: 24px 0 28px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,.14); }
+  .ap-list-name { font-family: var(--ma-serif); font-size: 18px; color: #fff; }
+  .ap-source { margin-top: 4px; font-size: 13px; color: #aab2c6; }
+  .ap-source a { color: inherit; text-underline-offset: 3px; overflow-wrap: anywhere; }
+  .ap-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 20px; margin: 0; padding: 0; list-style: none; }
+  .ap-grid > li { display: grid; }
+  .ap-grid > li[hidden] { display: none; }
+  .ap-card { display: flex; flex-direction: column; min-width: 0; padding: 14px 14px 16px; border-radius: 16px; background: var(--ivory); color: var(--ink); }
+  .ap-cover { display: block; margin-bottom: 14px; }
+  .ap-cover:hover .cover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+  .ap-card h3 { font-family: var(--ma-serif); font-size: 18px; line-height: 1.22; }
+  .ap-card h3 a { color: inherit; text-decoration: none; }
+  .ap-card h3 a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .ap-author { margin-top: 4px; font-size: 14px; color: var(--muted); }
+  .ap-note { margin-top: 8px; font-size: 12.5px; line-height: 1.45; color: var(--terra); }
+  .ap-actions { display: flex; flex-direction: column; gap: 4px; margin-top: auto; padding-top: 14px; }
+  .ap-actions .btn { min-height: 44px; }
+  .ap-soon { display: flex; align-items: center; justify-content: center; min-height: 44px; font-size: 13px; color: var(--muted); }
+  .ap-read { display: flex; align-items: center; justify-content: center; min-height: 40px; font-size: 14px; font-weight: 600; color: var(--accent); }
+  .ap-more { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 32px; font-size: 14px; color: #aab2c6; }
+  .ap-more .btn-outline { color: #fff; border-color: rgba(255,255,255,.4); }
+  .ap-more .btn-outline:hover { background: #fff; color: var(--accent); border-color: #fff; }
+  .ap button:focus-visible, .ap a:focus-visible { outline: 2px solid var(--brand-orange); outline-offset: 2px; }
+
+  /* Tablette et mobile : une rangée à faire glisser, au lieu d'une longue colonne */
+  @media (max-width: 1000px) {
+    .ap-grid { display: flex; overflow-x: auto; gap: 14px; margin: 0 -20px; padding: 2px 20px 12px; scroll-snap-type: x mandatory; scroll-padding-inline: 20px; scrollbar-width: none; }
+    .ap-grid > li { flex: 0 0 230px; scroll-snap-align: start; }
+  }
+  @media (max-width: 600px) {
+    .ap { margin-top: 64px; }
+    .ap-inner { padding-top: 56px; padding-bottom: 48px; }
+    .ap-countries { flex-wrap: nowrap; overflow-x: auto; margin: -3px -20px; padding: 3px 20px; scrollbar-width: none; }
+    .ap-grid > li { flex-basis: 68%; }
+    .ap-more .btn { width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) { .ap-cover:hover .cover { transform: none; } }
+}

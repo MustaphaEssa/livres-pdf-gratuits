@@ -7,6 +7,8 @@ export interface ExplorerWork {
   stages: StudyProgramme["stage"][];
   title: string;
   author: string;
+  /** Genre ou thème indiqué par le programme */
+  note?: string;
   href: string;
   /** Parcours complet, sinon seule la lecture est proposée */
   ready: boolean;
@@ -32,6 +34,7 @@ export async function getExplorerWorks(): Promise<ExplorerWork[]> {
         stages: [programme.stage],
         title: work.title,
         author: work.author,
+        note: work.note,
         bookSlug,
         ready: Boolean(path),
         href: path ? `${path.lang ? `/${path.lang}` : ""}/preparer/${work.path}` : `/livre/${bookSlug}`,
