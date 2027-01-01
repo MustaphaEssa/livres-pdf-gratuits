@@ -235,14 +235,7 @@ Pour ouvrir les yeux de son mari, Elmire le cache sous une table et laisse parle
 
 Ce PDF est le fac-similé d'une édition scolaire américaine : le texte de la pièce est en français, mais l'introduction et les notes, à partir de la page 163, sont en anglais. Il est donc pratique pour les étudiants anglophones. Un parcours de lecture en français est proposé sur le site.`,
   },
-  {
-    slug: "fables-de-la-fontaine",
-    text: `Une cigale a chanté tout l'été, une fourmi refuse de prêter (page 16). On croit connaître ces fables parce qu'on les a récitées à l'école. Relues adulte, elles surprennent : La Fontaine ne dit pas toujours qui a raison, et la morale est parfois bien plus dure que le récit.
-
-Ce recueil réunit les douze livres. Les premiers, parus en 1668, sont les plus connus. À partir du livre VII, publié dix ans plus tard, le ton devient plus politique et plus mélancolique : lisez Les Animaux malades de la peste (page 76), La Laitière et le Pot au lait (page 81) ou Les Deux Pigeons (page 105).
-
-Le mieux est d'en lire deux ou trois à la fois, à voix haute, car le rythme des vers change pour suivre l'action. Le PDF compte 160 pages et reprend une édition Garnier de 1868. Cherchez un titre ou un animal avec la fonction de recherche : elle marche bien sur ce fichier.`,
-  },
+  // fables-de-la-fontaine : même PDF que fables-de-la-fontaine-2, déjà présentée ; une seule des deux.
   {
     slug: "contes-de-la-becasse",
     text: `Chaque automne, le vieux baron des Ravots invite ses amis à la chasse. Au dîner, le hasard désigne celui qui mangera toutes les têtes de bécasses ; en échange, il doit raconter une histoire. Ce petit rituel ouvre le recueil et donne leur ton aux seize contes qui suivent.
