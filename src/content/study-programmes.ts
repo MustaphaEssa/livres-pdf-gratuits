@@ -102,7 +102,7 @@ export const STUDY_PROGRAMMES: StudyProgramme[] = [
       "Au collège marocain, il n'y a pas de liste unique de livres : le français s'étudie surtout à partir des manuels. Ces textes libres de droits correspondent aux genres abordés (théâtre, nouvelle) et préparent au lycée.",
     works: [
       { title: "L'Avare", author: "Molière", path: "l-avare", note: "Théâtre" },
-      { title: "Le Médecin malgré lui", author: "Molière", bookSlug: "le-medecin-malgre-lui", note: "Théâtre" },
+      { title: "Le Médecin malgré lui", author: "Molière", path: "le-medecin-malgre-lui", note: "Théâtre" },
       { title: "Fables", author: "Jean de La Fontaine", path: "fables-de-la-fontaine", note: "Récit et morale" },
       { title: "Le Horla", author: "Guy de Maupassant", path: "le-horla", note: "Nouvelle fantastique" },
       { title: "Le Bourgeois gentilhomme", author: "Molière", path: "le-bourgeois-gentilhomme", note: "Théâtre" },
@@ -189,7 +189,7 @@ export const STUDY_PROGRAMMES: StudyProgramme[] = [
       { title: "A Christmas Carol", author: "Charles Dickens", path: "a-christmas-carol" },
       { title: "The Strange Case of Dr Jekyll and Mr Hyde", author: "Robert Louis Stevenson", path: "jekyll-and-hyde" },
       { title: "Great Expectations", author: "Charles Dickens" },
-      { title: "Jane Eyre", author: "Charlotte Brontë" },
+      { title: "Jane Eyre", author: "Charlotte Brontë", path: "jane-eyre" },
       { title: "Frankenstein", author: "Mary Shelley" },
       { title: "Pride and Prejudice", author: "Jane Austen" },
       { title: "The Sign of Four", author: "Arthur Conan Doyle" },
