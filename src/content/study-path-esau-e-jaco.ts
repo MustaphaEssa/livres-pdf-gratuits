@@ -1,4 +1,4 @@
-// Machado de Assis, « Esaú e Jacó » (1904). Les pages sont celles du PDF du site (137 pages).
+// Machado de Assis, « Esaú e Jacó » (1904). Les pages sont celles du PDF du site (138 pages).
 import type { StudyPath } from "./study-paths";
 
 export const ESAU_E_JACO: StudyPath = {
@@ -63,12 +63,12 @@ export const ESAU_E_JACO: StudyPath = {
     {
       title: "Promessas quebradas",
       from: 107,
-      to: 120,
-      summary: "Sobre a cova, os irmãos juram paz; a rivalidade volta depressa. Formados, são eleitos deputados por partidos contrários. Antes de morrer, a mãe pede que sejam amigos, e eles juram. Atenção: o PDF do site acaba aqui, no capítulo CXX. No último capítulo (CXXI), que falta nesta edição, os irmãos se unem por um tempo e tornam a detestar-se; Aires diz que são os mesmos.",
+      to: 121,
+      summary: "Sobre a cova, os irmãos juram paz; a rivalidade volta depressa. Formados, são eleitos deputados por partidos contrários. Antes de morrer, a mãe pede que sejam amigos, e eles juram. No último capítulo (CXXI), os irmãos se unem por um tempo e tornam a detestar-se; Aires diz que são os mesmos.",
       points: [
         "As duas reconciliações nascem de uma morte.",
         "Pedro e Paulo trocam de posição diante da República, mas não de relação.",
-        "Leia o capítulo CXXI em outra edição.",
+        "O capítulo CXXI responde ao título do anterior: depois do «Penúltimo» vem o «Último».",
       ],
     },
   ],
@@ -293,7 +293,7 @@ export const ESAU_E_JACO: StudyPath = {
         paragraphs: [
           "Machado de Assis publicou o romance em 1904. A história vai de 1871 aos primeiros anos da República.",
           "O livro cruza fatos reais: a Abolição em 1888, o baile da ilha Fiscal e a República em 1889, a especulação do encilhamento, o estado de sítio.",
-          "O PDF do site mantém a ortografia antiga e acaba no capítulo CXX; o capítulo CXXI, o último, falta.",
+          "O PDF do site mantém a ortografia antiga, exceto no capítulo CXXI, o último, acrescentado a partir do Wikisource com ortografia atualizada.",
         ],
       },
       {

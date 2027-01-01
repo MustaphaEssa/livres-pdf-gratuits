@@ -85,6 +85,10 @@ const BOOKS = {
   "la-princesse-de-babylone": { pageCount: 152 },
   "les-quatre-evangiles-fecondite": { pageCount: 770 },
 
+  // Dernier chapitre (CXXI) ajouté depuis le Wikisource en portugais
+  "esau-e-jacob": { title: "Esaú e Jacob", pdf: "esau-e-jacob-completo", epub: true, pageCount: 138 },
+  // Page de titre de l'édition de 1759 (Wikimedia Commons, domaine public)
+  "candide-ou-l-optimisme-voltaire": { coverImage: "/uploads/covers/candide-1759.jpg" },
   // Le PDF ne contient pas Marion de Lorme
   "hernani-marion-de-lorme": { title: "Hernani", shortTitle: null },
   // Édition Hetzel / May sans date (œuvre posthume, 1886) : « 1800 » était faux
