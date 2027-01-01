@@ -89,7 +89,9 @@ export function pageDescription(locale: Locale, book: StoredDescription): string
   const translated = book.slug && BOOK_TRANSLATIONS[book.slug]?.[locale];
   if (translated) return translated;
   const text = book.description;
-  return isUsefulDescription(text) && descriptionLanguage(text, book) === locale ? text : null;
+  // Nos textes peuvent citer leur source (« Internet Archive ») sans être des notes techniques
+  const useful = book.descriptionSource?.startsWith("editorial") ? Boolean(text?.trim()) : isUsefulDescription(text);
+  return text && useful && descriptionLanguage(text, book) === locale ? text : null;
 }
 
 /** Coupe proprement un texte à ~max caractères (meta description). */
