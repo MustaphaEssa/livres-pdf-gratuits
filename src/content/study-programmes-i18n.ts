@@ -1,12 +1,14 @@
 // Textes anglais et portugais de la page /preparer (le français est dans study-programmes.ts,
-// l'espagnol dans study-programmes-es.ts).
+// l'espagnol, l'italien et l'allemand dans study-programmes-es.ts, -it.ts et -de.ts).
 // Toute nouvelle liste ou note doit être ajoutée ici : scripts/check-programmes-i18n.mjs
 // signale les oublis.
 import { STUDY_PROGRAMMES, type StudyProgramme } from "./study-programmes";
+import { NOTES_DE, TEXTS_DE } from "./study-programmes-de";
 import { NOTES_ES, TEXTS_ES } from "./study-programmes-es";
+import { NOTES_IT, TEXTS_IT } from "./study-programmes-it";
 
 /** Langues dans lesquelles la page existe vraiment (indexées, avec hreflang). */
-export const PROGRAMMES_LOCALES = ["fr", "en", "pt", "es"] as const;
+export const PROGRAMMES_LOCALES = ["fr", "en", "pt", "es", "it", "de"] as const;
 export type ProgrammesLocale = (typeof PROGRAMMES_LOCALES)[number];
 type Translated = Exclude<ProgrammesLocale, "fr">;
 
@@ -110,6 +112,44 @@ export const PROGRAMMES_UI: Record<ProgrammesLocale, Ui> = {
     outroLink: "Escríbenos",
     sep: ": ",
   },
+  it: {
+    metaTitle: (n) => `Preparare l'esame di letteratura: opere in ${n} paesi`,
+    metaDescription: (n) =>
+      `Le opere da studiare in ${n} paesi, dall'Italia a Malta, con la fonte di ogni lista, percorsi di studio gratuiti e libri di pubblico dominio da leggere online.`,
+    crumb: "Preparare l'esame",
+    eyebrow: "Studio gratuito, senza registrazione",
+    h1: "Preparo il mio esame di letteratura",
+    lead: "Scegli il tuo paese e il tuo livello, poi l'opera in programma. Per ogni libro di pubblico dominio, il percorso ti aiuta a leggere il testo completo al tuo ritmo, controlla se lo hai capito e ti allena per l'esame. Ogni risposta del quiz e ogni citazione rimandano alla pagina esatta del libro, che puoi leggere qui gratis.",
+    count: (n) => `${n} percorsi completi online, altri in preparazione.`,
+    toc: "Programmi",
+    source: "Fonte della lista:",
+    study: "Studiare questo libro",
+    read: "Leggere il libro",
+    soon: "Percorso in arrivo",
+    protectedWork: "Opera protetta: leggila nella tua edizione",
+    outro: "Le liste delle opere cambiano da un anno all'altro: controlla sempre quella della tua scuola. Manca un'opera o una lista è cambiata?",
+    outroLink: "Scrivici",
+    sep: ": ",
+  },
+  de: {
+    metaTitle: (n) => `Literaturprüfung und Abitur: Lektüren aus ${n} Ländern`,
+    metaDescription: (n) =>
+      `Lektüren aus ${n} Ländern, vom deutschen Abitur bis zum französischen Bac, mit der Quelle jeder Liste, kostenlosen Lernwegen und gemeinfreien Büchern zum Online-Lesen.`,
+    crumb: "Für die Prüfung lernen",
+    eyebrow: "Kostenlos lernen, ohne Anmeldung",
+    h1: "Ich lerne für meine Literaturprüfung",
+    lead: "Wähle dein Land und deine Stufe, dann das Werk auf deiner Liste. Zu jedem gemeinfreien Buch hilft dir der Lernweg, den ganzen Text in deinem Tempo zu lesen, prüft, ob du ihn verstanden hast, und übt mit dir für die Prüfung. Jede Antwort im Quiz und jedes Zitat führt zur genauen Seite des Buches, das du hier kostenlos lesen kannst.",
+    count: (n) => `${n} vollständige Lernwege online, weitere in Vorbereitung.`,
+    toc: "Lektürelisten",
+    source: "Quelle der Liste:",
+    study: "Für dieses Buch lernen",
+    read: "Buch lesen",
+    soon: "Lernweg folgt bald",
+    protectedWork: "Noch geschützt: Lies das Werk in deiner Ausgabe",
+    outro: "Lektürelisten ändern sich von Jahr zu Jahr: Prüfe immer die Liste deiner Schule. Fehlt ein Werk oder hat sich eine Liste geändert?",
+    outroLink: "Schreib uns",
+    sep: ": ",
+  },
 };
 
 /** Langue du parcours ou du livre, quand elle diffère de celle de la page. */
@@ -117,6 +157,8 @@ export const IN_LANGUAGE: Record<Translated, Record<string, string>> = {
   en: { fr: "in French", pt: "in Portuguese", de: "in German", it: "in Italian", es: "in Spanish" },
   pt: { fr: "em francês", en: "em inglês", de: "em alemão", it: "em italiano", es: "em espanhol" },
   es: { fr: "en francés", en: "en inglés", pt: "en portugués", de: "en alemán", it: "en italiano" },
+  it: { fr: "in francese", en: "in inglese", pt: "in portoghese", de: "in tedesco", es: "in spagnolo" },
+  de: { fr: "auf Französisch", en: "auf Englisch", pt: "auf Portugiesisch", it: "auf Italienisch", es: "auf Spanisch" },
 };
 
 /** Listes montrées en premier : celles des pays où l'on parle la langue de la page. */
@@ -132,6 +174,8 @@ const FIRST: Record<Translated, string[]> = {
   ],
   pt: ["portugal-10-ano", "portugal-11-ano", "bresil-fuvest"],
   es: ["espagne-pau-catalogne-2026", "espagne-bachibac-2027"],
+  it: ["italie-licei", "malte-am-italien-2027"],
+  de: ["abitur-allemagne"],
 };
 
 export interface ProgrammeText {
@@ -511,6 +555,8 @@ const TEXTS: Record<Translated, Record<string, ProgrammeText>> = {
     },
   },
   es: TEXTS_ES,
+  it: TEXTS_IT,
+  de: TEXTS_DE,
 };
 
 /** Notes affichées sous les titres : [anglais, portugais]. */
@@ -612,11 +658,13 @@ const NOTES: Record<string, [string, string]> = {
   ],
 };
 
+const NOTES_BY_LOCALE = { es: NOTES_ES, it: NOTES_IT, de: NOTES_DE };
+
 /** Programmes dans la langue de la page, ceux des pays de cette langue d'abord. */
 export function localizedProgrammes(locale: ProgrammesLocale): StudyProgramme[] {
   if (locale === "fr") return STUDY_PROGRAMMES;
   const rank = (id: string) => (FIRST[locale].includes(id) ? FIRST[locale].indexOf(id) : FIRST[locale].length);
-  const noteText = (note: string) => (locale === "es" ? NOTES_ES[note] : NOTES[note]?.[locale === "en" ? 0 : 1]) ?? note;
+  const noteText = (note: string) => (locale === "en" || locale === "pt" ? NOTES[note]?.[locale === "en" ? 0 : 1] : NOTES_BY_LOCALE[locale][note]) ?? note;
   return STUDY_PROGRAMMES.map((p) => {
     const text = TEXTS[locale][p.id];
     if (!text) return p; // oubli : texte français plutôt qu'une page cassée (voir check-programmes-i18n)
@@ -634,12 +682,12 @@ export function localizedProgrammes(locale: ProgrammesLocale): StudyProgramme[] 
 export function missingTranslations(): string[] {
   const missing: string[] = [];
   for (const p of STUDY_PROGRAMMES) {
-    for (const l of ["en", "pt", "es"] as const) {
+    for (const l of ["en", "pt", "es", "it", "de"] as const) {
       const text = TEXTS[l][p.id];
       if (!text) missing.push(`${l} : programme ${p.id}`);
       else if (p.source && !text.sourceLabel) missing.push(`${l} : source de ${p.id}`);
     }
-    for (const w of p.works) if (w.note && !(NOTES[w.note] && NOTES_ES[w.note])) missing.push(`note « ${w.note} »`);
+    for (const w of p.works) if (w.note && !(NOTES[w.note] && Object.values(NOTES_BY_LOCALE).every((n) => n[w.note!]))) missing.push(`note « ${w.note} »`);
   }
   return missing;
 }

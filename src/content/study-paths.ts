@@ -67,6 +67,10 @@ import { LUCES_DE_BOHEMIA } from "./study-path-luces-de-bohemia";
 import { LA_VIDA_ES_SUENO } from "./study-path-la-vida-es-sueno";
 import { LOS_PAZOS_DE_ULLOA } from "./study-path-los-pazos-de-ulloa";
 import { DON_QUIJOTE } from "./study-path-don-quijote";
+import { DER_ZERBROCHNE_KRUG } from "./study-path-der-zerbrochne-krug";
+import { DIVINA_COMMEDIA_INFERNO } from "./study-path-divina-commedia-inferno";
+import { I_PROMESSI_SPOSI } from "./study-path-i-promessi-sposi";
+import { CANTI_LEOPARDI } from "./study-path-canti-leopardi";
 import { withAnalysis } from "./study-analyses-fr";
 import { withSchema } from "./study-schemas";
 
@@ -130,7 +134,7 @@ export interface StudyPerson {
 
 export interface StudyPath {
   /** Langue du parcours et de son interface : français si absent */
-  lang?: "en" | "pt" | "es";
+  lang?: "en" | "pt" | "es" | "it" | "de";
   bookSlug: string;
   /** Nom du PDF s'il diffère de l'adresse du livre (contrôle local) */
   pdfFile?: string;
@@ -180,6 +184,10 @@ const PATHS: Record<string, StudyPath> = {
   "la-vida-es-sueno": LA_VIDA_ES_SUENO,
   "los-pazos-de-ulloa": LOS_PAZOS_DE_ULLOA,
   "luces-de-bohemia": LUCES_DE_BOHEMIA,
+  "der-zerbrochne-krug": DER_ZERBROCHNE_KRUG,
+  "divina-commedia-inferno": DIVINA_COMMEDIA_INFERNO,
+  "i-promessi-sposi": I_PROMESSI_SPOSI,
+  "canti-leopardi": CANTI_LEOPARDI,
   "the-sign-of-four": THE_SIGN_OF_FOUR,
   "antigone": ANTIGONE,
   "a-christmas-carol": CHRISTMAS_CAROL,

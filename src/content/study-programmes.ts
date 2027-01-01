@@ -285,7 +285,7 @@ export const STUDY_PROGRAMMES: StudyProgramme[] = [
       url: "https://deutschabitur.bayern.de/fileadmin/user_upload/deutschabitur/KMS_Laendergemeinsame_Lektueren_2026-2028.pdf",
     },
     works: [
-      { title: "Der zerbrochne Krug", author: "Heinrich von Kleist", bookSlug: "der-zerbrochne-krug-heinrich-von-kleist", note: "Comédie" },
+      { title: "Der zerbrochne Krug", author: "Heinrich von Kleist", bookSlug: "der-zerbrochne-krug-heinrich-von-kleist", path: "der-zerbrochne-krug", note: "Comédie" },
       { title: "Heimsuchung", author: "Jenny Erpenbeck", protectedWork: true },
     ],
   },
@@ -303,8 +303,8 @@ export const STUDY_PROGRAMMES: StudyProgramme[] = [
       url: "https://it.wikisource.org/wiki/D.M._7_ottobre_2010,_n._211/Liceo_Classico",
     },
     works: [
-      { title: "I promessi sposi", author: "Alessandro Manzoni", bookSlug: "i-promessi-sposi-alessandro-manzoni", note: "Roman" },
-      { title: "La Divina Commedia", author: "Dante Alighieri", bookSlug: "la-divina-commedia-di-dante-dante-alighieri", note: "Poésie" },
+      { title: "I promessi sposi", author: "Alessandro Manzoni", bookSlug: "i-promessi-sposi-alessandro-manzoni", path: "i-promessi-sposi", note: "Roman" },
+      { title: "La Divina Commedia", author: "Dante Alighieri", bookSlug: "la-divina-commedia-di-dante-dante-alighieri", path: "divina-commedia-inferno", note: "Poésie" },
     ],
   },
   {
@@ -360,9 +360,9 @@ export const STUDY_PROGRAMMES: StudyProgramme[] = [
       url: "https://www.um.edu.mt/media/um/docs/directorates/matsec/syllabi/2027/am/Syllabus-AM20Italian2027.pdf",
     },
     works: [
-      { title: "La Divina Commedia : Inferno", author: "Dante Alighieri", bookSlug: "la-divina-commedia-di-dante-dante-alighieri", note: "Chants I, III, V, XXVI et XXXIII, en partie" },
-      { title: "I Canti", author: "Giacomo Leopardi", bookSlug: "i-canti-giacomo-leopardi", note: "L'infinito, A Silvia, Il sabato del villaggio" },
-      { title: "I promessi sposi", author: "Alessandro Manzoni", bookSlug: "i-promessi-sposi-alessandro-manzoni", note: "Extraits des chapitres I, VIII et XXI" },
+      { title: "La Divina Commedia : Inferno", author: "Dante Alighieri", bookSlug: "la-divina-commedia-di-dante-dante-alighieri", path: "divina-commedia-inferno", note: "Chants I, III, V, XXVI et XXXIII, en partie" },
+      { title: "I Canti", author: "Giacomo Leopardi", bookSlug: "i-canti-giacomo-leopardi", path: "canti-leopardi", note: "L'infinito, A Silvia, Il sabato del villaggio" },
+      { title: "I promessi sposi", author: "Alessandro Manzoni", bookSlug: "i-promessi-sposi-alessandro-manzoni", path: "i-promessi-sposi", note: "Extraits des chapitres I, VIII et XXI" },
     ],
   },
   {

@@ -181,7 +181,7 @@ export default function StudyPathView({ path, cover }: { path: StudyPath; cover:
   };
 
   const readHref = (page: number) => `/livre/${path.bookSlug}/lire#page=${page}`;
-  const pageLink = (page: number, label = `page ${page}`) => (
+  const pageLink = (page: number, label = s.page(page)) => (
     <Link href={readHref(page)} target="_blank" rel="nofollow" prefetch={false} className="study-link">
       {label}
     </Link>
@@ -333,7 +333,7 @@ export default function StudyPathView({ path, cover }: { path: StudyPath; cover:
                         ? p.units.map((u) => (path.unitNames ? unitName(u - 1) : `${unit.one} ${unitName(u - 1)}`)).join(", ")
                         : p.from === p.to
                           ? `${unit.one} ${unitName(p.from! - 1)}`
-                          : s.range(unit.many.toLowerCase(), unitName(p.from! - 1), unitName(p.to! - 1))}
+                          : s.range((path.lang === "de" ? unit.many : unit.many.toLowerCase()), unitName(p.from! - 1), unitName(p.to! - 1))}
                     </span>
                   </summary>
                   <p>{p.summary}</p>

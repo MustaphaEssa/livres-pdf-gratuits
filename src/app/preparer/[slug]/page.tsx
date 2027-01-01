@@ -49,11 +49,11 @@ export default async function StudyPage({ params }: Props) {
   // Un parcours anglais n'existe que sous /en : ailleurs, on y renvoie
   if (path.lang && locale !== path.lang) redirect(localizePath(path.lang, `/preparer/${slug}`));
   const en = lang === "en";
-  const crumb = { fr: "Préparer l'examen", en: "Exam revision", pt: "Preparar o exame", es: "Preparar el examen" }[lang];
+  const crumb = { fr: "Préparer l'examen", en: "Exam revision", pt: "Preparar o exame", es: "Preparar el examen", it: "Preparare l'esame", de: "Für die Prüfung lernen" }[lang];
   const { title, author, coverImage, language } = book;
   const cover = { slug: book.slug, title: path.lang ? path.title : title, author, coverImage, language };
   const url = localizePath(lang, `/preparer/${slug}`);
-  const checked = new Intl.DateTimeFormat({ fr: "fr-FR", en: "en-GB", pt: "pt-PT", es: "es-ES" }[lang], { dateStyle: "long", timeZone: "UTC" }).format(new Date(path.checked));
+  const checked = new Intl.DateTimeFormat({ fr: "fr-FR", en: "en-GB", pt: "pt-PT", es: "es-ES", it: "it-IT", de: "de-DE" }[lang], { dateStyle: "long", timeZone: "UTC" }).format(new Date(path.checked));
 
   return (
     <DesignShell>
@@ -107,6 +107,18 @@ export default async function StudyPage({ params }: Props) {
             {path.source && <>Programa: <a href={path.source.url}>{path.source.label}</a>. </>}Citas y páginas comprobadas en el PDF de este
             sitio el {checked}. En un trabajo, cita la edición que pida tu profesor. Tu progreso se queda en este dispositivo. ¿Has visto un
             error? <Link href={`/contact?sujet=${encodeURIComponent(`Reclamación, recorrido: ${path.title}`)}`}>Avísanos o envía una reclamación</Link>.
+          </p>
+        ) : lang === "it" ? (
+          <p className="study-source">
+            {path.source && <>Programma: <a href={path.source.url}>{path.source.label}</a>. </>}Citazioni e pagine verificate nel PDF di questo
+            sito il {checked}. In un compito, cita l&apos;edizione richiesta dal tuo insegnante. I tuoi progressi restano su questo dispositivo. Hai
+            trovato un errore? <Link href={`/contact?sujet=${encodeURIComponent(`Reclamo, percorso: ${path.title}`)}`}>Segnalalo o invia un reclamo</Link>.
+          </p>
+        ) : lang === "de" ? (
+          <p className="study-source">
+            {path.source && <>Lektüreliste: <a href={path.source.url}>{path.source.label}</a>. </>}Zitate und Seiten im PDF dieser Website geprüft
+            am {checked}. Zitiere in Klausuren die Ausgabe, die deine Lehrkraft verlangt. Dein Fortschritt bleibt auf diesem Gerät. Fehler
+            entdeckt? <Link href={`/contact?sujet=${encodeURIComponent(`Beschwerde, Lernweg: ${path.title}`)}`}>Melde ihn oder schick uns eine Beschwerde</Link>.
           </p>
         ) : (
           <p className="study-source">

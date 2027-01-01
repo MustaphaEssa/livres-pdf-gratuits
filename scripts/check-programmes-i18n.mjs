@@ -1,4 +1,4 @@
-// Contrôle des traductions de la page /preparer : chaque programme, source et note en anglais, en portugais et en espagnol.
+// Contrôle des traductions de la page /preparer : chaque programme, source et note dans chaque langue de la page.
 //   npx tsx scripts/check-programmes-i18n.mjs
 import * as content from "../src/content/study-programmes-i18n.ts";
 
