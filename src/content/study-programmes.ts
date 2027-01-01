@@ -54,6 +54,7 @@ export const STUDY_PROGRAMMES: StudyProgramme[] = [
       {
         title: "Discours de la servitude volontaire",
         author: "Étienne de La Boétie",
+        path: "discours-de-la-servitude-volontaire",
         note: "Littérature d'idées : défendre et entretenir la liberté",
       },
       {

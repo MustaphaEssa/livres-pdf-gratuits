@@ -71,6 +71,8 @@ import { DER_ZERBROCHNE_KRUG } from "./study-path-der-zerbrochne-krug";
 import { DIVINA_COMMEDIA_INFERNO } from "./study-path-divina-commedia-inferno";
 import { I_PROMESSI_SPOSI } from "./study-path-i-promessi-sposi";
 import { CANTI_LEOPARDI } from "./study-path-canti-leopardi";
+import { FUENTEOVEJUNA } from "./study-path-fuenteovejuna";
+import { SERVITUDE_VOLONTAIRE } from "./study-path-servitude-volontaire";
 import { withAnalysis } from "./study-analyses-fr";
 import { withSchema } from "./study-schemas";
 
@@ -182,6 +184,8 @@ const PATHS: Record<string, StudyPath> = {
   "candide": CANDIDE,
   "don-quijote": DON_QUIJOTE,
   "la-vida-es-sueno": LA_VIDA_ES_SUENO,
+  "fuenteovejuna": FUENTEOVEJUNA,
+  "discours-de-la-servitude-volontaire": SERVITUDE_VOLONTAIRE,
   "los-pazos-de-ulloa": LOS_PAZOS_DE_ULLOA,
   "luces-de-bohemia": LUCES_DE_BOHEMIA,
   "der-zerbrochne-krug": DER_ZERBROCHNE_KRUG,
