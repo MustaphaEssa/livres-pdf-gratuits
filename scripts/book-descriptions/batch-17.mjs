@@ -302,9 +302,9 @@ Moins connu que Candide, ce texte de 1768 est aussi rapide et plus joyeux. Ce fa
     slug: "le-siecle-de-louis-xiv",
     text: `Voltaire veut écrire l'histoire autrement : moins de batailles, plus d'esprit. Il regarde le règne de Louis XIV comme un moment de la civilisation, avec ses lois, ses finances, ses arts, ses savants et ses querelles religieuses.
 
-Ce PDF contient le tome II, le plus original. Après la fin des anecdotes sur la cour, on y trouve le gouvernement intérieur (page 62), les finances, les sciences et les beaux-arts, puis les affaires de l'Église, le calvinisme, le jansénisme. Voltaire admire le roi, mais juge sévèrement la persécution des protestants.
+Le premier tome raconte surtout les guerres et la politique, de la minorité du roi à sa mort, puis passe aux anecdotes de la cour. Le second est le plus original : gouvernement intérieur (page 376), finances, sciences, beaux-arts, puis affaires de l'Église, calvinisme, jansénisme. Voltaire admire le roi, mais juge sévèrement la persécution des protestants.
 
-La dernière partie est une liste commentée des personnages du temps, à partir de la page 217, commode pour une recherche. Fac-similé d'une édition Garnier de 1922, 316 pages. Le récit des guerres est dans le tome I.`,
+Ce PDF de 626 pages réunit les deux tomes de l'édition Garnier de 1922, en fac-similé. Le tome II commence à la page 319. À partir de la page 531, une liste commentée des personnages du temps est commode pour une recherche.`,
   },
   {
     slug: "lettres-philosophiques-voltaire",
@@ -312,7 +312,7 @@ La dernière partie est une liste commentée des personnages du temps, à partir
 
 Le ton est léger, l'attaque précise. Les quatre premières lettres, sur les quakers, montrent bien sa méthode : il fait semblant de s'étonner, et le lecteur tire la conclusion.
 
-Ce PDF est le tome I de l'édition critique de Gustave Lanson (1909) : il ne contient donc que les premières lettres, avec une introduction et un commentaire très détaillé des sources. C'est un outil d'étude, 292 pages en fac-similé. Pour une simple lecture, préférez une édition sans commentaire.`,
+Ce PDF de 612 pages réunit les deux tomes de l'édition critique de Gustave Lanson, en fac-similé (1909 et 1917). Les vingt-cinq lettres y sont, suivies chacune d'un commentaire détaillé des sources. La première est à la page 61, la quatorzième à la page 285, et les remarques sur Pascal commencent page 468. C'est un outil d'étude : pour une lecture rapide, sautez les commentaires.`,
   },
   {
     slug: "micromegas",

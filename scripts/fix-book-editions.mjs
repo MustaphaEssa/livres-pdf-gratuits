@@ -4,7 +4,7 @@
  *   node scripts/fix-book-editions.mjs            # aperçu, n'écrit rien
  *   node scripts/fix-book-editions.mjs --apply    # sauvegarde puis corrige
  *
- * - 4 livres dont un seul tome était en ligne reçoivent un PDF complet (les deux tomes).
+ * - 6 livres dont un seul tome était en ligne reçoivent un PDF complet (les deux tomes).
  * - 5 titres qui annonçaient une autre œuvre, ou des œuvres absentes du PDF, sont corrigés.
  * - Don Quichotte (Florian, 1802) : le titre dit maintenant qu'il s'agit du tome V.
  *
@@ -25,6 +25,11 @@ const BOOKS = {
   // Pas d'EPUB : ceux des deux tomes contiennent les gravures de Maximilien Vox (mort en 1974).
   "lucien-leuwen-stendhal": { pdf: "lucien-leuwen-complet", epub: false, pageCount: 263 },
   "vie-de-henri-brulard-stendhal": { pdf: "vie-de-henri-brulard-complet", epub: true, pageCount: 303 },
+  // Fac-similés : pas d'EPUB complet (celui de Louis XIV ne contenait que le tome II).
+  "le-siecle-de-louis-xiv": {
+    title: "Le Siècle de Louis XIV", pdf: "le-siecle-de-louis-xiv-complet", epub: false, pageCount: 626,
+  },
+  "lettres-philosophiques-voltaire": { pdf: "lettres-philosophiques-complet", epub: false, pageCount: 612 },
 
   "pensees-philosophiques-diderot": {
     title: "Le Neveu de Rameau", shortTitle: null, publishedYear: null,
