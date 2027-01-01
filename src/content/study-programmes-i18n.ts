@@ -101,6 +101,7 @@ export const IN_LANGUAGE: Record<Translated, Record<string, string>> = {
 const FIRST: Record<Translated, string[]> = {
   en: [
     "gcse-english-literature",
+    "a-level-french",
     "etats-unis-ap-literature",
     "leaving-cert-irlande",
     "australie-vce-2027",
@@ -176,6 +177,14 @@ const TEXTS: Record<Translated, Record<string, ProgrammeText>> = {
       intro:
         "For AQA GCSE, each student studies one nineteenth-century novel from a list of seven. All seven are in the public domain.",
     },
+    "a-level-french": {
+      country: "United Kingdom",
+      title: "A-level French: French literature",
+      level: "Ages 16 to 18, students learning French",
+      intro:
+        "Students read French works in French: two texts, or one text and one film, from their exam board's list (AQA or Edexcel). Here are the public domain texts, each with a study guide in French, and some works that are still in copyright.",
+      sourceLabel: "A-level French set works, AQA",
+    },
     "leaving-cert-irlande": {
       country: "Ireland",
       title: "Leaving Certificate English 2027",
@@ -222,6 +231,14 @@ const TEXTS: Record<Translated, Record<string, ProgrammeText>> = {
       intro:
         "Catalonia publishes the set texts for its Spanish literature paper every year. The other regions of Spain have their own lists. Four of the six texts for 2026 are in the public domain and available here in Spanish.",
       sourceLabel: "PAU 2026 reading list, Generalitat de Catalunya (PDF)",
+    },
+    "espagne-bachibac-2027": {
+      country: "Spain",
+      title: "Bachibac 2027 and 2028: French literature",
+      level: "End of the Bachillerato, joint Spanish and French diploma",
+      intro:
+        "Bachibac students study French literature in French. For 2027 and 2028 the Spanish state has set the theme of identity and two recent novels. Both are still in copyright, so we cannot offer them here.",
+      sourceLabel: "resolution of 17 July 2026, Boletín Oficial del Estado (PDF, in Spanish)",
     },
     "malte-am-italien-2027": {
       country: "Malta",
@@ -344,6 +361,14 @@ const TEXTS: Record<Translated, Record<string, ProgrammeText>> = {
       intro:
         "No GCSE da AQA, cada aluno estuda um romance do século XIX escolhido numa lista de sete. Todos estão em domínio público. Os percursos estão em inglês, como o exame.",
     },
+    "a-level-french": {
+      country: "Reino Unido",
+      title: "A-level French: literatura francesa",
+      level: "Dos 16 aos 18 anos, alunos que aprendem francês",
+      intro:
+        "Estes alunos leem obras francesas em francês: dois textos, ou um texto e um filme, escolhidos na lista do seu exame (AQA ou Edexcel). Aqui estão os textos em domínio público, com um percurso em francês, e algumas obras ainda protegidas.",
+      sourceLabel: "lista de obras do A-level French, AQA",
+    },
     "leaving-cert-irlande": {
       country: "Irlanda",
       title: "Leaving Certificate English 2027",
@@ -389,6 +414,14 @@ const TEXTS: Record<Translated, Record<string, ProgrammeText>> = {
       intro:
         "A Catalunha publica todos os anos as leituras da prova de literatura castelhana. As outras regiões de Espanha têm as suas próprias listas. Quatro das seis leituras de 2026 estão em domínio público e disponíveis aqui em espanhol.",
       sourceLabel: "lista das leituras PAU 2026, Generalitat de Catalunya (PDF)",
+    },
+    "espagne-bachibac-2027": {
+      country: "Espanha",
+      title: "Bachibac 2027 e 2028: literatura francesa",
+      level: "Fim do Bachillerato, duplo diploma espanhol e francês",
+      intro:
+        "Os alunos do Bachibac estudam literatura francesa em francês. Para 2027 e 2028, o Estado espanhol fixou o tema da identidade e dois romances recentes, ainda protegidos, que não podemos disponibilizar aqui.",
+      sourceLabel: "resolução de 17 de julho de 2026, Boletín Oficial del Estado (PDF, em espanhol)",
     },
     "malte-am-italien-2027": {
       country: "Malta",
@@ -540,6 +573,10 @@ const NOTES: Record<string, [string, string]> = {
     "Anunciado para as listas seguintes; confirme o ano junto da Fuvest",
   ],
   "Niveau de base": ["Basic level", "Nível de base"],
+  "AQA et Edexcel": ["AQA and Edexcel", "AQA e Edexcel"],
+  "AQA et Edexcel, avec d'autres contes de guerre": ["AQA and Edexcel, with other war stories", "AQA e Edexcel, com outros contos de guerra"],
+  "AQA": ["AQA", "AQA"],
+  "Thème : l'identité": ["Theme: identity", "Tema: a identidade"],
   "Niveau de base, en anglais": ["Basic level", "Nível de base"],
   "Niveau de base, en anglais dans le recueil des pièces de Sophocle": [
     "Basic level, in the collected plays of Sophocles",

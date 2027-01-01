@@ -3,6 +3,9 @@
 // `page` est la page du PDF du site (#page=N). Chaque preuve et chaque citation est contrôlée par
 // scripts/check-study-paths.mjs : à relancer si le PDF du livre est remplacé.
 
+import { ANTIGONE } from "./study-path-antigone";
+import { CANDIDE } from "./study-path-candide";
+import { THE_SIGN_OF_FOUR } from "./study-path-sign-of-four";
 import { CAHIER_DE_DOUAI } from "./study-path-cahier-de-douai";
 import { LE_MENTEUR } from "./study-path-le-menteur";
 import { BADINE } from "./study-path-badine";
@@ -161,6 +164,9 @@ export interface StudyPath {
 }
 
 const PATHS: Record<string, StudyPath> = {
+  "candide": CANDIDE,
+  "the-sign-of-four": THE_SIGN_OF_FOUR,
+  "antigone": ANTIGONE,
   "a-christmas-carol": CHRISTMAS_CAROL,
   "cahier-de-douai": CAHIER_DE_DOUAI,
   "le-dernier-jour-d-un-condamne": DERNIER_JOUR,

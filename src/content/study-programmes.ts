@@ -156,7 +156,7 @@ export const STUDY_PROGRAMMES: StudyProgramme[] = [
     intro:
       "En deuxième année du baccalauréat, les élèves lisent un conte philosophique des Lumières et un grand roman réaliste, à côté d'un récit marocain contemporain.",
     works: [
-      { title: "Candide ou l'optimisme", author: "Voltaire", note: "Conte philosophique" },
+      { title: "Candide ou l'optimisme", author: "Voltaire", path: "candide", note: "Conte philosophique" },
       { title: "Le Père Goriot", author: "Honoré de Balzac", path: "le-pere-goriot", note: "Roman réaliste" },
       { title: "Il était une fois un vieux couple heureux", author: "Mohammed Khaïr-Eddine", protectedWork: true },
     ],
@@ -192,7 +192,29 @@ export const STUDY_PROGRAMMES: StudyProgramme[] = [
       { title: "Jane Eyre", author: "Charlotte Brontë", path: "jane-eyre" },
       { title: "Frankenstein", author: "Mary Shelley", path: "frankenstein" },
       { title: "Pride and Prejudice", author: "Jane Austen", path: "pride-and-prejudice" },
-      { title: "The Sign of Four", author: "Arthur Conan Doyle" },
+      { title: "The Sign of Four", author: "Arthur Conan Doyle", path: "the-sign-of-four" },
+    ],
+  },
+  {
+    id: "a-level-french",
+    stage: "lycee",
+    country: "Royaume-Uni",
+    flag: "🇬🇧",
+    title: "A-level French : littérature française",
+    level: "Fin du lycée anglais (16-18 ans), élèves qui apprennent le français",
+    intro:
+      "Ces élèves étudient des œuvres françaises, en français : deux textes, ou un texte et un film, choisis dans la liste de leur examen (AQA ou Edexcel). Voici les textes libres de droits, avec leur parcours, et quelques œuvres encore protégées.",
+    source: {
+      label: "liste des œuvres de l'A-level French, AQA",
+      url: "https://www.aqa.org.uk/subjects/french/a-level/french-7652/specification/subject-content/works",
+    },
+    works: [
+      { title: "Le Tartuffe", author: "Molière", path: "le-tartuffe", bookSlug: "le-tartuffe-ou-l-imposteur", note: "AQA et Edexcel" },
+      { title: "Boule de suif", author: "Guy de Maupassant", path: "boule-de-suif", note: "AQA et Edexcel, avec d'autres contes de guerre" },
+      { title: "Candide ou l'optimisme", author: "Voltaire", path: "candide", note: "AQA" },
+      { title: "L'Étranger", author: "Albert Camus", protectedWork: true, note: "AQA et Edexcel" },
+      { title: "No et moi", author: "Delphine de Vigan", protectedWork: true, note: "AQA et Edexcel" },
+      { title: "Un sac de billes", author: "Joseph Joffo", protectedWork: true, note: "AQA et Edexcel" },
     ],
   },
   {
@@ -304,6 +326,24 @@ export const STUDY_PROGRAMMES: StudyProgramme[] = [
       { title: "Los pazos de Ulloa", author: "Emilia Pardo Bazán", bookSlug: "los-pazos-de-ulloa-g18005", note: "Roman" },
       { title: "Luces de Bohemia", author: "Ramón del Valle-Inclán", bookSlug: "luces-de-bohemia-esperpento", note: "Théâtre" },
       { title: "Luciérnagas", author: "Ana María Matute", protectedWork: true },
+    ],
+  },
+  {
+    id: "espagne-bachibac-2027",
+    stage: "lycee",
+    country: "Espagne",
+    flag: "🇪🇸",
+    title: "Bachibac 2027 et 2028 : littérature française",
+    level: "Fin du Bachillerato, double diplôme espagnol et français",
+    intro:
+      "Les élèves du Bachibac étudient la littérature française en français. Pour 2027 et 2028, l'État espagnol a fixé le thème « L'identité » et deux romans récents, encore protégés : ils ne peuvent pas être proposés ici.",
+    source: {
+      label: "résolution du 17 juillet 2026, Boletín Oficial del Estado (PDF, en espagnol)",
+      url: "https://www.boe.es/boe/dias/2026/07/31/pdfs/BOE-A-2026-16727.pdf",
+    },
+    works: [
+      { title: "La Place", author: "Annie Ernaux", protectedWork: true, note: "Thème : l'identité" },
+      { title: "Stupeur et tremblements", author: "Amélie Nothomb", protectedWork: true, note: "Thème : l'identité" },
     ],
   },
   {
@@ -470,7 +510,7 @@ export const STUDY_PROGRAMMES: StudyProgramme[] = [
       { title: "Crime and Punishment (Zbrodnia i kara)", author: "Fyodor Dostoyevsky", path: "crime-and-punishment", bookSlug: "crime-and-punishment-fyodor-dostoyevsky", note: "Niveau de base, en anglais" },
       { title: "Macbeth (Makbet)", author: "William Shakespeare", path: "macbeth", note: "Niveau de base, en anglais" },
       { title: "L'Avare (Skąpiec)", author: "Molière", path: "l-avare", note: "Niveau de base" },
-      { title: "Antigone (Antygona)", author: "Sophocle", bookSlug: "plays-of-sophocles-oedipus-the-king-oedipus-at-colonus-antigone", note: "Niveau de base, en anglais dans le recueil des pièces de Sophocle" },
+      { title: "Antigone (Antygona)", author: "Sophocle", path: "antigone", bookSlug: "plays-of-sophocles-oedipus-the-king-oedipus-at-colonus-antigone", note: "Niveau de base, en anglais dans le recueil des pièces de Sophocle" },
       { title: "Le Père Goriot (Ojciec Goriot)", author: "Honoré de Balzac", path: "le-pere-goriot", note: "Niveau avancé, un roman européen au choix" },
       { title: "Madame Bovary (Pani Bovary)", author: "Gustave Flaubert", path: "madame-bovary", note: "Niveau avancé, un roman européen au choix" },
     ],
