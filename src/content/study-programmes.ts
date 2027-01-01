@@ -88,7 +88,7 @@ export const STUDY_PROGRAMMES: StudyProgramme[] = [
       { title: "L'Avare", author: "Molière", path: "l-avare", note: "Théâtre : la comédie" },
       { title: "Boule de suif", author: "Guy de Maupassant", path: "boule-de-suif", note: "Nouvelle réaliste" },
       { title: "Le Horla", author: "Guy de Maupassant", path: "le-horla", note: "Nouvelle fantastique" },
-      { title: "Claude Gueux", author: "Victor Hugo", bookSlug: "claude-gueux", note: "Récit contre l'injustice" },
+      { title: "Claude Gueux", author: "Victor Hugo", path: "claude-gueux", note: "Récit contre l'injustice" },
     ],
   },
   {
@@ -105,7 +105,7 @@ export const STUDY_PROGRAMMES: StudyProgramme[] = [
       { title: "Le Médecin malgré lui", author: "Molière", bookSlug: "le-medecin-malgre-lui", note: "Théâtre" },
       { title: "Fables", author: "Jean de La Fontaine", path: "fables-de-la-fontaine", note: "Récit et morale" },
       { title: "Le Horla", author: "Guy de Maupassant", path: "le-horla", note: "Nouvelle fantastique" },
-      { title: "Le Bourgeois gentilhomme", author: "Molière", bookSlug: "le-bourgeois-gentilhomme-moliere", note: "Théâtre" },
+      { title: "Le Bourgeois gentilhomme", author: "Molière", path: "le-bourgeois-gentilhomme", note: "Théâtre" },
     ],
   },
   {
@@ -119,10 +119,10 @@ export const STUDY_PROGRAMMES: StudyProgramme[] = [
       "Les œuvres de français lues en tronc commun : des nouvelles du XIXe siècle, réalistes ou fantastiques, et une comédie de Molière. Ce sont des textes courts, idéaux pour apprendre à résumer, à repérer le schéma narratif et à commenter un passage.",
     works: [
       { title: "Aux champs", author: "Guy de Maupassant", path: "aux-champs", note: "Nouvelle réaliste, dans les Contes de la Bécasse" },
-      { title: "La Ficelle", author: "Guy de Maupassant", bookSlug: "miss-harriet-l-orient-un-million", note: "Nouvelle réaliste, dans le recueil Miss Harriet" },
+      { title: "La Ficelle", author: "Guy de Maupassant", path: "la-ficelle", note: "Nouvelle réaliste, dans le recueil Miss Harriet" },
       { title: "La Vénus d'Ille", author: "Prosper Mérimée", path: "la-venus-d-ille", bookSlug: "la-venus-d-ille", note: "Nouvelle fantastique" },
       { title: "Le Chevalier double", author: "Théophile Gautier", path: "le-chevalier-double", note: "Nouvelle fantastique, dans Romans et contes" },
-      { title: "Le Bourgeois gentilhomme", author: "Molière", bookSlug: "le-bourgeois-gentilhomme-moliere", note: "Comédie-ballet" },
+      { title: "Le Bourgeois gentilhomme", author: "Molière", path: "le-bourgeois-gentilhomme", note: "Comédie-ballet" },
     ],
   },
   {
@@ -157,7 +157,7 @@ export const STUDY_PROGRAMMES: StudyProgramme[] = [
       "En deuxième année du baccalauréat, les élèves lisent un conte philosophique des Lumières et un grand roman réaliste, à côté d'un récit marocain contemporain.",
     works: [
       { title: "Candide ou l'optimisme", author: "Voltaire", note: "Conte philosophique" },
-      { title: "Le Père Goriot", author: "Honoré de Balzac", bookSlug: "le-pere-goriot", note: "Roman réaliste" },
+      { title: "Le Père Goriot", author: "Honoré de Balzac", path: "le-pere-goriot", note: "Roman réaliste" },
       { title: "Il était une fois un vieux couple heureux", author: "Mohammed Khaïr-Eddine", protectedWork: true },
     ],
   },

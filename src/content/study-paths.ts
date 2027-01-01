@@ -32,6 +32,10 @@ import { FABLES } from "./study-path-fables";
 import { GERMINAL } from "./study-path-germinal";
 import { ROUGE_ET_NOIR } from "./study-path-rouge-et-noir";
 import { MADAME_BOVARY } from "./study-path-madame-bovary";
+import { CLAUDE_GUEUX } from "./study-path-claude-gueux";
+import { LA_FICELLE } from "./study-path-la-ficelle";
+import { BOURGEOIS_GENTILHOMME } from "./study-path-bourgeois-gentilhomme";
+import { PERE_GORIOT } from "./study-path-pere-goriot";
 import { AUX_CHAMPS } from "./study-path-aux-champs";
 import { MEDECIN_MALGRE_LUI } from "./study-path-medecin";
 import { JEKYLL } from "./study-path-jekyll";
@@ -148,6 +152,10 @@ const PATHS: Record<string, StudyPath> = {
   "le-dernier-jour-d-un-condamne": DERNIER_JOUR,
   "la-venus-d-ille": VENUS_D_ILLE,
   "aux-champs": AUX_CHAMPS,
+  "le-pere-goriot": PERE_GORIOT,
+  "le-bourgeois-gentilhomme": BOURGEOIS_GENTILHOMME,
+  "la-ficelle": LA_FICELLE,
+  "claude-gueux": CLAUDE_GUEUX,
   "madame-bovary": MADAME_BOVARY,
   "le-rouge-et-le-noir": ROUGE_ET_NOIR,
   "germinal": GERMINAL,
