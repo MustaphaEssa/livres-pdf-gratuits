@@ -387,7 +387,7 @@ export const STUDY_PROGRAMMES: StudyProgramme[] = [
     },
     works: [
       { title: "Luces de bohemia", author: "Ramón del Valle-Inclán", path: "luces-de-bohemia", bookSlug: "luces-de-bohemia-esperpento", note: "Théâtre" },
-      { title: "San Manuel Bueno, mártir", author: "Miguel de Unamuno", path: "san-manuel-bueno-martir", bookSlug: "san-manuel-bueno-martir-miguel-de-unamuno", note: "Roman" },
+      { title: "San Manuel Bueno, mártir", author: "Miguel de Unamuno", note: "Roman" },
       { title: "La casa de Bernarda Alba", author: "Federico García Lorca", note: "Théâtre" },
       { title: "Bodas de sangre", author: "Federico García Lorca", note: "Théâtre" },
       { title: "Yerma", author: "Federico García Lorca", note: "Théâtre" },

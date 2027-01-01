@@ -75,7 +75,6 @@ import { FUENTEOVEJUNA } from "./study-path-fuenteovejuna";
 import { SERVITUDE_VOLONTAIRE } from "./study-path-servitude-volontaire";
 import { ROMANCERO_GITANO } from "./study-path-romancero-gitano";
 import { LA_REGENTA } from "./study-path-la-regenta";
-import { SAN_MANUEL_BUENO } from "./study-path-san-manuel-bueno";
 import { ANTOLOGIA_SIGLO_DE_ORO } from "./study-path-antologia-siglo-de-oro";
 import { withAnalysis } from "./study-analyses-fr";
 import { withSchema } from "./study-schemas";
@@ -193,7 +192,6 @@ const PATHS: Record<string, StudyPath> = {
   "fuenteovejuna": FUENTEOVEJUNA,
   "romancero-gitano": ROMANCERO_GITANO,
   "la-regenta": LA_REGENTA,
-  "san-manuel-bueno-martir": SAN_MANUEL_BUENO,
   "antologia-poetica-siglo-de-oro": ANTOLOGIA_SIGLO_DE_ORO,
   "discours-de-la-servitude-volontaire": SERVITUDE_VOLONTAIRE,
   "los-pazos-de-ulloa": LOS_PAZOS_DE_ULLOA,

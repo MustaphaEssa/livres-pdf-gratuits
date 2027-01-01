@@ -24,7 +24,7 @@ const BOOKS = [
 
 L'auteur cherche ensuite pourquoi les hommes ne le font pas. Il trouve trois raisons : l'habitude d'obéir, les jeux et les fêtes qui endorment le peuple, et une chaîne de complices qui profitent du pouvoir. Le Discours est au programme du bac de français 2027, avec le thème « Défendre et entretenir la liberté ».
 
-Ce PDF de 19 pages contient le texte complet de l'édition de Paul Bonnefon (1922). L'orthographe est moderne, mais les mots restent ceux du XVIe siècle : « nourriture » veut dire éducation, et « franchise » veut dire liberté. Les notes de l'éditeur ne sont pas reprises. Un parcours de révision gratuit accompagne la lecture sur le site.`,
+Ce PDF de 19 pages contient le texte complet de l'édition de Paul Bonnefon (1922). L'orthographe est moderne, mais les mots restent ceux du XVIe siècle : « nourriture » veut dire éducation, et « franchise » veut dire liberté. Les notes de l'éditeur ne sont pas reprises. Un parcours de révision gratuit accompagne la lecture sur le site. L'image est la page de titre de l'édition de 1922 (source : Open Library).`,
   },
   {
     // Texte : première édition (Revista de Occidente, 1928), Projet Gutenberg n° 72665. Auteur mort en 1936.
@@ -40,10 +40,13 @@ Ce PDF de 19 pages contient le texte complet de l'édition de Paul Bonnefon (192
 
 Aquí están el Romance sonámbulo, con su « Verde que te quiero verde », la pena de Soledad Montoya, la detención y la muerte de Antoñito el Camborio y la ciudad gitana destruida por la Guardia Civil. Lorca usa el romance, la forma más popular de la poesía española, y lo llena de imágenes nuevas.
 
-Este PDF de 38 páginas reproduce el texto completo de la primera edición, con las dedicatorias. Cada poema empieza en una página nueva. La obra está en la lista de lecturas de la PAU 2027 de Cataluña, y el sitio ofrece un recorrido de estudio gratuito con test, citas y análisis.`,
+Este PDF de 38 páginas reproduce el texto completo de la primera edición, con las dedicatorias. Cada poema empieza en una página nueva. La obra está en la lista de lecturas de la PAU 2027 de Cataluña, y el sitio ofrece un recorrido de estudio gratuito con test, citas y análisis. Imagen: cubierta de la primera edición, 1928 (Biblioteca Nacional de España, vía Wikimedia Commons, licencia CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/).`,
   },
   {
-    // Texte : Wikisource, d'après La Novela de Hoy (1931), sans le prologue de 1933. Auteur mort en 1936.
+    // EN ATTENTE : on ne sait pas si Wikisource suit le texte de 1931 ou celui de 1933 (droits aux États-Unis).
+    // Pour publier : enlever onHold et remettre le parcours dans study-paths.ts et study-programmes.ts.
+    // Texte : Wikisource, sans le prologue de 1933. Auteur mort en 1936.
+    onHold: true,
     slug: "san-manuel-bueno-martir-miguel-de-unamuno",
     title: "San Manuel Bueno, mártir",
     author: "Miguel de Unamuno",
@@ -71,12 +74,16 @@ Este PDF de 23 páginas contiene la novela completa, publicada en 1931 en La Nov
 
 Encontrarás tres sonetos de amor de Garcilaso, la Vida retirada de Fray Luis de León y la Noche oscura de San Juan de la Cruz. Góngora aparece con sus versos más populares, como « Ándeme yo caliente y ríase la gente ». Lope de Vega escribe un soneto sobre cómo se escribe un soneto, y Quevedo pasa de la burla de una nariz enorme al miedo a la muerte.
 
-Cada poema empieza en una página nueva, con una frase de presentación y un vocabulario preparados por nuestro sitio. La ortografía se ha modernizado para facilitar la lectura. El PDF tiene 24 páginas, y un recorrido de estudio gratuito ayuda a repasar los temas, la métrica y las citas.`,
+Cada poema empieza en una página nueva, con una frase de presentación y un vocabulario preparados por nuestro sitio. La ortografía se ha modernizado para facilitar la lectura. El PDF tiene 24 páginas, y un recorrido de estudio gratuito ayuda a repasar los temas, la métrica y las citas. La imagen no es la cubierta de esta antología: es la portada de otra colección de la época, Flores de poetas ilustres de España (Valladolid, 1605), tomada de Internet Archive.`,
   },
 ];
 
 const prisma = new PrismaClient();
-for (const { sameCategoriesAs, ...book } of BOOKS) {
+for (const { sameCategoriesAs, onHold, ...book } of BOOKS) {
+  if (onHold) {
+    console.log(`${book.slug} : en attente, non créée.`);
+    continue;
+  }
   const file = `public/uploads/books/${book.slug}.pdf`;
   const cover = `/uploads/covers/${book.slug}.jpg`;
   if (!existsSync(file)) throw new Error(`PDF absent : ${file}`);
