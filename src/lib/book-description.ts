@@ -7,6 +7,7 @@
 // On les écarte et on génère à la place une description propre, dans la langue
 // de la page, à partir des métadonnées (titre, auteur, genre, langue, année, formats).
 
+import { DUPLICATE_BOOKS } from "@/lib/duplicate-books";
 import type { Locale } from "@/i18n/config";
 import { fmt, formatNumber, intlLocale } from "@/i18n/format";
 import { clip, mainTitle } from "@/lib/seo";
@@ -190,6 +191,8 @@ export function presentedLocales(book: IndexableBook): Locale[] {
     if (!text) return false;
     const source = book.descriptionSource ?? "";
     if (source.startsWith("editorial")) return true;
+    // Même œuvre et même extrait Wikipédia qu'une autre fiche
+    if (book.slug in DUPLICATE_BOOKS) return false;
     return source.startsWith("http") && text.length >= MIN_EXTERNAL_TEXT && !isVolumeTitle(book.title);
   });
 }
