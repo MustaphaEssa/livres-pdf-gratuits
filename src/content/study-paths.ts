@@ -23,6 +23,18 @@ import { OEDIPUS_THE_KING } from "./study-path-oedipus";
 import { GOOSEBERRIES } from "./study-path-gooseberries";
 import { THE_GREAT_GATSBY } from "./study-path-gatsby";
 import { SILAS_MARNER } from "./study-path-silas-marner";
+import { DOM_CASMURRO } from "./study-path-dom-casmurro";
+import { ESAU_E_JACO } from "./study-path-esau-e-jaco";
+import { PRIDE_AND_PREJUDICE } from "./study-path-pride-and-prejudice";
+import { THE_SCARLET_LETTER } from "./study-path-the-scarlet-letter";
+import { FRANKENSTEIN } from "./study-path-frankenstein";
+import { GREAT_EXPECTATIONS } from "./study-path-great-expectations";
+import { HUCKLEBERRY_FINN } from "./study-path-huckleberry-finn";
+import { HEART_OF_DARKNESS } from "./study-path-heart-of-darkness";
+import { LE_TARTUFFE } from "./study-path-le-tartuffe";
+import { ZADIG } from "./study-path-zadig";
+import { MARIA_CHAPDELAINE } from "./study-path-maria-chapdelaine";
+import { CRIME_AND_PUNISHMENT } from "./study-path-crime-and-punishment";
 import { WUTHERING_HEIGHTS } from "./study-path-wuthering-heights";
 import { DRACULA } from "./study-path-dracula";
 import { THE_AGE_OF_INNOCENCE } from "./study-path-age-of-innocence";
@@ -168,6 +180,18 @@ const PATHS: Record<string, StudyPath> = {
   "dracula": DRACULA,
   "wuthering-heights": WUTHERING_HEIGHTS,
   "silas-marner": SILAS_MARNER,
+  "dom-casmurro": DOM_CASMURRO,
+  "esau-e-jaco": ESAU_E_JACO,
+  "pride-and-prejudice": PRIDE_AND_PREJUDICE,
+  "the-scarlet-letter": THE_SCARLET_LETTER,
+  "frankenstein": FRANKENSTEIN,
+  "great-expectations": GREAT_EXPECTATIONS,
+  "huckleberry-finn": HUCKLEBERRY_FINN,
+  "heart-of-darkness": HEART_OF_DARKNESS,
+  "le-tartuffe": LE_TARTUFFE,
+  "zadig": ZADIG,
+  "maria-chapdelaine": MARIA_CHAPDELAINE,
+  "crime-and-punishment": CRIME_AND_PUNISHMENT,
   "the-great-gatsby": THE_GREAT_GATSBY,
   "gooseberries": GOOSEBERRIES,
   "oedipus-the-king": OEDIPUS_THE_KING,

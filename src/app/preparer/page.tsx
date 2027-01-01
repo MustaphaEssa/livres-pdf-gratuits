@@ -11,9 +11,9 @@ import { getBookBySlug } from "@/lib/books";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import "./study.css";
 
-const TITLE = "Réviser les œuvres au programme : bac de français et programmes de 15 pays";
+const TITLE = "Réviser les œuvres au programme : bac de français et programmes de 19 pays";
 const DESCRIPTION =
-  "Les œuvres au programme dans 15 pays, de la France au Maroc, de l'Italie à l'Australie et à l'Afrique de l'Ouest, avec la source officielle et les livres libres de droits à lire gratuitement.";
+  "Les œuvres au programme dans 19 pays, de la France au Maroc, du Québec au Brésil et à l'Afrique de l'Ouest, avec la source officielle quand elle existe et les livres libres de droits à lire gratuitement.";
 
 export async function generateMetadata() {
   const { locale } = await getServerI18n();
@@ -52,7 +52,10 @@ export default async function ProgrammesPage() {
       works: await Promise.all(p.works.map(async (w) => ({ ...w, link: await workLink(w) }))),
     }))
   );
-  const ready = programmes.flatMap((p) => p.works).filter((w) => w.link?.kind === "path").length;
+  // Une œuvre peut figurer dans plusieurs programmes : chaque parcours ne compte qu'une fois.
+  const ready = new Set(
+    programmes.flatMap((p) => p.works).flatMap((w) => (w.link?.kind === "path" ? [w.link.href] : []))
+  ).size;
   const url = localizePath("fr", "/preparer");
 
   return (
@@ -115,7 +118,7 @@ export default async function ProgrammesPage() {
               <p>{p.intro}</p>
               {p.source && (
                 <p className="programme-source">
-                  Liste officielle : <a href={p.source.url}>{p.source.label}</a>.
+                  Source de la liste : <a href={p.source.url}>{p.source.label}</a>.
                 </p>
               )}
             </div>
