@@ -8,7 +8,7 @@ export const descriptions = [
 
 L'affaire du collier a vraiment eu lieu. Dumas en fait une histoire d'espionnage, d'amour et de réputation perdue, où le lecteur devine le piège avant la reine.
 
-Attention : ce PDF de 336 pages ne contient que le tome I, avec le prologue et les premiers chapitres jusqu'au XLVII. L'histoire s'arrête donc avant le dénouement.`,
+Notre édition est complète : les deux tomes sont réunis dans un seul PDF de 586 pages, du dîner prophétique jusqu'au jugement de l'affaire et à ses suites. Le tome I va jusqu'au chapitre XLVII ; le tome II commence à la page 337, avec sa propre table des chapitres.`,
   },
   {
     slug: "les-compagnons-de-jehu",
@@ -112,7 +112,7 @@ Ce fac-similé d'une édition de 1917 compte 204 pages, avec très peu de texte 
 
 Dickens passe du rire à l'émotion en une page : marionnettistes, dame aux figures de cire, commis sans le sou défilent autour des deux fugitifs.
 
-Ce PDF de 204 pages contient seulement le tome I, dans la traduction d'A. des Essarts. L'histoire n'est donc pas finie à la dernière page ; il faut le tome II pour connaître le sort de Nell.`,
+Notre PDF de 405 pages réunit les deux tomes du roman, dans la traduction d'A. des Essarts. La seconde partie commence à la page 205 et les chapitres y repartent à un : pour retrouver un passage, notez aussi le tome. Le sort de Nell, qui bouleversa les lecteurs de l'époque, est bien raconté ici jusqu'au bout.`,
   },
   {
     slug: "les-grandes-esperances",
@@ -181,11 +181,11 @@ Cette édition critique d'Ernest Dupuy, parue en 1902, s'adresse plutôt aux ét
   {
     slug: "pensees-philosophiques-diderot",
     wrongWiki: true,
-    text: `Malgré son long titre, ce PDF contient une seule œuvre de Diderot : Le Neveu de Rameau, en 51 pages.
+    text: `Au Palais-Royal, le philosophe rencontre un homme étonnant, le neveu du grand musicien. Il est paresseux, parasite, il flatte les riches pour dîner, et il le dit sans honte. Il mime des orchestres entiers, se moque de tout, puis lâche une vérité qui fait mal. Le philosophe, appelé « Moi », ne sait plus que répondre à « Lui ».
 
-Au Palais-Royal, le philosophe rencontre un homme étonnant, le neveu du grand musicien. Il est paresseux, parasite, il flatte les riches pour dîner, et il le dit sans honte. Il mime des orchestres entiers, se moque de tout, puis lâche une vérité qui fait mal. Le philosophe, appelé « Moi », ne sait plus que répondre à « Lui ».
+Le dialogue est drôle et inconfortable : si tout le monde joue un rôle pour plaire aux puissants, qui est le plus malhonnête ? On y parle d'argent, d'éducation, de génie et beaucoup de musique, car l'époque se disputait entre opéra français et opéra italien.
 
-Le dialogue est drôle et inconfortable : si tout le monde joue un rôle pour plaire aux puissants, qui est le plus malhonnête ? Diderot n'a pas publié ce texte de son vivant. Une courte présentation, au début, raconte son histoire. Pour La Religieuse et Jacques le Fataliste, consultez leurs propres fiches sur le site.`,
+Diderot n'a pas publié ce texte de son vivant. Une courte présentation, au début du PDF, raconte son histoire compliquée. L'ensemble compte 51 pages. Il n'y a pas de chapitres : lisez-le d'une traite, comme une conversation entendue à la table voisine.`,
   },
   {
     slug: "le-scarabee-d-or",
@@ -233,7 +233,7 @@ Les trois parties commencent aux pages 2, 104 et 207 : la marche, la bataille, l
 
 Premier des vingt romans des Rougon-Macquart, ce livre présente toute la famille et son ancêtre, tante Dide. Zola y pose sa question de départ : que doit-on à l'hérédité, et que doit-on à l'ambition ?
 
-Malgré le titre de la fiche, ce PDF de 408 pages contient seulement La Fortune des Rougon ; La Curée n'y figure pas. C'est un fac-similé de 1906, aux caractères lisibles, mais la recherche de mots y est peu fiable.`,
+Ce PDF de 408 pages est le fac-similé d'une édition de 1906, aux caractères lisibles ; la recherche de mots y est peu fiable. La suite de la série, La Curée, suit un des fils Rougon à Paris et se trouve aussi sur le site.`,
   },
   {
     slug: "le-roman-experimental",
@@ -342,11 +342,11 @@ Ce PDF de 392 pages est le fac-similé d'une édition ancienne, lisible à l'éc
   {
     slug: "la-comedie-humaine-of-honore-de-balzac",
     wrongWiki: true,
-    text: `Attention : le titre de cette fiche est trompeur. Ce PDF ne contient pas La Comédie humaine, mais un livre en anglais sur son auteur : Balzac, A Memoir, de Katharine Prescott Wormeley. C'est le volume XXXII d'une grande édition américaine de ses œuvres, publié à Boston en 1899.
+    text: `Who was the man behind The Human Comedy? Katharine Prescott Wormeley knew his sentences better than most, for she was his American translator. In this memoir she tells English-speaking readers about the life of Honoré de Balzac, the French novelist who set out to describe a whole society.
 
-Katharine Prescott Wormeley était la traductrice de Balzac aux États-Unis. Elle raconte ici la vie de l'écrivain pour des lecteurs américains. L'ouvrage intéressera ceux qui lisent l'anglais et veulent savoir comment Balzac était présenté à l'étranger à la fin du XIXe siècle.
+The book is useful in two ways. It introduces Balzac to people who have read only one or two of his novels, and it shows how he was admired in the United States at the end of the nineteenth century. Modern biographers know more and judge differently, so treat it as a portrait of its time.
 
-Le document est un fac-similé de 427 pages, sans recherche de mots. Pour découvrir La Comédie humaine elle-même, commencez par Le Père Goriot, disponible en français sur le site.`,
+Our PDF reproduces the edition published in Boston by Little, Brown, and Company in 1899, as a volume of the Centenary Edition of his works. It is a scan of 427 pages, and words cannot be searched. The text is entirely in English; it contains no novel by Balzac.`,
   },
   {
     slug: "la-cousine-bette-scenes-de-la-vie-parisienne",
@@ -362,7 +362,7 @@ Cette édition est un fac-similé de 586 pages. À lire avec Le Cousin Pons : le
 
 Balzac a placé ce court récit en tête de sa Comédie humaine. En quelques pages, il pose une question cruelle : l'amour suffit-il quand on ne parle pas la même langue ? La visite d'Augustine à sa rivale, la duchesse de Carigliano, est un petit chef-d'œuvre.
 
-Malgré le titre de la fiche, ce PDF de 34 pages contient seulement La Maison du chat-qui-pelote. Une lecture idéale pour commencer Balzac.`,
+Ce PDF de 34 pages donne le texte complet de la nouvelle, d'après l'édition Furne, celle que Balzac avait relue. Une lecture idéale pour commencer cet auteur.`,
   },
   {
     slug: "la-rabouilleuse",

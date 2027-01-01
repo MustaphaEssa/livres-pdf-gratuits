@@ -70,6 +70,7 @@ export const DUPLICATE_BOOKS: Readonly<Record<string, string>> = {
   "les-trois-mousquetaires-dumas": "les-trois-mousquetaires",
   "lettres-philosophiques": "lettres-philosophiques-voltaire",
   "lucien-leuwen-ou-l-amarante-et-le-noir-tome-premier": "lucien-leuwen-stendhal",
+  "lucien-leuwen-ou-l-amarante-et-le-noir-tome-second": "lucien-leuwen-stendhal",
   "lucrece-borgia": "lucrece-borgia-marie-tudor-angelo",
   "madame-bovary-moeurs-de-province": "madame-bovary",
   "mademoiselle-la-quintinie": "mademoiselle-la-quintinie-sand",

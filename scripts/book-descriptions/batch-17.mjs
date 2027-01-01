@@ -156,11 +156,11 @@ Maeterlinck, prix Nobel belge, a écrit une pièce que l'on peut jouer à l'éco
   },
   {
     slug: "don-quichotte-de-la-manche",
-    text: `Ce PDF ne contient pas tout Don Quichotte : c'est le tome V de la traduction de Florian, dans une petite édition de 1802. Il commence au chapitre XX de la seconde partie, avec la descente dans la caverne de Montésinos.
+    text: `Voici un seul volume de Don Quichotte : le tome V de la traduction de Florian, dans une petite édition de 1802. Il commence au chapitre XX de la seconde partie, avec la descente dans la caverne de Montésinos.
 
 On y suit donc le chevalier déjà célèbre. Un duc et une duchesse, qui ont lu ses aventures, l'invitent dans leur château et s'amusent à ses dépens : géants, duègnes à barbe, cheval de bois censé voler. Sancho attend toujours son île. On rit, mais on finit par se demander qui est vraiment fou.
 
-Florian a raccourci et adouci Cervantès ; sa langue est élégante et facile. Ce fac-similé de 205 petites pages, sans recherche de mots, plaira aux amateurs de livres anciens. Pour découvrir le roman, choisissez plutôt une édition complète.`,
+Florian a raccourci et adouci Cervantès ; sa langue est élégante et facile. Ce fac-similé de 205 petites pages, sans recherche de mots, plaira aux amateurs de livres anciens. Pour découvrir le roman, choisissez plutôt L'ingénieux chevalier Don Quichotte de la Manche, une édition complète, également sur le site.`,
   },
   {
     slug: "l-ecole-des-femmes-comedie",
@@ -212,7 +212,7 @@ Chapitres très courts, presque comme un journal. Texte complet en 97 pages. Il 
   },
   {
     slug: "ramuntcho",
-    text: `Attention : ce PDF contient la pièce de théâtre que Pierre Loti a tirée de Ramuntcho, et non le roman de 1897. Elle a paru en mars 1908 dans L'Illustration théâtrale, une revue qui publiait les pièces jouées à Paris.
+    text: `Pierre Loti a tiré lui-même cette pièce en cinq actes de son roman Ramuntcho, publié en 1897. Elle a paru en mars 1908 dans L'Illustration théâtrale, une revue qui publiait les pièces jouées à Paris.
 
 Ramuntcho, fils de Franchita et d'un père inconnu, vit au Pays basque. La nuit, il passe des marchandises en contrebande à la frontière ; le dimanche, il est un champion de pelote. Il aime Gracieuse, mais la mère de la jeune fille le refuse. Quand il revient du service militaire, elle est au couvent.
 
@@ -256,15 +256,15 @@ On peut picorer. L'image de la cristallisation apparaît dès les premières diz
 
 Stendhal n'a jamais fini ce roman, commencé entre Le Rouge et le Noir et La Chartreuse de Parme. On y voit la France de Louis-Philippe, l'argent, les élections, la peur des opinions. L'humour y est plus léger que dans Le Rouge.
 
-Attention : ce fac-similé de 302 pages est seulement le tome premier. L'édition, de 1923, est ornée de bois gravés de Maximilien Vox, et le texte a été reconstitué par Jean de Mitty ; les éditions modernes diffèrent.`,
+Ce PDF de 263 pages réunit les deux tomes de l'édition de 1923, sans les gravures. La deuxième partie, à Paris, commence à la page 126. Le texte a été reconstitué et abrégé par Jean de Mitty, le premier éditeur du roman ; les éditions modernes, établies sur les manuscrits, sont plus longues.`,
   },
   {
     slug: "vie-de-henri-brulard-stendhal",
     text: `Stendhal raconte sa jeunesse sous un faux nom, Henri Brulard. Il écrit vite, dessine des plans dans les marges, se corrige, avoue qu'il ne sait plus. Cette franchise donne un des textes les plus vivants du XIXe siècle sur la mémoire : que reste-t-il vraiment d'une enfance ?
 
-Ce PDF est le tome second. Il commence au chapitre XXX, quand le jeune homme approche de ses seize ans, et le mène de Grenoble à Paris, puis au passage du Saint-Bernard avec l'armée de Bonaparte, jusqu'à l'arrivée à Milan, où le bonheur l'empêche presque d'écrire.
+Il part de ses cinquante ans, puis remonte à Grenoble : une mère adorée, perdue à sept ans (page 33), un père détesté, un grand-père aimé, les mathématiques comme moyen de s'enfuir. Viennent ensuite Paris, le passage du Saint-Bernard avec l'armée de Bonaparte et l'arrivée à Milan, où le bonheur l'empêche presque d'écrire.
 
-Plus de la moitié du volume est occupée par des notes et des documents : notices, famille, plan de Grenoble. C'est un fac-similé de l'édition Champion de 1913, 448 pages, utile surtout aux passionnés et aux étudiants.`,
+Ce PDF de 303 pages contient les deux tomes de l'édition Champion de 1913, établie sur les manuscrits par Henry Debraye. Le récit commence à la page 18 et le tome second à la page 170. Les annexes, à partir de la page 259, intéresseront surtout les passionnés et les étudiants.`,
   },
   {
     slug: "emaux-et-camees",
