@@ -58,6 +58,11 @@ import { TWELFTH_NIGHT } from "./study-path-twelfth-night";
 import { ANTONY_CLEOPATRA } from "./study-path-antony-cleopatra";
 import { ANTERO_SONETOS } from "./study-path-antero-sonetos";
 import { FREI_LUIS } from "./study-path-frei-luis";
+import { OS_LUSIADAS } from "./study-path-os-lusiadas";
+import { AMOR_DE_PERDICAO } from "./study-path-amor-de-perdicao";
+import { OS_MAIAS } from "./study-path-os-maias";
+import { A_CIDADE_E_AS_SERRAS } from "./study-path-a-cidade-e-as-serras";
+import { A_ILUSTRE_CASA_DE_RAMIRES } from "./study-path-a-ilustre-casa-de-ramires";
 import { withAnalysis } from "./study-analyses-fr";
 import { withSchema } from "./study-schemas";
 
@@ -218,6 +223,11 @@ const PATHS: Record<string, StudyPath> = {
   "on-ne-badine-pas-avec-l-amour": BADINE,
   "pot-bouille": POT_BOUILLE,
   "frei-luis-de-sousa": FREI_LUIS,
+  "os-lusiadas": OS_LUSIADAS,
+  "amor-de-perdicao": AMOR_DE_PERDICAO,
+  "os-maias": OS_MAIAS,
+  "a-cidade-e-as-serras": A_CIDADE_E_AS_SERRAS,
+  "a-ilustre-casa-de-ramires": A_ILUSTRE_CASA_DE_RAMIRES,
   "sonetos-antero-de-quental": ANTERO_SONETOS,
   "therese-raquin": {
     bookSlug: "therese-raquin",

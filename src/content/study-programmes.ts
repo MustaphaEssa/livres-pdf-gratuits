@@ -249,7 +249,7 @@ export const STUDY_PROGRAMMES: StudyProgramme[] = [
       "La liste d'éducation littéraire de la dixième année comprend notamment l'épopée de Camões, disponible ici en portugais.",
     source: { label: "Aprendizagens Essenciais, Português 10.º ano (DGE, mars 2026)", url: "https://www.dge.mec.pt/sites/default/files/es_10_portugues.pdf" },
     works: [
-      { title: "Os Lusíadas", author: "Luís de Camões", bookSlug: "os-lusiadas", note: "Épopée : les réflexions du poète" },
+      { title: "Os Lusíadas", author: "Luís de Camões", path: "os-lusiadas", bookSlug: "os-lusiadas", note: "Épopée : les réflexions du poète" },
     ],
   },
   {
@@ -264,10 +264,10 @@ export const STUDY_PROGRAMMES: StudyProgramme[] = [
     source: { label: "Aprendizagens Essenciais, Português 11.º ano (DGE, mars 2026)", url: "https://www.dge.mec.pt/sites/default/files/es_11_portugues.pdf" },
     works: [
       { title: "Frei Luís de Sousa", author: "Almeida Garrett", path: "frei-luis-de-sousa", bookSlug: "frei-luiz-de-sousa", note: "Drame, lecture intégrale" },
-      { title: "Os Maias", author: "Eça de Queirós", bookSlug: "os-maias-episodios-da-vida-romantica", note: "Roman, au choix" },
-      { title: "A Cidade e as Serras", author: "Eça de Queirós", bookSlug: "a-cidade-e-as-serras", note: "Roman, au choix" },
-      { title: "A Ilustre Casa de Ramires", author: "Eça de Queirós", bookSlug: "a-illustre-casa-de-ramires", note: "Roman, au choix" },
-      { title: "Amor de Perdição", author: "Camilo Castelo Branco", bookSlug: "amor-de-perdicao-memorias-d-uma-familia", note: "Roman, au choix" },
+      { title: "Os Maias", author: "Eça de Queirós", path: "os-maias", bookSlug: "os-maias-episodios-da-vida-romantica", note: "Roman, au choix" },
+      { title: "A Cidade e as Serras", author: "Eça de Queirós", path: "a-cidade-e-as-serras", bookSlug: "a-cidade-e-as-serras", note: "Roman, au choix" },
+      { title: "A Ilustre Casa de Ramires", author: "Eça de Queirós", path: "a-ilustre-casa-de-ramires", bookSlug: "a-illustre-casa-de-ramires", note: "Roman, au choix" },
+      { title: "Amor de Perdição", author: "Camilo Castelo Branco", path: "amor-de-perdicao", bookSlug: "amor-de-perdicao-memorias-d-uma-familia", note: "Roman, au choix" },
       { title: "Sonetos completos", author: "Antero de Quental", path: "sonetos-antero-de-quental", bookSlug: "os-sonetos-completos-de-anthero-de-quental", note: "Poésie : quatre sonnets à choisir" },
     ],
   },
