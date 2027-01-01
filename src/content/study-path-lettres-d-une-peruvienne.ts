@@ -1,5 +1,5 @@
-// Françoise de Graffigny, « Lettres d'une Péruvienne », première édition (1747), transcription relue sur Wikisource,
-// orthographe modernisée par nos soins. Les ajouts de 1752 (introduction historique, lettres XXVIII, XXIX, XXX et XXXIV) ne sont pas dans ce PDF.
+// Françoise de Graffigny, « Lettres d'une Péruvienne » : texte de 1747 (transcription relue sur Wikisource), complété par les ajouts de 1752
+// (introduction historique, lettres XXVIII, XXIX, XXX et XXXIV ; Paris, Duchesne, 1752, scan d'Internet Archive). Numéros de 1752. Orthographe modernisée par nos soins.
 import type { StudyPath } from "./study-paths";
 
 export const LETTRES_PERUVIENNE: StudyPath = {
@@ -16,10 +16,10 @@ export const LETTRES_PERUVIENNE: StudyPath = {
   metaTitle: "Lettres d'une Péruvienne : résumé, quiz et analyse (bac 2027)",
   metaDescription:
     "Graffigny au bac 2027 : résumé des lettres, quiz de 20 questions avec la page, citations à apprendre, analyse, questions d'oral et fiche à imprimer.",
-  lead: "Zilia, jeune Péruvienne enlevée de son pays, découvre la France et la juge. Attention : notre PDF donne la première édition (1747, 38 lettres). Le bac demande aussi les ajouts de 1752 : l'introduction historique et les lettres 28, 29, 30 et 34. Lisez-les dans votre édition de classe, où les numéros changent à partir de la lettre 28.",
+  lead: "Zilia, jeune Péruvienne enlevée de son pays, découvre la France et la juge. Notre PDF contient les 41 lettres, avec les ajouts de 1752 demandés au bac : l'introduction historique et les lettres 28, 29, 30 et 34.",
   unit: { one: "Lettre", many: "Lettres" },
-  chapterPages: [3, 4, 7, 8, 10, 11, 12, 12, 13, 14, 15, 17, 19, 21, 22, 23, 24, 25, 26, 27, 29, 30, 31, 34, 35, 36, 38, 40, 41, 43, 44, 45, 49, 49, 50, 51, 52, 53],
-  lastPage: 54,
+  chapterPages: [6, 7, 10, 11, 13, 14, 15, 15, 16, 17, 18, 20, 22, 24, 25, 26, 27, 28, 29, 30, 32, 33, 34, 37, 38, 39, 41, 43, 44, 47, 47, 49, 50, 51, 55, 58, 59, 60, 61, 62, 63],
+  lastPage: 64,
   parts: [
     {
       title: "L'enlèvement",
@@ -84,9 +84,9 @@ export const LETTRES_PERUVIENNE: StudyPath = {
     {
       title: "Le monde et la maison de Zilia",
       from: 26,
-      to: 33,
+      to: 36,
       summary:
-        "Zilia attend Aza. Elle retrouve les trésors du Temple, pris sur le bateau espagnol. Céline se marie. Dans les salons, Zilia voit la médisance, les duels et l'injustice faite aux femmes. Déterville et Céline lui offrent une surprise : une maison à la campagne, achetée avec la chaise d'or du Temple.",
+        "Zilia attend Aza. Elle retrouve les trésors du Temple, pris sur le bateau espagnol. Céline se marie. Zilia critique le goût du luxe (lettre 29), la médisance, et l'éducation donnée aux femmes (lettre 34). Déterville et Céline lui offrent une surprise : une maison à la campagne, achetée avec la chaise d'or du Temple.",
       points: [
         "Le portrait des Français est drôle, mais sévère.",
         "Zilia montre que les hommes et les femmes ne sont pas jugés de la même façon.",
@@ -95,8 +95,8 @@ export const LETTRES_PERUVIENNE: StudyPath = {
     },
     {
       title: "La trahison et la liberté",
-      from: 34,
-      to: 38,
+      from: 37,
+      to: 41,
       summary:
         "Déterville part à Malte pour laisser la place à Aza. Mais Aza arrive froid et changé : converti, il veut épouser une Espagnole. Zilia croit mourir de douleur. Elle se retire dans sa maison, lit et retrouve le calme. Déterville revient. Elle refuse de l'épouser et lui propose une amitié, l'étude et le plaisir d'exister.",
       points: [
@@ -107,70 +107,70 @@ export const LETTRES_PERUVIENNE: StudyPath = {
     },
   ],
   quiz: [
-    { question: "Où Zilia se trouve-t-elle quand on l'enlève ?", options: ["Dans le Temple du Soleil", "Dans le palais d'Aza", "Dans un port"], answer: 0, proof: "Arrachée de la demeure sacrée, traînée ignominieusement *hors du Temple*", page: 4 },
-    { question: "Qu'a-t-elle pu garder avec elle ?", options: ["Un bijou d'or", "Ses quipos", "Un portrait d'Aza"], answer: 1, proof: "je ne sais par quel heureux hasard *j'ai conservé mes Quipos*", page: 4 },
-    { question: "Que cherchent surtout les soldats dans le Temple ?", options: ["Des armes", "Des livres", "De l'or"], answer: 2, proof: "ils arrachaient *jusqu'aux lames d'or* dont les murs étaient revêtus", page: 4 },
-    { question: "Qu'est-ce qu'Aza a voulu pour Zilia ?", options: ["Qu'elle reçoive un savoir", "Qu'elle quitte le pays", "Qu'elle apprenne l'espagnol"], answer: 0, proof: "*ornassent mon entendement* de leurs sublimes connaissances", page: 5 },
-    { question: "Qu'est-ce que la « maison flottante » ?", options: ["Une île", "Un bateau", "Un pont"], answer: 1, proof: "Je suis dans une de *ces maisons flottantes*, dont les Espagnols se sont servis pour atteindre jusqu'à nos malheureuses Contrées", page: 11 },
-    { question: "Avec quel objet Déterville lui fait-il voir la terre ?", options: ["Une carte", "Un miroir", "Une longue-vue"], answer: 2, proof: "en me faisant regarder à travers *une espèce de canne percée*, il m'a fait voir la terre dans un éloignement", page: 13 },
-    { question: "Quelle phrase Déterville lui fait-il répéter, sans qu'elle la comprenne ?", options: ["« Je vous aime »", "« Je vous remercie »", "« Je veux partir »"], answer: 0, proof: "dès que j'ai répété après lui, *oui, je vous aime*", page: 14 },
-    { question: "Qui est la jeune personne habillée en Vierge du Soleil qu'elle court embrasser ?", options: ["Une amie du Pérou", "Son reflet dans un miroir", "Une statue"], answer: 1, proof: "Le Cacique m'a fait comprendre que *la figure que je voyais, était la mienne*", page: 15 },
-    { question: "Comment appelle-t-elle le carrosse ?", options: ["Le char du Soleil", "La chaise d'or", "La cabane roulante"], answer: 2, proof: "me faire sortir tous les jours de *la cabane roulante* pour me laisser contempler à loisir les merveilles", page: 18 },
-    { question: "Dans un salon, comment une femme réagit-elle en voyant Zilia ?", options: ["Elle éclate de rire", "Elle la salue", "Elle s'enfuit"], answer: 0, proof: "elle fit, en jetant les yeux sur moi, *un éclat de rire*", page: 21 },
-    { question: "Pourquoi doit-elle apprendre à écrire avec une plume ?", options: ["Déterville l'y oblige", "Ses cordons sont presque finis", "Aza le lui demande"], answer: 1, proof: "Il me reste *si peu de Quipos*, mon cher Aza, qu'à peine j'ose en faire usage.", page: 23 },
-    { question: "Pourquoi Madame Déterville veut-elle faire de Céline une religieuse ?", options: ["Pour la punir d'un vol", "Parce que Céline le désire", "Pour enrichir son fils aîné"], answer: 2, proof: "pour obliger Céline à prendre l'habit de Vierge, afin de *rendre son fils aîné plus riche*", page: 27 },
-    { question: "Selon Zilia, que ne peut-on pas avoir en France sans or ?", options: ["Un morceau de terre", "Un ami", "Un maître à écrire"], answer: 0, proof: "Sans avoir de l'or, il est impossible d'*acquérir une portion de cette terre*", page: 28 },
-    { question: "Quand elle dit « je vous aime » à Déterville, que veut-elle dire ?", options: ["Qu'elle veut l'épouser", "Qu'elle a pour lui de l'amitié", "Qu'elle oublie Aza"], answer: 1, proof: "que *l'amitié et la reconnaissance* m'attachent à vous", page: 32 },
-    { question: "Où se trouve Aza quand elle reçoit enfin de ses nouvelles ?", options: ["Au Pérou", "À Malte", "À la cour d'Espagne"], answer: 2, proof: "que tu vis sans péril *à la Cour d'Espagne*", page: 35 },
-    { question: "Qu'est devenue la chaise d'or de l'Inca ?", options: ["Une maison avec un jardin", "Un cadeau pour le roi", "Une statue du Soleil"], answer: 0, proof: "s'est *transformée en maison, en jardin, en terres*", page: 48 },
-    { question: "Qu'est-ce qui oblige un homme à risquer sa vie en duel ?", options: ["Une dette", "Des paroles dites contre lui", "Un ordre du roi"], answer: 1, proof: "s'il apprend que cet autre *a tenu quelques discours contre lui*", page: 45 },
-    { question: "Qui Aza veut-il épouser ?", options: ["Zilia", "Céline", "Une jeune Espagnole"], answer: 2, proof: "Séduit par les charmes d'*une jeune Espagnole*, prêt à s'unir à elle", page: 51 },
-    { question: "Que propose Zilia à Déterville à la fin ?", options: ["Son amitié", "Le mariage", "De partir au Pérou"], answer: 0, proof: "tout ce que *l'amitié inspire de sentiments sont à vous*", page: 53 },
-    { question: "Quel plaisir trop oublié célèbre-t-elle dans la dernière lettre ?", options: ["Le plaisir de voyager", "Le plaisir d'exister", "Le plaisir d'être riche"], answer: 1, proof: "*Le plaisir d'être* ; ce plaisir oublié, ignoré même de tant d'aveugles humains", page: 54 },
+    { question: "Où Zilia se trouve-t-elle quand on l'enlève ?", options: ["Dans le Temple du Soleil", "Dans le palais d'Aza", "Dans un port"], answer: 0, proof: "Arrachée de la demeure sacrée, traînée ignominieusement *hors du Temple*", page: 7 },
+    { question: "Qu'a-t-elle pu garder avec elle ?", options: ["Un bijou d'or", "Ses quipos", "Un portrait d'Aza"], answer: 1, proof: "je ne sais par quel heureux hasard *j'ai conservé mes Quipos*", page: 7 },
+    { question: "Selon l'introduction historique, qui fut le premier Inca ?", options: ["Viracocha", "Pachacamac", "Mancocapac"], answer: 2, proof: "*Mancocapac*, selon la tradition de ces Peuples, fut leur Législateur, et leur premier Inca.", page: 3 },
+    { question: "Qu'est-ce qu'Aza a voulu pour Zilia ?", options: ["Qu'elle reçoive un savoir", "Qu'elle quitte le pays", "Qu'elle apprenne l'espagnol"], answer: 0, proof: "*ornassent mon entendement* de leurs sublimes connaissances", page: 8 },
+    { question: "Qu'est-ce que la « maison flottante » ?", options: ["Une île", "Un bateau", "Un pont"], answer: 1, proof: "Je suis dans une de *ces maisons flottantes*, dont les Espagnols se sont servis pour atteindre jusqu'à nos malheureuses Contrées", page: 14 },
+    { question: "Avec quel objet Déterville lui fait-il voir la terre ?", options: ["Une carte", "Un miroir", "Une longue-vue"], answer: 2, proof: "en me faisant regarder à travers *une espèce de canne percée*, il m'a fait voir la terre dans un éloignement", page: 16 },
+    { question: "Quelle phrase Déterville lui fait-il répéter, sans qu'elle la comprenne ?", options: ["« Je vous aime »", "« Je vous remercie »", "« Je veux partir »"], answer: 0, proof: "dès que j'ai répété après lui, *oui, je vous aime*", page: 17 },
+    { question: "Qui est la jeune personne habillée en Vierge du Soleil qu'elle court embrasser ?", options: ["Une amie du Pérou", "Son reflet dans un miroir", "Une statue"], answer: 1, proof: "Le Cacique m'a fait comprendre que *la figure que je voyais, était la mienne*", page: 18 },
+    { question: "Comment appelle-t-elle le carrosse ?", options: ["Le char du Soleil", "La chaise d'or", "La cabane roulante"], answer: 2, proof: "me faire sortir tous les jours de *la cabane roulante* pour me laisser contempler à loisir les merveilles", page: 21 },
+    { question: "Dans un salon, comment une femme réagit-elle en voyant Zilia ?", options: ["Elle éclate de rire", "Elle la salue", "Elle s'enfuit"], answer: 0, proof: "elle fit, en jetant les yeux sur moi, *un éclat de rire*", page: 24 },
+    { question: "Pourquoi doit-elle apprendre à écrire avec une plume ?", options: ["Déterville l'y oblige", "Ses cordons sont presque finis", "Aza le lui demande"], answer: 1, proof: "Il me reste *si peu de Quipos*, mon cher Aza, qu'à peine j'ose en faire usage.", page: 26 },
+    { question: "Pourquoi Madame Déterville veut-elle faire de Céline une religieuse ?", options: ["Pour la punir d'un vol", "Parce que Céline le désire", "Pour enrichir son fils aîné"], answer: 2, proof: "pour obliger Céline à prendre l'habit de Vierge, afin de *rendre son fils aîné plus riche*", page: 30 },
+    { question: "Selon Zilia, que ne peut-on pas avoir en France sans or ?", options: ["Un morceau de terre", "Un ami", "Un maître à écrire"], answer: 0, proof: "Sans avoir de l'or, il est impossible d'*acquérir une portion de cette terre*", page: 31 },
+    { question: "Quand elle dit « je vous aime » à Déterville, que veut-elle dire ?", options: ["Qu'elle veut l'épouser", "Qu'elle a pour lui de l'amitié", "Qu'elle oublie Aza"], answer: 1, proof: "que *l'amitié et la reconnaissance* m'attachent à vous", page: 35 },
+    { question: "Où se trouve Aza quand elle reçoit enfin de ses nouvelles ?", options: ["Au Pérou", "À Malte", "À la cour d'Espagne"], answer: 2, proof: "que tu vis sans péril *à la Cour d'Espagne*", page: 38 },
+    { question: "Qu'est devenue la chaise d'or de l'Inca ?", options: ["Une maison avec un jardin", "Un cadeau pour le roi", "Une statue du Soleil"], answer: 0, proof: "s'est *transformée en maison, en jardin, en terres*", page: 57 },
+    { question: "D'après la lettre 34, où envoie-t-on les filles pour les instruire ?", options: ["À la cour", "Au couvent", "Chez un savant"], answer: 1, proof: "*on les enferme dans une Maison Religieuse*, pour leur apprendre à vivre dans le monde", page: 52 },
+    { question: "Qui Aza veut-il épouser ?", options: ["Zilia", "Céline", "Une jeune Espagnole"], answer: 2, proof: "Séduit par les charmes d'*une jeune Espagnole*, prêt à s'unir à elle", page: 60 },
+    { question: "Que propose Zilia à Déterville à la fin ?", options: ["Son amitié", "Le mariage", "De partir au Pérou"], answer: 0, proof: "tout ce que *l'amitié inspire de sentiments sont à vous*", page: 63 },
+    { question: "Quel plaisir trop oublié célèbre-t-elle dans la dernière lettre ?", options: ["Le plaisir de voyager", "Le plaisir d'exister", "Le plaisir d'être riche"], answer: 1, proof: "*Le plaisir d'être* ; ce plaisir oublié, ignoré même de tant d'aveugles humains", page: 63 },
   ],
   quotes: [
-    { start: "cette pensée si douce, ce bonheur si pur,", end: "je suis, je vis, j'existe", theme: "Le bonheur", use: "Pour montrer que Zilia trouve son bonheur en elle-même.", page: 54 },
-    { start: "Heureuse la nation qui n'a que la nature pour guide,", end: "la vérité pour mobile et la vertu pour principe.", theme: "La critique", use: "Pour opposer le Pérou rêvé à la France des apparences.", page: 44 },
-    { start: "Le bon sens sourit à leurs gentillesses", end: "et les remet froidement à leur place.", theme: "La satire", use: "Pour parler du ton moqueur de Zilia envers les Français.", page: 44 },
-    { start: "L'intelligence des Langues", end: "serait-elle celle de l'âme ?", theme: "Le langage", use: "Pour montrer le lien entre parler et comprendre.", page: 14 },
-    { start: "je serais restée dans le néant,", end: "où mon sexe est condamné.", theme: "Les femmes", use: "Pour parler de l'accès des femmes au savoir.", page: 5 },
-    { start: "ces nœuds qui me semblaient être", end: "une chaîne de communication de mon cœur au tien", theme: "L'écriture", use: "Pour expliquer le rôle des quipos.", page: 25 },
-    { start: "une portion de cette terre", end: "que la nature a donnée à tous les hommes", theme: "L'argent", use: "Pour parler de la critique de la propriété et des inégalités.", page: 28 },
-    { start: "tout ce que je vois", end: "me ravit et m'enchante", theme: "La découverte", use: "Pour illustrer le parcours : un univers nouveau.", page: 18 },
-    { start: "elle me paraît un univers", end: "plutôt qu'une habitation particulière", theme: "Le regard", use: "Pour montrer Paris vu par une étrangère.", page: 19 },
-    { start: "fidèle à moi-même,", end: "je ne serai point parjure", theme: "La liberté", use: "Pour expliquer le refus d'épouser Déterville.", page: 53 },
+    { start: "cette pensée si douce, ce bonheur si pur,", end: "je suis, je vis, j'existe", theme: "Le bonheur", use: "Pour montrer que Zilia trouve son bonheur en elle-même.", page: 63 },
+    { start: "Heureuse la nation qui n'a que la nature pour guide,", end: "la vérité pour mobile et la vertu pour principe.", theme: "La critique", use: "Pour opposer le Pérou rêvé à la France des apparences.", page: 50 },
+    { start: "on les enferme dans une Maison Religieuse,", end: "pour leur apprendre à vivre dans le monde", theme: "L'éducation", use: "Pour montrer, avec la lettre 34, que l'éducation des filles est absurde.", page: 52 },
+    { start: "L'intelligence des Langues", end: "serait-elle celle de l'âme ?", theme: "Le langage", use: "Pour montrer le lien entre parler et comprendre.", page: 17 },
+    { start: "je serais restée dans le néant,", end: "où mon sexe est condamné.", theme: "Les femmes", use: "Pour parler de l'accès des femmes au savoir.", page: 8 },
+    { start: "ces nœuds qui me semblaient être", end: "une chaîne de communication de mon cœur au tien", theme: "L'écriture", use: "Pour expliquer le rôle des quipos.", page: 28 },
+    { start: "qui n'a que des vertus est plat,", end: "et qui n'a que du bon sens est sot", theme: "Les apparences", use: "Pour résumer, avec la lettre 29, une société qui préfère le superflu.", page: 46 },
+    { start: "tout ce que je vois", end: "me ravit et m'enchante", theme: "La découverte", use: "Pour illustrer le parcours : un univers nouveau.", page: 21 },
+    { start: "elle me paraît un univers", end: "plutôt qu'une habitation particulière", theme: "Le regard", use: "Pour montrer Paris vu par une étrangère.", page: 22 },
+    { start: "fidèle à moi-même,", end: "je ne serai point parjure", theme: "La liberté", use: "Pour expliquer le refus d'épouser Déterville.", page: 63 },
   ],
   oral: [
     {
       question: "Comment le regard de Zilia rend-il la France étrange ?",
       hints: [
-        { label: "Les objets", text: "Elle décrit sans nommer : miroir, longue-vue, carrosse.", page: 15 },
-        { label: "Les gens", text: "Les Français sont appelés « Sauvages ».", page: 21 },
-        { label: "L'effet", text: "Nous revoyons notre monde comme pour la première fois.", page: 18 },
+        { label: "Les objets", text: "Elle décrit sans nommer : miroir, longue-vue, carrosse.", page: 18 },
+        { label: "Les gens", text: "Les Français sont appelés « Sauvages ».", page: 24 },
+        { label: "L'effet", text: "Nous revoyons notre monde comme pour la première fois.", page: 21 },
       ],
     },
     {
       question: "Quelle critique de la société trouve-t-on dans ces lettres ?",
       hints: [
-        { label: "L'argent", text: "Sans or, on ne peut ni vivre ni être respecté.", page: 28 },
-        { label: "Les apparences", text: "On loue les présents, on critique les absents.", page: 43 },
-        { label: "La justice", text: "Les hommes offensent les femmes sans être punis.", page: 45 },
+        { label: "L'argent", text: "Sans or, on ne peut ni vivre ni être respecté.", page: 31 },
+        { label: "Les apparences", text: "On loue les présents, on critique les absents.", page: 50 },
+        { label: "La justice", text: "Les hommes offensent les femmes sans être punis.", page: 51 },
       ],
     },
     {
       question: "Zilia est-elle une héroïne libre ?",
       hints: [
-        { label: "Au début", text: "Elle est prisonnière et ne vit que pour Aza.", page: 3 },
-        { label: "Le savoir", text: "Elle apprend la langue et l'écriture.", page: 23 },
-        { label: "À la fin", text: "Elle refuse de nouvelles chaînes et choisit sa vie.", page: 53 },
+        { label: "Au début", text: "Elle est prisonnière et ne vit que pour Aza.", page: 6 },
+        { label: "Le savoir", text: "Elle apprend la langue et l'écriture.", page: 26 },
+        { label: "À la fin", text: "Elle refuse de nouvelles chaînes et choisit sa vie.", page: 63 },
       ],
     },
     {
       question: "Pourquoi avoir choisi la forme des lettres ?",
       hints: [
-        { label: "L'émotion", text: "Zilia écrit sur le moment, avec ses peurs et ses joies.", page: 11 },
-        { label: "L'erreur", text: "Elle se trompe, et le lecteur comprend avant elle.", page: 14 },
-        { label: "Le silence", text: "Nous ne lisons presque jamais de réponse.", page: 34 },
+        { label: "L'émotion", text: "Zilia écrit sur le moment, avec ses peurs et ses joies.", page: 14 },
+        { label: "L'erreur", text: "Elle se trompe, et le lecteur comprend avant elle.", page: 17 },
+        { label: "Le silence", text: "Nous ne lisons presque jamais de réponse.", page: 37 },
       ],
     },
   ],
@@ -192,10 +192,11 @@ export const LETTRES_PERUVIENNE: StudyPath = {
     ],
     quotes: [0, 1, 3, 4, 7],
     passages: [
-      { name: "L'attaque du Temple", page: 4 },
-      { name: "Le miroir", page: 15 },
-      { name: "La critique de l'argent", page: 28 },
-      { name: "Le refus et le plaisir d'être", page: 54 },
+      { name: "L'attaque du Temple", page: 7 },
+      { name: "Le miroir", page: 18 },
+      { name: "La critique de l'argent", page: 31 },
+      { name: "L'éducation des femmes (lettre 34)", page: 51 },
+      { name: "Le refus et le plaisir d'être", page: 63 },
     ],
   },
   analysis: {
@@ -203,14 +204,14 @@ export const LETTRES_PERUVIENNE: StudyPath = {
       {
         title: "Contexte",
         paragraphs: [
-          "Le roman paraît sans nom d'auteur en 1747 et connaît un grand succès. Françoise de Graffigny le reprend en 1752 : elle ajoute une introduction historique et de nouvelles lettres.",
+          "Le roman paraît sans nom d'auteur en 1747 et connaît un grand succès. Françoise de Graffigny le reprend en 1752 : elle ajoute une introduction historique et de nouvelles lettres. Ce PDF les contient toutes ; la lettre 28 de 1747, remplacée en 1752, est donnée en annexe.",
           "L'avertissement reprend une question célèbre des « Lettres persanes » de Montesquieu (1721) : comment peut-on être Persan ? L'idée est la même : faire juger la France par un étranger. Mais ici, l'étranger est une femme, et elle est seule.",
         ],
       },
       {
         title: "Structure",
         paragraphs: [
-          "Dans ce PDF, les lettres 1 à 33 s'adressent à Aza et les cinq dernières à Déterville. Le changement de destinataire marque la fin d'un amour et le début d'une autre vie.",
+          "Les lettres 1 à 36 s'adressent à Aza et les cinq dernières à Déterville. Le changement de destinataire marque la fin d'un amour et le début d'une autre vie.",
           "Les lettres 1 à 17 sont nouées avec les quipos. Ensuite, Zilia écrit en français. Plus elle maîtrise la langue, plus sa critique devient précise.",
         ],
       },
@@ -225,17 +226,17 @@ export const LETTRES_PERUVIENNE: StudyPath = {
         title: "Pour aller plus loin",
         paragraphs: [
           "La fin a surpris les premiers lecteurs : beaucoup attendaient un mariage. Zilia garde sa maison, ses livres et son indépendance.",
-          "Dans votre édition de classe, lisez la lettre 34 de 1752, sur l'éducation des femmes : elle complète la lettre 32 de ce PDF. Le Pérou du roman reste en partie imaginaire : il sert surtout à faire réfléchir sur la France.",
+          "Lisez ensemble les lettres 29 et 34, ajoutées en 1752. La première attaque le goût du superflu, la seconde l'éducation des femmes et les lois du mariage. Le Pérou du roman reste en partie imaginaire : il sert surtout à faire réfléchir sur la France.",
         ],
       },
     ],
     passages: [
-      { title: "Qui sont les barbares ?", quote: "La ville du Soleil, livrée à la fureur d'une Nation barbare", comment: "Dès la première lettre, les mots sont renversés : ce sont les conquérants européens qui sont barbares.", page: 3 },
-      { title: "Des sens qui trompent", quote: "l'usage des miens m'entraîne d'erreurs en erreurs", comment: "Zilia parle de ses sens. Voir ne suffit pas : il faut aussi comprendre la langue et les usages.", page: 14 },
-      { title: "Le spectacle de la nature", quote: "semble nous rapprocher du Créateur de tant de merveilles", comment: "Devant la campagne, l'étonnement n'est plus une peur mais une joie.", page: 18 },
-      { title: "Des écrivains mal payés", quote: "réduits à la triste nécessité de vendre leurs pensées", comment: "L'autrice, qui vit elle-même avec peu d'argent, glisse ici une plainte sur le sort des gens de lettres.", page: 30 },
-      { title: "Des jouets brillants", quote: "du poids aux yeux, de la légèreté au tact, la surface coloriée, un intérieur informe", comment: "Les Français sont comparés à des jouets : beaux dehors, vides dedans. L'accumulation rend l'attaque plus vive.", page: 44 },
-      { title: "Plus de chaînes", quote: "C'est en vain que vous vous flatteriez de faire prendre à mon cœur de nouvelles chaînes.", comment: "Le mot « chaînes » rappelle la prison du début. Cette fois, Zilia peut dire non.", page: 53 },
+      { title: "Qui sont les barbares ?", quote: "La ville du Soleil, livrée à la fureur d'une Nation barbare", comment: "Dès la première lettre, les mots sont renversés : ce sont les conquérants européens qui sont barbares.", page: 6 },
+      { title: "Des sens qui trompent", quote: "l'usage des miens m'entraîne d'erreurs en erreurs", comment: "Zilia parle de ses sens. Voir ne suffit pas : il faut aussi comprendre la langue et les usages.", page: 17 },
+      { title: "Le spectacle de la nature", quote: "semble nous rapprocher du Créateur de tant de merveilles", comment: "Devant la campagne, l'étonnement n'est plus une peur mais une joie.", page: 21 },
+      { title: "Une exigence injuste", quote: "exige d'elle la pratique des vertus, dont les hommes se dispensent", comment: "Dans la lettre 34, Zilia montre la contradiction : on demande aux femmes des vertus que les hommes n'ont pas et qu'on ne leur a pas apprises.", page: 54 },
+      { title: "Des jouets brillants", quote: "du poids aux yeux, de la légèreté au tact, la surface coloriée, un intérieur informe", comment: "Les Français sont comparés à des jouets : beaux dehors, vides dedans. L'accumulation rend l'attaque plus vive.", page: 50 },
+      { title: "Plus de chaînes", quote: "C'est en vain que vous vous flatteriez de faire prendre à mon cœur de nouvelles chaînes.", comment: "Le mot « chaînes » rappelle la prison du début. Cette fois, Zilia peut dire non.", page: 63 },
     ],
     questions: [
       { question: "En quoi la découverte d'un nouvel univers change-t-elle Zilia ?", plan: ["Un choc : la peur et les erreurs.", "Un apprentissage : la langue, l'écriture, l'observation.", "Une liberté : elle juge et choisit seule."] },
