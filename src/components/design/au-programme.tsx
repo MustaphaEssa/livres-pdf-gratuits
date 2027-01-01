@@ -57,6 +57,10 @@ export default function AuProgramme({ works }: { works: ExplorerWork[] }) {
             ),
           }))}
         />
+        <p className="ap-report">
+          Une erreur dans un programme ou une réclamation ?{" "}
+          <a href={`/contact?sujet=${encodeURIComponent("Réclamation : section Au programme")}`}>Signalez-la</a>.
+        </p>
       </div>
     </section>
   );

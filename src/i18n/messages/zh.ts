@@ -168,7 +168,7 @@ export const zh: DeepPartial<PublicMessages> = {
   },
   contact: {
     title: "联系我们", subtitle: "有问题、建议，或想与我们合作？欢迎给我们留言。",
-    sentTitle: "消息已发送！", sentText: "感谢你的来信，我们会尽快回复。",
+    sentTitle: "消息已发送！", error: "消息发送失败。请发送邮件至", sentText: "感谢你的来信，我们会尽快回复。",
     name: "全名", namePlaceholder: "你的名字", email: "电子邮箱", subject: "主题", subjectPlaceholder: "消息主题",
     message: "消息", messagePlaceholder: "你的消息…", send: "发送消息", infoTitle: "联系方式", phone: "电话", address: "地址",
     addressValue: "摩洛哥", hoursTitle: "工作时间", hoursWeek: "周一至周五：9:00 - 18:00", hoursSat: "周六：9:00 - 13:00",

@@ -180,7 +180,7 @@ export const tr: DeepPartial<PublicMessages> = {
   },
   contact: {
     title: "Bize ulaşın", subtitle: "Bir sorunuz, öneriniz mi var ya da bizimle iş birliği mi yapmak istiyorsunuz? Bize yazın.",
-    sentTitle: "Mesaj gönderildi!", sentText: "Bize ulaştığınız için teşekkürler. En kısa sürede yanıt vereceğiz.",
+    sentTitle: "Mesaj gönderildi!", error: "Mesaj gönderilemedi. Şu adrese yazın:", sentText: "Bize ulaştığınız için teşekkürler. En kısa sürede yanıt vereceğiz.",
     name: "Ad soyad", namePlaceholder: "Adınız", email: "E-posta", subject: "Konu", subjectPlaceholder: "Mesajınızın konusu",
     message: "Mesaj", messagePlaceholder: "Mesajınız…", send: "Mesajı gönder", infoTitle: "İletişim bilgileri",
     phone: "Telefon", address: "Adres", addressValue: "Fas", hoursTitle: "Çalışma saatleri",

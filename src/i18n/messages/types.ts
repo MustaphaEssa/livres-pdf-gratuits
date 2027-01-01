@@ -137,7 +137,7 @@ export interface PublicMessages {
     title: string; yourName: string; placeholder: string; publish: string; sending: string; empty: string; anonymous: string;
   };
   contact: {
-    title: string; subtitle: string; sentTitle: string; sentText: string;
+    title: string; subtitle: string; sentTitle: string; error: string; sentText: string;
     name: string; namePlaceholder: string; email: string; subject: string; subjectPlaceholder: string;
     message: string; messagePlaceholder: string; send: string;
     infoTitle: string; phone: string; address: string; addressValue: string;

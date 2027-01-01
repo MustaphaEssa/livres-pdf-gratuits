@@ -17,6 +17,7 @@ import {
   Download,
   Trash2,
   Inbox,
+  Mail,
   Library,
   Copy,
   LogOut,
@@ -40,6 +41,7 @@ export type AdminNavKey =
   | "blog"
   | "utilisateurs"
   | "avis"
+  | "messages"
   | "parametres";
 
 interface AdminShellProps {
@@ -75,6 +77,7 @@ export function AdminShell({ active, children }: AdminShellProps) {
     { key: "blog", href: "/admin/blog", label: t.admin.blog, Icon: MessageSquare },
     { key: "utilisateurs", href: "/admin/utilisateurs", label: "Utilisateurs", Icon: Users },
     { key: "avis", href: "/admin/avis", label: "Avis", Icon: Star },
+    { key: "messages", href: "/admin/messages", label: "Messages", Icon: Mail },
     { key: "parametres", href: "/admin/parametres", label: "Paramètres", Icon: Settings },
   ];
 

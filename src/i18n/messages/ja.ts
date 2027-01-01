@@ -180,7 +180,7 @@ export const ja: DeepPartial<PublicMessages> = {
   },
   contact: {
     title: "お問い合わせ", subtitle: "ご質問やご提案、協業のご相談など、お気軽にメッセージをお送りください。",
-    sentTitle: "送信しました！", sentText: "お問い合わせありがとうございます。できるだけ早くご返信いたします。",
+    sentTitle: "送信しました！", error: "送信できませんでした。こちらにメールしてください：", sentText: "お問い合わせありがとうございます。できるだけ早くご返信いたします。",
     name: "氏名", namePlaceholder: "お名前", email: "メールアドレス", subject: "件名", subjectPlaceholder: "メッセージの件名",
     message: "メッセージ", messagePlaceholder: "メッセージを入力…", send: "送信する", infoTitle: "連絡先", phone: "電話",
     address: "所在地", addressValue: "モロッコ", hoursTitle: "営業時間", hoursWeek: "月〜金：9:00〜18:00",

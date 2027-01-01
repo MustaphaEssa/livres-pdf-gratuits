@@ -180,7 +180,7 @@ export const pt: DeepPartial<PublicMessages> = {
   },
   contact: {
     title: "Contacte-nos", subtitle: "Tem uma pergunta, uma sugestão ou quer colaborar connosco? Envie-nos uma mensagem.",
-    sentTitle: "Mensagem enviada!", sentText: "Obrigado pelo seu contacto. Responderemos o mais rapidamente possível.",
+    sentTitle: "Mensagem enviada!", error: "Não foi possível enviar a mensagem. Escreva para", sentText: "Obrigado pelo seu contacto. Responderemos o mais rapidamente possível.",
     name: "Nome completo", namePlaceholder: "O seu nome", email: "Email", subject: "Assunto", subjectPlaceholder: "Assunto da mensagem",
     message: "Mensagem", messagePlaceholder: "A sua mensagem…", send: "Enviar a mensagem", infoTitle: "Contactos",
     phone: "Telefone", address: "Morada", addressValue: "Marrocos", hoursTitle: "Horário",

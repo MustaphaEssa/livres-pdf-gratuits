@@ -1096,3 +1096,5 @@
   }
   @media (prefers-reduced-motion: reduce) { .ap-cover:hover .cover { transform: none; } }
 }
+.ma .ap-report { margin-top: 18px; font-size: 14px; opacity: .85; }
+.ma .ap-report a { color: inherit; text-decoration: underline; }

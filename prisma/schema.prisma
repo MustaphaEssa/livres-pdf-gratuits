@@ -476,6 +476,22 @@ model SubmitterBlock {
   createdAt DateTime @default(now())
 }
 
+// ==================== MESSAGES ====================
+
+// Message envoyé par le formulaire de contact (réclamation, erreur signalée…)
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  subject   String
+  message   String
+  isHandled Boolean  @default(false)
+  ipAddress String?
+  createdAt DateTime @default(now())
+
+  @@index([isHandled, createdAt])
+}
+
 // ==================== ADMIN ====================
 
 // Admin User

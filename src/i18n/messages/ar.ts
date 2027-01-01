@@ -183,7 +183,7 @@ export const ar: DeepPartial<PublicMessages> = {
   },
   contact: {
     title: "اتصل بنا", subtitle: "لديك سؤال أو اقتراح أو ترغب في التعاون معنا؟ لا تتردد في مراسلتنا.",
-    sentTitle: "تم إرسال الرسالة!", sentText: "شكرًا لتواصلك معنا. سنرد على رسالتك في أقرب وقت.",
+    sentTitle: "تم إرسال الرسالة!", error: "تعذر إرسال الرسالة. راسلنا على", sentText: "شكرًا لتواصلك معنا. سنرد على رسالتك في أقرب وقت.",
     name: "الاسم الكامل", namePlaceholder: "اسمك", email: "البريد الإلكتروني", subject: "الموضوع",
     subjectPlaceholder: "موضوع رسالتك", message: "الرسالة", messagePlaceholder: "رسالتك…", send: "إرسال الرسالة",
     infoTitle: "معلومات الاتصال", phone: "الهاتف", address: "العنوان", addressValue: "المغرب", hoursTitle: "ساعات العمل",

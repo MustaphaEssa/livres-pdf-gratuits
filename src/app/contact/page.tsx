@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import DesignHeader from "@/components/design/header";
 import DesignFooter from "@/components/design/footer";
 import MobileTabbar from "@/components/design/mobile-tabbar";
@@ -22,11 +22,33 @@ export default function ContactPage() {
     message: "",
   });
   const [submitted, setSubmitted] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [failed, setFailed] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  // Objet prérempli par les liens « Signaler une erreur » (/contact?sujet=…)
+  useEffect(() => {
+    const subject = new URLSearchParams(window.location.search).get("sujet")?.slice(0, 200);
+    if (subject) setFormData((data) => ({ ...data, subject }));
+  }, []);
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    // In production, this would send the data to an API
-    setSubmitted(true);
+    const website = new FormData(e.currentTarget).get("website");
+    setSending(true);
+    setFailed(false);
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...formData, website }),
+      });
+      if (res.ok) setSubmitted(true);
+      else setFailed(true);
+    } catch {
+      setFailed(true);
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -121,8 +143,20 @@ export default function ContactPage() {
                         />
                       </div>
 
+                      <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
+
+                      {failed && (
+                        <p role="alert" className="text-sm text-red-600">
+                          {t.contact.error}{" "}
+                          <a href={`mailto:${settings?.email || "contact@livrespdfgratuits.com"}`} className="underline">
+                            {settings?.email || "contact@livrespdfgratuits.com"}
+                          </a>
+                        </p>
+                      )}
+
                       <Button 
                         type="submit" 
+                        disabled={sending}
                         className="w-full bg-amber-500 hover:bg-amber-600"
                       >
                         <Send className="h-4 w-4 mr-2" />

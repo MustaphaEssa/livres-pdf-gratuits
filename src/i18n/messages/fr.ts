@@ -197,7 +197,7 @@ export const fr: PublicMessages = {
   },
   contact: {
     title: "Contactez-nous", subtitle: "Vous avez une question, une suggestion ou souhaitez collaborer avec nous ? N'hésitez pas à nous envoyer un message.",
-    sentTitle: "Message envoyé !", sentText: "Merci de nous avoir contactés. Nous répondrons à votre message dans les plus brefs délais.",
+    sentTitle: "Message envoyé !", error: "Le message n’a pas pu être envoyé. Écrivez à", sentText: "Merci de nous avoir contactés. Nous répondrons à votre message dans les plus brefs délais.",
     name: "Nom complet", namePlaceholder: "Votre nom", email: "Email", subject: "Sujet", subjectPlaceholder: "Sujet de votre message",
     message: "Message", messagePlaceholder: "Votre message…", send: "Envoyer le message",
     infoTitle: "Informations de contact", phone: "Téléphone", address: "Adresse", addressValue: "Maroc",

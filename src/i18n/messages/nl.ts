@@ -179,7 +179,7 @@ export const nl: DeepPartial<PublicMessages> = {
   },
   contact: {
     title: "Neem contact op", subtitle: "Heb je een vraag of suggestie, of wil je met ons samenwerken? Stuur ons gerust een bericht.",
-    sentTitle: "Bericht verzonden!", sentText: "Bedankt voor je bericht. We antwoorden zo snel mogelijk.",
+    sentTitle: "Bericht verzonden!", error: "Het bericht kon niet worden verzonden. Schrijf naar", sentText: "Bedankt voor je bericht. We antwoorden zo snel mogelijk.",
     name: "Volledige naam", namePlaceholder: "Je naam", email: "E-mail", subject: "Onderwerp", subjectPlaceholder: "Onderwerp van je bericht",
     message: "Bericht", messagePlaceholder: "Je bericht…", send: "Bericht versturen", infoTitle: "Contactgegevens",
     phone: "Telefoon", address: "Adres", addressValue: "Marokko", hoursTitle: "Openingstijden",

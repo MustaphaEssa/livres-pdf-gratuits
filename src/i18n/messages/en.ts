@@ -188,7 +188,7 @@ export const en: PublicMessages = {
   },
   contact: {
     title: "Contact us", subtitle: "Have a question or a suggestion, or want to work with us? Feel free to send us a message.",
-    sentTitle: "Message sent!", sentText: "Thank you for contacting us. We will reply as soon as possible.",
+    sentTitle: "Message sent!", error: "Your message could not be sent. Write to", sentText: "Thank you for contacting us. We will reply as soon as possible.",
     name: "Full name", namePlaceholder: "Your name", email: "Email", subject: "Subject", subjectPlaceholder: "Subject of your message",
     message: "Message", messagePlaceholder: "Your message…", send: "Send message", infoTitle: "Contact details",
     phone: "Phone", address: "Address", addressValue: "Morocco", hoursTitle: "Opening hours",

@@ -184,7 +184,7 @@ export const ru: DeepPartial<PublicMessages> = {
   },
   contact: {
     title: "Свяжитесь с нами", subtitle: "Есть вопрос, предложение или идея для сотрудничества? Напишите нам.",
-    sentTitle: "Сообщение отправлено!", sentText: "Спасибо, что написали. Мы ответим как можно скорее.",
+    sentTitle: "Сообщение отправлено!", error: "Не удалось отправить сообщение. Напишите на", sentText: "Спасибо, что написали. Мы ответим как можно скорее.",
     name: "Полное имя", namePlaceholder: "Ваше имя", email: "Эл. почта", subject: "Тема", subjectPlaceholder: "Тема сообщения",
     message: "Сообщение", messagePlaceholder: "Ваше сообщение…", send: "Отправить", infoTitle: "Контактная информация",
     phone: "Телефон", address: "Адрес", addressValue: "Марокко", hoursTitle: "Часы работы",
