@@ -27,7 +27,7 @@ export const DUPLICATE_BOOKS: Readonly<Record<string, string>> = {
   "fables-de-la-fontaine-tome-premier": "fables-de-la-fontaine-2",
   "fables-de-la-fontaine-tome-second": "fables-de-la-fontaine-2",
   "fort-comme-la-mort": "fort-comme-la-mort-maupassant",
-  "genie-du-christianisme-ou-beautes-de-la-religion-chretienne": "genie-du-christianisme",
+  "genie-du-christianisme-ou-beautes-de-la-religion-chretienne": "le-genie-du-christianisme",
   "hernani": "hernani-marion-de-lorme",
   "hernani-a-drama": "hernani-marion-de-lorme",
   "histoire-des-treize-balzac": "histoire-des-treize",
@@ -88,6 +88,8 @@ export const DUPLICATE_BOOKS: Readonly<Record<string, string>> = {
   "promenades-dans-rome-t-2": "promenades-dans-rome-stendhal",
   "quatrevingt-treize-i-e-93": "quatrevingt-treize",
   "racine-et-shakespeare": "racine-et-shakespeare-etudes-sur-le-romantisme",
+  // Seulement les légendes des cartes, sans les cartes
+  "reconnaissance-au-maroc-1883-1884-atlas": "reconnaissance-au-maroc-1883-1884-texte",
   "religions-et-religion-l-ane": "religions-et-religion",
   "robinson-crusoe-nouvelle-imitation-de-l-anglais": "robinson-crusoe-i-ii",
   "romeo-et-juliette-opera-en-5-actes": "romeo-et-juliette-tragedie-en-cinq-actes",

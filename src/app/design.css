@@ -464,6 +464,12 @@
   .guide-ref { margin: 6px 0; font-size: 14px; color: var(--muted); }
   .guide-ending { margin-inline-start: 10px; font-weight: 600; }
   .guide-quotes a { display: inline-block; padding: 8px 0; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+  .author-guide { margin-bottom: 44px; font-size: 17px; line-height: 1.7; }
+  .author-guide h2 { margin-bottom: 14px; font-size: 26px; }
+  .author-guide h3 { margin: 24px 0 8px; font-size: 19px; }
+  .author-guide p { max-width: 66ch; margin-bottom: 14px; text-wrap: pretty; }
+  .author-guide ul { display: grid; gap: 14px; max-width: 66ch; padding: 0; list-style: none; line-height: 1.55; }
+  .author-guide a { display: block; padding: 4px 0; font-weight: 600; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
   .small-note { margin-top: 12px; font-size: 13px; color: var(--muted); }
   .small-note a { color: var(--accent); text-decoration: underline; text-decoration-color: var(--brand-orange); text-underline-offset: 2px; }
   .report { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 13px; color: var(--muted); text-decoration: none; }

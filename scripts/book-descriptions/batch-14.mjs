@@ -8,7 +8,7 @@ export const descriptions = [
 
 Dumas ajoute à l'Histoire deux jeunes gentilshommes, La Mole le protestant et Coconnas le catholique. Ils soupent ensemble à l'auberge de la Belle-Étoile, puis se retrouvent ennemis la même nuit. Le moment le plus fort est peut-être celui où Charles IX vise Henri avec une arquebuse : « Mort, messe ou Bastille ! » (page 87).
 
-Attention : ce PDF contient seulement la première partie du roman, soit 31 chapitres. Elle s'arrête après la chasse au sanglier. La suite est sur le site, dans une autre fiche : La reine Margot, Tome II.`,
+Notre PDF de 437 pages réunit les deux parties du roman. La première s'arrête après la chasse au sanglier ; la seconde commence à la page 224. Elle mène au procès de La Mole et Coconnas, puis à la mort de Charles IX.`,
   },
   {
     slug: "histoire-des-treize",
@@ -72,7 +72,7 @@ Gautier écrit en 1863 un roman de cape et d'épée qui se passe sous Louis XIII
 
 En 1830, la pièce a provoqué une bataille dans la salle, entre les amis de Victor Hugo et les défenseurs du théâtre classique. Dès les deux premiers vers, la phrase déborde sur le vers suivant, « l'escalier / Dérobé », ce qui choquait alors. Relisez aussi la scène où Hernani se définit : « Je suis une force qui va ! » (page 50).
 
-Malgré son titre, ce PDF contient seulement Hernani. Marion de Lorme a sa propre fiche sur le site. C'est une édition scolaire américaine : la pièce est en français (pages 23 à 83), mais l'introduction et les notes sont en anglais.`,
+Marion de Lorme a sa propre fiche sur le site. C'est une édition scolaire américaine : la pièce est en français (pages 23 à 83), mais l'introduction et les notes sont en anglais.`,
   },
   {
     slug: "de-la-terre-a-la-lune-verne",

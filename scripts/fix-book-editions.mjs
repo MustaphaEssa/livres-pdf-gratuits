@@ -4,8 +4,11 @@
  *   node scripts/fix-book-editions.mjs            # aperçu, n'écrit rien
  *   node scripts/fix-book-editions.mjs --apply    # sauvegarde puis corrige
  *
- * - 6 livres dont un seul tome était en ligne reçoivent un PDF complet (les deux tomes).
+ * - 7 livres dont un seul tome était en ligne reçoivent un PDF complet (les deux tomes).
  * - 5 titres qui annonçaient une autre œuvre, ou des œuvres absentes du PDF, sont corrigés.
+ * - D'autres titres sont précisés : tomes isolés, traduction anglaise du Lys dans la vallée,
+ *   Fleurs du mal dont le PDF n'est pas l'édition Van Bever annoncée.
+ * - Nombre de pages : 20 fiches numérisées annonçaient 2 à 10 pages de trop.
  * - Don Quichotte (Florian, 1802) : le titre dit maintenant qu'il s'agit du tome V.
  *
  * Les adresses des pages ne changent pas. Les fichiers doivent déjà être dans
@@ -30,6 +33,7 @@ const BOOKS = {
     title: "Le Siècle de Louis XIV", pdf: "le-siecle-de-louis-xiv-complet", epub: false, pageCount: 626,
   },
   "lettres-philosophiques-voltaire": { pdf: "lettres-philosophiques-complet", epub: false, pageCount: 612 },
+  "la-reine-margot": { title: "La Reine Margot", pdf: "la-reine-margot-complet", epub: true, pageCount: 437 },
 
   "pensees-philosophiques-diderot": {
     title: "Le Neveu de Rameau", shortTitle: null, publishedYear: null,
@@ -42,9 +46,49 @@ const BOOKS = {
   },
   "la-maison-du-chat-qui-pelote-balzac-2": { title: "La Maison du chat-qui-pelote", shortTitle: null },
   ramuntcho: {
-    title: "Ramuntcho, pièce en cinq actes", coverImage: "/uploads/covers/ramuntcho-piece-1908.jpg",
+    pageCount: 52, title: "Ramuntcho, pièce en cinq actes", coverImage: "/uploads/covers/ramuntcho-piece-1908.jpg",
   },
   "don-quichotte-de-la-manche": { title: "Don Quichotte de la Manche, tome V (traduction de Florian)" },
+  "le-vicomte-de-bragelonne-dumas": {
+    title: "Le Vicomte de Bragelonne, tome IV (édition Calmann-Lévy)",
+    coverImage: "/uploads/covers/le-vicomte-de-bragelonne-tome-iv-titre.jpg",
+  },
+  "genie-du-christianisme": { title: "Génie du christianisme, tome III", pageCount: 444 },
+  "memoires-d-outre-tombe": { title: "Mémoires d'outre-tombe, tome I (édition Biré)" },
+  "la-comedie-humaine-balzac": {
+    title: "The Lily of the Valley", language: "en", publishedYear: 1897,
+    coverImage: "/uploads/covers/the-lily-of-the-valley-1897.jpg",
+  },
+  "les-fleurs-du-mal-1857-1861-baudelaire": {
+    title: "Les Fleurs du mal (préface d'Henry Frichet)", shortTitle: null,
+    coverImage: "/uploads/covers/les-fleurs-du-mal-00baud-c.jpg",
+  },
+
+  // Nombre réel de pages du PDF
+  "il-ne-faut-jurer-de-rien-musset": { pageCount: 68 },
+  "le-mariage-de-figaro-beaumarchais": { pageCount: 352 },
+  "la-fanfarlo": { pageCount: 100 },
+  "le-spleen-de-paris-ou-les-cinquante-petits-poemes-en-prose-de-charles-baudelaire": { pageCount: 204 },
+  "bel-ami-illus-de-ferdinand-bac-maupassant": { pageCount: 456 },
+  "histoire-de-la-grandeur-et-de-la-decadence-de-cesar-birotteau": { pageCount: 392 },
+  "la-cousine-bette-scenes-de-la-vie-parisienne": { pageCount: 586 },
+  "la-rabouilleuse": { pageCount: 266 },
+  "le-cousin-pons-balzac": { pageCount: 468 },
+  "le-lys-dans-la-vallee": { pageCount: 486 },
+  "les-chouans-une-passion-dans-le-desert": { pageCount: 478 },
+  "britannicus-tragedie": { pageCount: 76 },
+  "les-plaideurs-comedie": { pageCount: 138 },
+  "les-reveries-du-promeneur-solitaire": { pageCount: 210 },
+  "le-malade-imaginaire-comedie-en-trois-actes": { pageCount: 216 },
+  "le-misanthrope-comedie-moliere": { pageCount: 236 },
+  "de-l-amour": { pageCount: 408 },
+  "la-princesse-de-babylone": { pageCount: 152 },
+  "les-quatre-evangiles-fecondite": { pageCount: 770 },
+
+  // Le PDF ne contient pas Marion de Lorme
+  "hernani-marion-de-lorme": { title: "Hernani", shortTitle: null },
+  // Édition Hetzel / May sans date (œuvre posthume, 1886) : « 1800 » était faux
+  "theatre-en-liberte": { publishedYear: null },
 };
 
 const APPLY = process.argv.includes("--apply");
@@ -52,6 +96,15 @@ const prisma = new PrismaClient();
 const file = (url) => `public${url}`;
 const plan = [];
 const errors = [];
+
+// Ponctuation de catalogue restée à la fin des titres (« Han d'Islande; » → « Han d'Islande »)
+for (const { slug, title } of await prisma.book.findMany({
+  where: { isPublished: true, OR: [";", ":", ",", "/"].flatMap((c) => [{ title: { endsWith: c } }, { title: { endsWith: `${c} ` } }]) },
+  select: { slug: true, title: true },
+  orderBy: { slug: "asc" },
+})) {
+  BOOKS[slug] = { title: title.replace(/[\s;:,/]+$/, ""), ...BOOKS[slug] };
+}
 
 for (const [slug, { pdf, epub, ...data }] of Object.entries(BOOKS)) {
   if (pdf) {

@@ -8,6 +8,7 @@ import DesignHeader from "@/components/design/header";
 import DesignFooter from "@/components/design/footer";
 import MobileTabbar from "@/components/design/mobile-tabbar";
 import BookCard from "@/components/design/book-card";
+import AuthorGuide from "@/components/design/author-guide";
 import Icon, { I } from "@/components/design/icon";
 import { getBooksByAuthorSlug, getCategoriesWithCounts } from "@/lib/books";
 import { getAuthorInfo, getAuthorIndexLocales, formatAuthorName } from "@/lib/authors";
@@ -136,6 +137,8 @@ export default async function AuthorPage({ params, searchParams }: AuthorPagePro
               </div>
             </div>
           </div>
+
+          {page === 1 && <AuthorGuide slug={slug} locale={locale} />}
 
           <div className="grid-books">
             {books.map((b) => (
