@@ -37,4 +37,14 @@ Man lacht viel in diesem Lustspiel, aber es geht um etwas Ernstes. Eve, die Toch
 
 Das Stück spielt an einem einzigen Gerichtstag und hat in diesem PDF nur 48 Seiten: Man kann es an einem Abend lesen. Die Ausgabe enthält die kürzere Druckfassung. Die längere Fassung des zwölften Auftritts, der sogenannte „Variant“, fehlt; wer das Stück für das Abitur braucht, liest sie in der Schulausgabe.`,
   },
+
+  // ================================================================== ESPAGNOL
+  {
+    slug: "la-regenta",
+    text: `Vetusta es una ciudad de provincias que duerme la siesta y vive del chisme. Allí se ahoga Ana Ozores, llamada la Regenta, casada con un hombre bueno pero distante. Dos hombres se disputan su alma y su cuerpo: don Fermín de Pas, el poderoso Magistral de la catedral, y don Álvaro Mesía, el seductor del Casino.
+
+Clarín publicó esta novela en dos tomos, entre 1884 y 1885. Con ironía y mucha precisión, muestra cómo una ciudad entera vigila, tienta y después condena a una mujer. Vetusta se parece mucho a Oviedo, donde vivía el autor. Hoy es una de las grandes novelas españolas del siglo XIX.
+
+Este PDF de 526 páginas contiene los treinta capítulos, con el prólogo de Benito Pérez Galdós para la edición de 1900. La obra está entre las lecturas propuestas para la PAU 2027 en Baleares, y el sitio ofrece un recorrido de estudio gratuito con resúmenes, test y citas.`,
+},
 ];

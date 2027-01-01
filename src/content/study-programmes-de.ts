@@ -109,7 +109,7 @@ export const TEXTS_DE: Record<string, ProgrammeText> = {
     title: "PAU 2027, Literatura castellana (Katalonien)",
     level: "Ende des Bachillerato, Zugang zur Universität",
     intro:
-      "Katalonien veröffentlicht jedes Jahr die Lektüren für die Prüfung in Literatura castellana. 2027 ersetzen Fuenteovejuna und Romancero gitano die Werke La vida es sueño und Luces de bohemia. Für drei der sechs Lektüren gibt es hier schon einen Lernpfad auf Spanisch.",
+      "Katalonien veröffentlicht jedes Jahr die Lektüren für die Prüfung in Literatura castellana. 2027 ersetzen Fuenteovejuna und Romancero gitano die Werke La vida es sueño und Luces de bohemia. Für vier der sechs Lektüren gibt es hier schon einen Lernpfad auf Spanisch.",
     sourceLabel: "Lektüreliste PAU 2027, Generalitat de Catalunya (PDF, auf Katalanisch)",
   },
   "espagne-pau-baleares-2027": {

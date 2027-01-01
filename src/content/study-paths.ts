@@ -73,6 +73,8 @@ import { I_PROMESSI_SPOSI } from "./study-path-i-promessi-sposi";
 import { CANTI_LEOPARDI } from "./study-path-canti-leopardi";
 import { FUENTEOVEJUNA } from "./study-path-fuenteovejuna";
 import { SERVITUDE_VOLONTAIRE } from "./study-path-servitude-volontaire";
+import { ROMANCERO_GITANO } from "./study-path-romancero-gitano";
+import { LA_REGENTA } from "./study-path-la-regenta";
 import { withAnalysis } from "./study-analyses-fr";
 import { withSchema } from "./study-schemas";
 
@@ -185,6 +187,8 @@ const PATHS: Record<string, StudyPath> = {
   "don-quijote": DON_QUIJOTE,
   "la-vida-es-sueno": LA_VIDA_ES_SUENO,
   "fuenteovejuna": FUENTEOVEJUNA,
+  "romancero-gitano": ROMANCERO_GITANO,
+  "la-regenta": LA_REGENTA,
   "discours-de-la-servitude-volontaire": SERVITUDE_VOLONTAIRE,
   "los-pazos-de-ulloa": LOS_PAZOS_DE_ULLOA,
   "luces-de-bohemia": LUCES_DE_BOHEMIA,

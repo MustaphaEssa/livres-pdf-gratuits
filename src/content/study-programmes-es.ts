@@ -109,7 +109,7 @@ export const TEXTS_ES: Record<string, ProgrammeText> = {
     title: "PAU 2027, Literatura castellana (Cataluña)",
     level: "Final del Bachillerato, acceso a la universidad",
     intro:
-      "Cataluña publica cada año las lecturas de la prueba de Literatura castellana. En 2027, Fuenteovejuna y el Romancero gitano sustituyen a La vida es sueño y Luces de bohemia. Tres de las seis lecturas ya tienen aquí su recorrido.",
+      "Cataluña publica cada año las lecturas de la prueba de Literatura castellana. En 2027, Fuenteovejuna y el Romancero gitano sustituyen a La vida es sueño y Luces de bohemia. Cuatro de las seis lecturas ya tienen aquí su recorrido.",
     sourceLabel: "lista de lecturas PAU 2027, Generalitat de Catalunya (PDF, en catalán)",
   },
   "espagne-pau-baleares-2027": {

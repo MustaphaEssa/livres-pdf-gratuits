@@ -109,7 +109,7 @@ export const TEXTS_IT: Record<string, ProgrammeText> = {
     title: "PAU 2027, Literatura castellana (Catalogna)",
     level: "Fine del Bachillerato, accesso all'università",
     intro:
-      "La Catalogna pubblica ogni anno le letture della prova di Literatura castellana. Nel 2027 Fuenteovejuna e il Romancero gitano sostituiscono La vida es sueño e Luces de bohemia. Tre delle sei letture hanno già qui il loro percorso, in spagnolo.",
+      "La Catalogna pubblica ogni anno le letture della prova di Literatura castellana. Nel 2027 Fuenteovejuna e il Romancero gitano sostituiscono La vida es sueño e Luces de bohemia. Quattro delle sei letture hanno già qui il loro percorso, in spagnolo.",
     sourceLabel: "lista delle letture PAU 2027, Generalitat de Catalunya (PDF, in catalano)",
   },
   "espagne-pau-baleares-2027": {

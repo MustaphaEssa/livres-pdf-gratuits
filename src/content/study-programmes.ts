@@ -316,7 +316,7 @@ export const STUDY_PROGRAMMES: StudyProgramme[] = [
     title: "PAU 2027, littérature castillane (Catalogne)",
     level: "Fin du Bachillerato, examen d'entrée à l'université",
     intro:
-      "La Catalogne publie chaque année les lectures de l'épreuve de littérature castillane. En 2027, Fuenteovejuna et le Romancero gitano remplacent La vida es sueño et Luces de bohemia. Trois des six lectures ont déjà leur parcours ici, en espagnol.",
+      "La Catalogne publie chaque année les lectures de l'épreuve de littérature castillane. En 2027, Fuenteovejuna et le Romancero gitano remplacent La vida es sueño et Luces de bohemia. Quatre des six lectures ont déjà leur parcours ici, en espagnol.",
     source: {
       label: "liste des lectures PAU 2027, Generalitat de Catalunya (PDF)",
       url: "https://universitats.gencat.cat/web/.content/01_acces_i_admissio/proves-acces-PAU-PAP/ambits/literatura-castellana/02_PAU27_LiteCastellana_Lectures-Obligatories.pdf",
@@ -325,7 +325,7 @@ export const STUDY_PROGRAMMES: StudyProgramme[] = [
       { title: "Fuenteovejuna", author: "Lope de Vega", path: "fuenteovejuna", bookSlug: "fuente-ovejuna", note: "Théâtre" },
       { title: "Don Quijote de la Mancha", author: "Miguel de Cervantes", path: "don-quijote", bookSlug: "don-quijote", note: "Chapitres choisis" },
       { title: "Los pazos de Ulloa", author: "Emilia Pardo Bazán", path: "los-pazos-de-ulloa", bookSlug: "los-pazos-de-ulloa-g18005", note: "Roman" },
-      { title: "Romancero gitano", author: "Federico García Lorca", note: "Poésie" },
+      { title: "Romancero gitano", author: "Federico García Lorca", path: "romancero-gitano", bookSlug: "romancero-gitano-federico-garcia-lorca", note: "Poésie" },
       { title: "Antología poética del Siglo de Oro", author: "Garcilaso, Góngora, Lope de Vega, Quevedo…", note: "Poèmes choisis" },
       { title: "Luciérnagas", author: "Ana María Matute", protectedWork: true, note: "Roman" },
     ],
@@ -345,7 +345,7 @@ export const STUDY_PROGRAMMES: StudyProgramme[] = [
     },
     works: [
       { title: "Luces de bohemia", author: "Ramón del Valle-Inclán", path: "luces-de-bohemia", bookSlug: "luces-de-bohemia-esperpento", note: "Théâtre" },
-      { title: "La Regenta", author: "Leopoldo Alas, Clarín", bookSlug: "la-regenta", note: "Roman" },
+      { title: "La Regenta", author: "Leopoldo Alas, Clarín", path: "la-regenta", bookSlug: "la-regenta", note: "Roman" },
       { title: "La casa de Bernarda Alba", author: "Federico García Lorca", note: "Théâtre" },
       { title: "Nada", author: "Carmen Laforet", protectedWork: true, note: "Roman" },
       { title: "Últimas tardes con Teresa", author: "Juan Marsé", protectedWork: true, note: "Roman" },
