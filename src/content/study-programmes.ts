@@ -188,10 +188,10 @@ export const STUDY_PROGRAMMES: StudyProgramme[] = [
     works: [
       { title: "A Christmas Carol", author: "Charles Dickens", path: "a-christmas-carol" },
       { title: "The Strange Case of Dr Jekyll and Mr Hyde", author: "Robert Louis Stevenson", path: "jekyll-and-hyde" },
-      { title: "Great Expectations", author: "Charles Dickens" },
+      { title: "Great Expectations", author: "Charles Dickens", path: "great-expectations" },
       { title: "Jane Eyre", author: "Charlotte Brontë", path: "jane-eyre" },
-      { title: "Frankenstein", author: "Mary Shelley" },
-      { title: "Pride and Prejudice", author: "Jane Austen" },
+      { title: "Frankenstein", author: "Mary Shelley", path: "frankenstein" },
+      { title: "Pride and Prejudice", author: "Jane Austen", path: "pride-and-prejudice" },
       { title: "The Sign of Four", author: "Arthur Conan Doyle" },
     ],
   },

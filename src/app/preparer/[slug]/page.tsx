@@ -61,9 +61,9 @@ export default async function StudyPage({ params }: Props) {
         data={[
           breadcrumbLd([
             { name: t.nav.home, url: localizePath(lang, "/") },
-            { name: path.title, url: localizePath(lang, `/livre/${path.bookSlug}`) },
-            { name: crumb, url },
-          ]),
+            { name: crumb, url: localizePath(lang, "/preparer") },
+            { name: path.title, url },
+          ], lang),
           {
             "@context": "https://schema.org",
             "@type": "LearningResource",
@@ -84,9 +84,9 @@ export default async function StudyPage({ params }: Props) {
         <nav className="breadcrumb" aria-label={t.common.breadcrumb}>
           <Link href="/">{t.nav.home}</Link>
           <span aria-hidden="true">/</span>
-          <Link href={`/livre/${path.bookSlug}`}>{path.title}</Link>
+          <Link href="/preparer">{crumb}</Link>
           <span aria-hidden="true">/</span>
-          <span aria-current="page">{crumb}</span>
+          <Link href={`/livre/${path.bookSlug}`}>{path.title}</Link>
         </nav>
         {!path.lang && <FrenchOnlyNotice />}
         <StudyPathView path={path} cover={<BookCover book={cover} priority />} />

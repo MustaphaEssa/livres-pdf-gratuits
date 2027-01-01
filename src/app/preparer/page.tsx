@@ -3,31 +3,44 @@ import FrenchOnlyNotice from "@/components/design/french-only";
 import JsonLd, { breadcrumbLd } from "@/components/seo/json-ld";
 import { STUDY_PATHS } from "@/content/study-paths";
 import { STUDY_PROGRAMMES, type ProgrammeWork } from "@/content/study-programmes";
+import {
+  IN_LANGUAGE,
+  PROGRAMMES_LOCALES,
+  PROGRAMMES_UI,
+  isProgrammesLocale,
+  localizedProgrammes,
+  type ProgrammesLocale,
+} from "@/content/study-programmes-i18n";
 import { localizePath } from "@/i18n/config";
-import { frenchOnlyAlternates } from "@/i18n/seo";
+import { frenchOnlyAlternates, i18nAlternates } from "@/i18n/seo";
 import { getServerI18n } from "@/i18n/server";
 import Link from "@/i18n/navigation";
 import { getBookBySlug } from "@/lib/books";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import "./study.css";
 
-const TITLE = "Réviser les œuvres au programme : bac de français et programmes de 19 pays";
-const DESCRIPTION =
-  "Les œuvres au programme dans 19 pays, de la France au Maroc, du Québec au Brésil et à l'Afrique de l'Ouest, avec la source officielle quand elle existe et les livres libres de droits à lire gratuitement.";
+// La liste « Afrique de l'Ouest » vaut pour cinq pays (Nigeria, Ghana, Sierra Leone, Gambie, Liberia)
+const COUNTRIES = new Set(STUDY_PROGRAMMES.map((p) => p.country)).size + 4;
+
+/** Langue de la page : anglais et portugais traduits, français pour toutes les autres. */
+const pageLocale = (locale: string): ProgrammesLocale => (isProgrammesLocale(locale) ? locale : "fr");
 
 export async function generateMetadata() {
   const { locale } = await getServerI18n();
-  const url = localizePath("fr", "/preparer");
+  const lang = pageLocale(locale);
+  const title = PROGRAMMES_UI[lang].metaTitle(COUNTRIES);
+  const description = PROGRAMMES_UI[lang].metaDescription(COUNTRIES);
   return {
-    title: { absolute: TITLE },
-    description: DESCRIPTION,
-    alternates: frenchOnlyAlternates(url),
-    openGraph: { title: TITLE, description: DESCRIPTION, url: `${SITE_URL}${url}` },
-    ...(locale === "fr" ? {} : { robots: { index: false, follow: true } }),
+    title: { absolute: title },
+    description,
+    alternates:
+      lang === locale ? i18nAlternates(lang, "/preparer", PROGRAMMES_LOCALES) : frenchOnlyAlternates("/preparer"),
+    openGraph: { title, description, url: `${SITE_URL}${localizePath(lang, "/preparer")}` },
+    ...(lang === locale ? {} : { robots: { index: false, follow: true } }),
   };
 }
 
-type WorkLink = { kind: "path" | "book"; href: string } | null;
+type WorkLink = { kind: "path" | "book"; href: string; lang: string } | null;
 
 /** Parcours en ligne si son livre est publié avec son PDF, sinon fiche du livre si elle existe. */
 async function workLink(w: ProgrammeWork): Promise<WorkLink> {
@@ -35,19 +48,22 @@ async function workLink(w: ProgrammeWork): Promise<WorkLink> {
   const path = w.path && Object.hasOwn(STUDY_PATHS, w.path) ? STUDY_PATHS[w.path] : null;
   if (path) {
     const book = await getBookBySlug(path.bookSlug);
-    if (book?.pdfUrl) return { kind: "path", href: `/preparer/${w.path}` };
+    if (book?.pdfUrl) return { kind: "path", href: `/preparer/${w.path}`, lang: path.lang ?? "fr" };
   }
   if (w.bookSlug) {
     const book = await getBookBySlug(w.bookSlug);
-    if (book) return { kind: "book", href: `/livre/${book.slug}` };
+    if (book) return { kind: "book", href: `/livre/${book.slug}`, lang: book.language };
   }
   return null;
 }
 
 export default async function ProgrammesPage() {
-  const { t } = await getServerI18n();
+  const { t, locale } = await getServerI18n();
+  const lang = pageLocale(locale);
+  const ui = PROGRAMMES_UI[lang];
+  const inLanguage = (code: string) => (lang === "fr" ? undefined : IN_LANGUAGE[lang][code]);
   const programmes = await Promise.all(
-    STUDY_PROGRAMMES.map(async (p) => ({
+    localizedProgrammes(lang).map(async (p) => ({
       ...p,
       works: await Promise.all(p.works.map(async (w) => ({ ...w, link: await workLink(w) }))),
     }))
@@ -56,53 +72,48 @@ export default async function ProgrammesPage() {
   const ready = new Set(
     programmes.flatMap((p) => p.works).flatMap((w) => (w.link?.kind === "path" ? [w.link.href] : []))
   ).size;
-  const url = localizePath("fr", "/preparer");
+  const url = localizePath(lang, "/preparer");
 
   return (
     <DesignShell>
       <JsonLd
         data={[
           breadcrumbLd([
-            { name: t.nav.home, url: localizePath("fr", "/") },
-            { name: "Préparer l'examen", url },
-          ]),
+            { name: t.nav.home, url: localizePath(lang, "/") },
+            { name: ui.crumb, url },
+          ], lang),
           {
             "@context": "https://schema.org",
             "@type": "CollectionPage",
-            name: TITLE,
-            description: DESCRIPTION,
+            name: ui.metaTitle(COUNTRIES),
+            description: ui.metaDescription(COUNTRIES),
             url: `${SITE_URL}${url}`,
-            inLanguage: "fr",
+            inLanguage: lang,
             isAccessibleForFree: true,
             publisher: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
           },
         ]}
       />
-      <div className="wrap programmes" lang="fr">
+      <div className="wrap programmes" lang={lang}>
         <nav className="breadcrumb" aria-label={t.common.breadcrumb}>
           <Link href="/">{t.nav.home}</Link>
           <span aria-hidden="true">/</span>
-          <span aria-current="page">Préparer l&apos;examen</span>
+          <span aria-current="page">{ui.crumb}</span>
         </nav>
-        <FrenchOnlyNotice />
+        {lang === "fr" && <FrenchOnlyNotice />}
         <header className="programmes-head">
-          <div className="eyebrow">Révisions gratuites, sans inscription</div>
-          <h1>Je prépare mon examen de littérature</h1>
-          <p>
-            Choisissez votre pays et votre niveau, puis l&apos;œuvre au programme. Pour chaque livre libre de droits, le
-            parcours vous fait lire le texte en entier à votre rythme, vérifie que vous l&apos;avez compris et vous
-            entraîne à l&apos;écrit comme à l&apos;oral. Chaque réponse du quiz et chaque citation renvoient à la page
-            exacte du livre, que vous pouvez lire ici gratuitement.
-          </p>
-          <p className="programmes-count">
-            {ready} parcours complets en ligne, d&apos;autres en préparation.
-          </p>
+          <div className="eyebrow">{ui.eyebrow}</div>
+          <h1>{ui.h1}</h1>
+          <p>{ui.lead}</p>
+          <p className="programmes-count">{ui.count(ready)}</p>
         </header>
 
-        <nav className="programmes-toc" aria-label="Programmes">
+        <nav className="programmes-toc" aria-label={ui.toc}>
           {programmes.map((p) => (
             <a key={p.id} href={`#${p.id}`}>
-              <span aria-hidden="true">{p.flag}</span> {p.country} : {p.title}
+              <span aria-hidden="true">{p.flag}</span> {p.country}
+              {ui.sep}
+              {p.title}
             </a>
           ))}
         </nav>
@@ -118,7 +129,7 @@ export default async function ProgrammesPage() {
               <p>{p.intro}</p>
               {p.source && (
                 <p className="programme-source">
-                  Source de la liste : <a href={p.source.url}>{p.source.label}</a>.
+                  {ui.source} <a href={p.source.url}>{p.source.label}</a>.
                 </p>
               )}
             </div>
@@ -128,22 +139,24 @@ export default async function ProgrammesPage() {
                   <span className="programme-work-text">
                     <strong>{w.title}</strong>
                     <span>{w.author}</span>
-                    {w.note && <small>{w.note}</small>}
+                    {(w.note || (w.link && inLanguage(w.link.lang))) && (
+                      <small>{[w.note, w.link && inLanguage(w.link.lang)].filter(Boolean).join(", ")}</small>
+                    )}
                   </span>
                   {w.link?.kind === "path" ? (
                     <Link href={w.link.href} className="btn btn-gold">
-                      Réviser ce livre
+                      {ui.study}
                     </Link>
                   ) : w.link?.kind === "book" ? (
                     <span className="programme-work-actions">
                       <Link href={w.link.href} className="btn btn-outline">
-                        Lire le livre
+                        {ui.read}
                       </Link>
-                      <small>Parcours bientôt</small>
+                      <small>{ui.soon}</small>
                     </span>
                   ) : (
                     <small className="programme-work-status">
-                      {w.protectedWork ? "Œuvre protégée : à lire dans votre édition" : "Parcours bientôt"}
+                      {w.protectedWork ? ui.protectedWork : ui.soon}
                     </small>
                   )}
                 </li>
@@ -153,8 +166,7 @@ export default async function ProgrammesPage() {
         ))}
 
         <p className="study-source">
-          Les listes d&apos;œuvres changent d&apos;une année à l&apos;autre : vérifiez toujours celle de votre
-          établissement. Une œuvre manque ou une liste a changé ? <Link href="/contact">Écrivez-nous</Link>.
+          {ui.outro} <Link href="/contact">{ui.outroLink}</Link>.
         </p>
       </div>
     </DesignShell>
