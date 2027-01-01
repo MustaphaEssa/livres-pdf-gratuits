@@ -296,7 +296,7 @@ const TEXTS: Record<Translated, Record<string, ProgrammeText>> = {
       title: "PAU 2027, Spanish literature (Catalonia)",
       level: "End of the Bachillerato, university entrance exam",
       intro:
-        "Catalonia publishes the set texts for its Spanish literature paper every year. In 2027, Fuenteovejuna and Romancero gitano replace La vida es sueño and Luces de bohemia. Four of the six texts already have a study guide here, in Spanish.",
+        "Catalonia publishes the set texts for its Spanish literature paper every year. In 2027, Fuenteovejuna and Romancero gitano replace La vida es sueño and Luces de bohemia. Five of the six texts have a study guide here, in Spanish.",
       sourceLabel: "PAU 2027 reading list, Generalitat de Catalunya (PDF, in Catalan)",
     },
     "espagne-pau-baleares-2027": {
@@ -503,7 +503,7 @@ const TEXTS: Record<Translated, Record<string, ProgrammeText>> = {
       title: "PAU 2027, literatura castelhana (Catalunha)",
       level: "Fim do Bachillerato, exame de acesso à universidade",
       intro:
-        "A Catalunha publica todos os anos as leituras da prova de literatura castelhana. Em 2027, Fuenteovejuna e o Romancero gitano substituem La vida es sueño e Luces de bohemia. Quatro das seis leituras já têm aqui o seu percurso, em espanhol.",
+        "A Catalunha publica todos os anos as leituras da prova de literatura castelhana. Em 2027, Fuenteovejuna e o Romancero gitano substituem La vida es sueño e Luces de bohemia. Cinco das seis leituras têm aqui o seu percurso, em espanhol.",
       sourceLabel: "lista das leituras PAU 2027, Generalitat de Catalunya (PDF, em catalão)",
     },
     "espagne-pau-baleares-2027": {

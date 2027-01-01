@@ -42,6 +42,37 @@ Aquí están el Romance sonámbulo, con su « Verde que te quiero verde », la p
 
 Este PDF de 38 páginas reproduce el texto completo de la primera edición, con las dedicatorias. Cada poema empieza en una página nueva. La obra está en la lista de lecturas de la PAU 2027 de Cataluña, y el sitio ofrece un recorrido de estudio gratuito con test, citas y análisis.`,
   },
+  {
+    // Texte : Wikisource, d'après La Novela de Hoy (1931), sans le prologue de 1933. Auteur mort en 1936.
+    slug: "san-manuel-bueno-martir-miguel-de-unamuno",
+    title: "San Manuel Bueno, mártir",
+    author: "Miguel de Unamuno",
+    authorSlug: "miguel-de-unamuno",
+    language: "es",
+    pageCount: 23,
+    publishedYear: 1931,
+    sameCategoriesAs: { slug: "niebla-nivola" },
+    description: `Todo el pueblo de Valverde de Lucerna considera a su párroco un santo. Don Manuel consuela a los enfermos, corta leña para los pobres y toca el tamboril en el baile. Pero cuando la gente reza el Credo y llega a « la resurrección de la carne y la vida perdurable », él se calla. ¿Por qué?
+
+Ángela Carballino, que lo quiso como a un padre, escribe años después lo que supo de él. Su hermano Lázaro, que volvió de América sin fe, fue el primero en conocer el secreto. En muy pocas páginas, Unamuno plantea una pregunta difícil: ¿es mejor una verdad que hace sufrir o una ilusión que ayuda a vivir?
+
+Este PDF de 23 páginas contiene la novela completa, publicada en 1931 en La Novela de Hoy, con su epílogo. No incluye el prólogo que el autor añadió en el libro de 1933. La obra figura en la antología de la PAU 2027 de Canarias, y el sitio ofrece un recorrido de estudio gratuito con test, citas y análisis.`,
+  },
+  {
+    // Textes : Garcilaso (éd. 1919), Góngora (éd. 1841), Ducamin (Garnier), Wikisource. Présentations et notes du site.
+    slug: "antologia-poetica-del-siglo-de-oro",
+    title: "Antología poética del Siglo de Oro",
+    author: "Varios autores",
+    authorSlug: "varios-autores",
+    language: "es",
+    pageCount: 24,
+    sameCategoriesAs: { author: { contains: "Leopardi" } },
+    description: `Quince poemas para descubrir los siglos XVI y XVII españoles, de Garcilaso de la Vega a Quevedo. Son los que la Generalitat de Catalunya ha elegido para la prueba de Literatura castellana de la PAU 2027, reunidos en un solo documento.
+
+Encontrarás tres sonetos de amor de Garcilaso, la Vida retirada de Fray Luis de León y la Noche oscura de San Juan de la Cruz. Góngora aparece con sus versos más populares, como « Ándeme yo caliente y ríase la gente ». Lope de Vega escribe un soneto sobre cómo se escribe un soneto, y Quevedo pasa de la burla de una nariz enorme al miedo a la muerte.
+
+Cada poema empieza en una página nueva, con una frase de presentación y un vocabulario preparados por nuestro sitio. La ortografía se ha modernizado para facilitar la lectura. El PDF tiene 24 páginas, y un recorrido de estudio gratuito ayuda a repasar los temas, la métrica y las citas.`,
+  },
 ];
 
 const prisma = new PrismaClient();

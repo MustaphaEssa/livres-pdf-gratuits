@@ -316,7 +316,7 @@ export const STUDY_PROGRAMMES: StudyProgramme[] = [
     title: "PAU 2027, littérature castillane (Catalogne)",
     level: "Fin du Bachillerato, examen d'entrée à l'université",
     intro:
-      "La Catalogne publie chaque année les lectures de l'épreuve de littérature castillane. En 2027, Fuenteovejuna et le Romancero gitano remplacent La vida es sueño et Luces de bohemia. Quatre des six lectures ont déjà leur parcours ici, en espagnol.",
+      "La Catalogne publie chaque année les lectures de l'épreuve de littérature castillane. En 2027, Fuenteovejuna et le Romancero gitano remplacent La vida es sueño et Luces de bohemia. Cinq des six lectures ont leur parcours ici, en espagnol.",
     source: {
       label: "liste des lectures PAU 2027, Generalitat de Catalunya (PDF)",
       url: "https://universitats.gencat.cat/web/.content/01_acces_i_admissio/proves-acces-PAU-PAP/ambits/literatura-castellana/02_PAU27_LiteCastellana_Lectures-Obligatories.pdf",
@@ -326,7 +326,7 @@ export const STUDY_PROGRAMMES: StudyProgramme[] = [
       { title: "Don Quijote de la Mancha", author: "Miguel de Cervantes", path: "don-quijote", bookSlug: "don-quijote", note: "Chapitres choisis" },
       { title: "Los pazos de Ulloa", author: "Emilia Pardo Bazán", path: "los-pazos-de-ulloa", bookSlug: "los-pazos-de-ulloa-g18005", note: "Roman" },
       { title: "Romancero gitano", author: "Federico García Lorca", path: "romancero-gitano", bookSlug: "romancero-gitano-federico-garcia-lorca", note: "Poésie" },
-      { title: "Antología poética del Siglo de Oro", author: "Garcilaso, Góngora, Lope de Vega, Quevedo…", note: "Poèmes choisis" },
+      { title: "Antología poética del Siglo de Oro", author: "Garcilaso, Góngora, Lope de Vega, Quevedo…", path: "antologia-poetica-siglo-de-oro", bookSlug: "antologia-poetica-del-siglo-de-oro", note: "Poèmes choisis" },
       { title: "Luciérnagas", author: "Ana María Matute", protectedWork: true, note: "Roman" },
     ],
   },
@@ -387,7 +387,7 @@ export const STUDY_PROGRAMMES: StudyProgramme[] = [
     },
     works: [
       { title: "Luces de bohemia", author: "Ramón del Valle-Inclán", path: "luces-de-bohemia", bookSlug: "luces-de-bohemia-esperpento", note: "Théâtre" },
-      { title: "San Manuel Bueno, mártir", author: "Miguel de Unamuno", note: "Roman" },
+      { title: "San Manuel Bueno, mártir", author: "Miguel de Unamuno", path: "san-manuel-bueno-martir", bookSlug: "san-manuel-bueno-martir-miguel-de-unamuno", note: "Roman" },
       { title: "La casa de Bernarda Alba", author: "Federico García Lorca", note: "Théâtre" },
       { title: "Bodas de sangre", author: "Federico García Lorca", note: "Théâtre" },
       { title: "Yerma", author: "Federico García Lorca", note: "Théâtre" },
