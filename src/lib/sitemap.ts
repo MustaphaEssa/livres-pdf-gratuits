@@ -97,6 +97,13 @@ export async function sitemapEntries(): Promise<Entry[]> {
     const bios = new Map(
       (await prisma.author.findMany({ select: { slug: true, name: true, image: true, bio: true, bioI18n: true } })).map((a) => [a.slug, a])
     );
+    const byAuthor = new Map<string, typeof books>();
+    for (const b of books) {
+      if (!b.authorSlug) continue;
+      const list = byAuthor.get(b.authorSlug);
+      if (list) list.push(b);
+      else byAuthor.set(b.authorSlug, [b]);
+    }
     let lastBook: Date | undefined;
     let lastAudio: Date | undefined;
     for (const b of books) {
@@ -117,7 +124,10 @@ export async function sitemapEntries(): Promise<Entry[]> {
       });
     for (const a of authors) {
       if (!a.authorSlug) continue;
-      const locales = authorIndexLocales(bioLocales(bios.get(a.authorSlug) ?? { bio: null }));
+      const locales = authorIndexLocales(
+        bioLocales(bios.get(a.authorSlug) ?? { bio: null }),
+        byAuthor.get(a.authorSlug) ?? []
+      );
       if (!locales.length) continue;
       entries.push({
         path: `/auteur/${a.authorSlug}`,

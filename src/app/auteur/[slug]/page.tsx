@@ -44,7 +44,7 @@ export async function generateMetadata({ params, searchParams }: AuthorPageProps
     absoluteTitle: true,
     description,
     type: "profile",
-    // Indexée seulement dans les langues où elle a un contenu propre (bio) + langue de ses livres
+    // Indexée seulement dans les langues où elle a un contenu propre (bio et au moins un livre dans la langue)
     indexLocales,
     noindex: page > MAX_INDEXED_PAGE,
   });

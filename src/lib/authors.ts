@@ -47,6 +47,9 @@ export async function getAuthorInfo(
  * le sitemap : une page listée dans le sitemap n'est jamais en noindex.
  */
 export async function getAuthorIndexLocales(slug: string): Promise<Locale[]> {
-  const a = await prisma.author.findUnique({ where: { slug }, select: { bio: true, bioI18n: true } });
-  return authorIndexLocales(a ? bioLocales(a) : []);
+  const [a, books] = await Promise.all([
+    prisma.author.findUnique({ where: { slug }, select: { bio: true, bioI18n: true } }),
+    prisma.book.groupBy({ by: ["language", "mediaType"], where: { authorSlug: slug, isPublished: true } }),
+  ]);
+  return authorIndexLocales(a ? bioLocales(a) : [], books);
 }

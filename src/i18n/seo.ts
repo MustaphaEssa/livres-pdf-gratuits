@@ -77,9 +77,23 @@ export function bookIndexLocales(language: string | null | undefined, slug: stri
 
 /**
  * Langues dans lesquelles une fiche auteur est indexée : celles où l'auteur a une bio
- * (Wikipédia de cette langue). Sans bio, la page n'est qu'une liste de livres : noindex
- * partout (liste vide). `bioLocales` : langues ayant une bio.
+ * ET au moins un livre publié dans cette langue. Une page anglaise qui n'a que des livres
+ * français répète la page française : noindex, mais toujours ouverte aux visiteurs.
+ * Retour automatique : dès qu'un livre est publié dans la langue, la page redevient
+ * indexable et revient dans le sitemap, sans rien changer ici.
+ * Auteur sans page possible dans la langue de ses livres (Virgile en latin, bio manquante) :
+ * une seule page est gardée, l'anglais, sinon le français, sinon la première bio.
+ * `bioLocales` : langues ayant une bio ; `books` : ses livres publiés.
  */
-export function authorIndexLocales(bioLocales: readonly string[]): Locale[] {
-  return INDEXED_LOCALES.filter((l) => bioLocales.includes(l));
+export function authorIndexLocales(
+  bioLocales: readonly string[],
+  books: readonly { language: string; mediaType: string }[]
+): Locale[] {
+  // La page montre les PDF, et les livres audio seulement s'il n'y a aucun PDF (getBooksByAuthorSlug)
+  const pdf = books.filter((b) => b.mediaType === "PDF");
+  const written = new Set((pdf.length ? pdf : books).map((b) => b.language.toLowerCase().slice(0, 2)));
+  const withBio = INDEXED_LOCALES.filter((l) => bioLocales.includes(l));
+  const own = withBio.filter((l) => written.has(l));
+  if (own.length || !withBio.length) return own;
+  return [([X_DEFAULT_LOCALE, DEFAULT_LOCALE] as const).find((l) => withBio.includes(l)) ?? withBio[0]];
 }
