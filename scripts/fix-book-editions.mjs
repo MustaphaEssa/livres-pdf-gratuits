@@ -54,6 +54,13 @@ const BOOKS = {
     coverImage: "/uploads/covers/le-vicomte-de-bragelonne-tome-iv-titre.jpg",
   },
   "genie-du-christianisme": { title: "Génie du christianisme, tome III", pageCount: 444 },
+  // Le PDF ne contient que la première pièce
+  "le-roi-s-amuse-lucrece-borgia": { title: "Le roi s'amuse" },
+  "robinson-crusoe-i-ii": { title: "Robinson Crusoé, tome 1" },
+  "robinson-crusoe-ii-ii": { title: "Robinson Crusoé, tome 2" },
+  "de-l-allemagne-t-1": { title: "De l'Allemagne, tome 1" },
+  "de-l-allemagne-t-2": { title: "De l'Allemagne, tome 2" },
+  "honore-de-balzac-la-peau-de-chagrin": { title: "La Peau de chagrin" },
   "memoires-d-outre-tombe": { title: "Mémoires d'outre-tombe, tome I (édition Biré)" },
   "la-comedie-humaine-balzac": {
     title: "The Lily of the Valley", language: "en", publishedYear: 1897,

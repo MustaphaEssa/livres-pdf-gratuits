@@ -7,7 +7,6 @@
 // On les écarte et on génère à la place une description propre, dans la langue
 // de la page, à partir des métadonnées (titre, auteur, genre, langue, année, formats).
 
-import { DUPLICATE_BOOKS } from "@/lib/duplicate-books";
 import type { Locale } from "@/i18n/config";
 import { fmt, formatNumber, intlLocale } from "@/i18n/format";
 import { clip, mainTitle } from "@/lib/seo";
@@ -163,9 +162,6 @@ export function isVolumeTitle(title: string): boolean {
   return VOLUME.test(title);
 }
 
-/** Extrait Wikipédia plus court : une phrase de définition, pas une présentation. */
-const MIN_EXTERNAL_TEXT = 250;
-
 interface IndexableBook extends StoredDescription {
   slug: string;
   title: string;
@@ -178,22 +174,16 @@ interface IndexableBook extends StoredDescription {
  * accessible aux visiteurs. Refus AdSense du 30/12/2026 (« contenu à faible valeur
  * informative ») : 9 fiches sur 10 n'avaient que la phrase d'autoDescription.
  *
- * Comptent : nos présentations (editorial, BOOK_TRANSLATIONS), celle d'un auteur qui a soumis
- * son livre, un extrait Wikipédia assez long (sauf tomes : même texte d'un tome à l'autre).
- * Ne comptent pas : les textes sans source, presque tous des notices de bibliothèque
- * (« Signatures: v.1, a-h⁸… », « With: La fausse maîtresse… »).
+ * Comptent : nos présentations (editorial, BOOK_TRANSLATIONS) et celle d'un auteur qui a soumis
+ * son livre. Ne comptent pas : un extrait Wikipédia seul (texte copié d'ailleurs, retiré le
+ * 01/01/2027) et les textes sans source, presque tous des notices de bibliothèque
+ * (« Signatures: v.1, a-h⁸… »). Une fiche revient d'elle-même dès qu'on lui écrit son texte.
  */
 export function presentedLocales(book: IndexableBook): Locale[] {
   return bookIndexLocales(book.language, book.slug).filter((l) => {
     if (BOOK_TRANSLATIONS[book.slug]?.[l]) return true;
     if (book.license === "author") return (book.description ?? "").trim().length >= 60;
-    const text = pageDescription(l, book);
-    if (!text) return false;
-    const source = book.descriptionSource ?? "";
-    if (source.startsWith("editorial")) return true;
-    // Même œuvre et même extrait Wikipédia qu'une autre fiche
-    if (book.slug in DUPLICATE_BOOKS) return false;
-    return source.startsWith("http") && text.length >= MIN_EXTERNAL_TEXT && !isVolumeTitle(book.title);
+    return Boolean(pageDescription(l, book)) && (book.descriptionSource ?? "").startsWith("editorial");
   });
 }
 
