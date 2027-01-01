@@ -27,6 +27,22 @@ L'auteur cherche ensuite pourquoi les hommes ne le font pas. Il trouve trois rai
 Ce PDF de 19 pages contient le texte complet de l'édition de Paul Bonnefon (1922). L'orthographe est moderne, mais les mots restent ceux du XVIe siècle : « nourriture » veut dire éducation, et « franchise » veut dire liberté. Les notes de l'éditeur ne sont pas reprises. Un parcours de révision gratuit accompagne la lecture sur le site. L'image est la page de titre de l'édition de 1922 (source : Open Library).`,
   },
   {
+    // Texte : première édition (1747), transcription relue sur Wikisource, domaine public ; orthographe modernisée par nous.
+    slug: "lettres-d-une-peruvienne-francoise-de-graffigny",
+    title: "Lettres d'une Péruvienne",
+    author: "Françoise de Graffigny",
+    authorSlug: "francoise-de-graffigny",
+    language: "fr",
+    pageCount: 56,
+    publishedYear: 1747,
+    sameCategoriesAs: { slug: "manon-lescaut" },
+    description: `Zilia doit épouser Aza, l'Inca, quand des soldats espagnols l'enlèvent dans le Temple du Soleil. Un Français, Déterville, la recueille et l'emmène à Paris. Elle ne connaît ni la langue, ni les miroirs, ni les carrosses. À Aza, elle raconte tout ce qu'elle voit, d'abord avec des cordons noués, les quipos, puis avec une plume.
+
+Son regard neuf rend la France étrange et parfois ridicule : la politesse fausse, le pouvoir de l'argent, les couvents forcés, la place faite aux femmes. La fin a surpris les premiers lecteurs, car Zilia y choisit une vie que personne n'attend d'elle. Le roman est au programme du bac de français 2027, avec le parcours « Un nouvel univers s'est offert à mes yeux ».
+
+Ce PDF de 56 pages contient le texte complet de la première édition de 1747, en 38 lettres, avec ses notes. Nous avons modernisé l'orthographe. Attention pour le bac : le programme demande aussi les ajouts de 1752 (l'introduction historique et les lettres 28, 29, 30 et 34), qui ne sont pas dans ce fichier. Un parcours de révision gratuit accompagne la lecture sur le site.`,
+  },
+  {
     // Texte : première édition (Revista de Occidente, 1928), Projet Gutenberg n° 72665. Auteur mort en 1936.
     slug: "romancero-gitano-federico-garcia-lorca",
     title: "Romancero gitano",

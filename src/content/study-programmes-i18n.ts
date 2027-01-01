@@ -394,6 +394,38 @@ const TEXTS: Record<Translated, Record<string, ProgrammeText>> = {
         "The required reading for the matura is mostly Polish, and we do not have those books yet. Here are the foreign works on the list that are available on this site, in French or English. Polish students study them in translation.",
       sourceLabel: "official exam guide, CKE (PDF, in Polish)",
     },
+    "suisse-maturite-professionnelle": {
+      country: "Switzerland",
+      title: "Vocational baccalaureate: federal French exam",
+      level: "Federal vocational baccalaureate exam (EFMP)",
+      intro:
+        "The official list has dozens of works, and each candidate chooses from it. Here are the ones you can revise on this site, plus a 20th-century play still under copyright. Follow the link for the full list and the rules.",
+      sourceLabel: "official list of literary works for the EFMP, SERI (PDF, in French)",
+    },
+    "senegal-terminale": {
+      country: "Senegal",
+      title: "French in the final year",
+      level: "Final year of secondary school, L and S tracks",
+      intro:
+        "For each genre, the class studies one French and one African work, chosen from the list. The French works in the public domain have a study path here. The African works are still under copyright: read them in your own edition.",
+      sourceLabel: "final-year French syllabus, Office du bac (PDF, in French)",
+    },
+    "cambridge-o-level-2027": {
+      country: "International",
+      title: "Cambridge O Level: Literature in English (2010)",
+      level: "2027 exam, around age 16",
+      intro:
+        "This qualification is taken in many countries. Each school chooses its texts from the list. Here are the three public-domain classics on the 2027 list, with some works still under copyright.",
+      sourceLabel: "2027 syllabus, Cambridge International (PDF)",
+    },
+    "cambridge-a-level-2027": {
+      country: "International",
+      title: "Cambridge International AS & A Level: Literature in English (9695)",
+      level: "2027 and 2028 exams, end of secondary school",
+      intro:
+        "Each school chooses its texts from the official list, which also includes Shakespeare, Chaucer, George Eliot and Thomas Hardy. We start with Mansfield Park, one of the pre-1900 set texts.",
+      sourceLabel: "2027-2028 syllabus, Cambridge International (PDF)",
+    },
   },
   pt: {
     "bac-france-2027": {
@@ -601,6 +633,38 @@ const TEXTS: Record<Translated, Record<string, ProgrammeText>> = {
         "As leituras obrigatórias da matura são sobretudo obras polacas, que ainda não temos. Aqui estão as obras estrangeiras da lista disponíveis no site, em francês ou em inglês. Os alunos polacos estudam-nas em tradução.",
       sourceLabel: "guia oficial do exame, CKE (PDF, em polaco)",
     },
+    "suisse-maturite-professionnelle": {
+      country: "Suíça",
+      title: "Maturidade profissional: exame federal de francês",
+      level: "Exame federal de maturidade profissional (EFMP)",
+      intro:
+        "A lista oficial tem dezenas de obras e cada candidato escolhe as suas. Aqui estão as que pode rever neste site e uma peça do século XX ainda protegida. Para a lista completa e as regras, siga a ligação.",
+      sourceLabel: "lista oficial das obras literárias da EFMP, SEFRI (PDF, em francês)",
+    },
+    "senegal-terminale": {
+      country: "Senegal",
+      title: "Francês no último ano",
+      level: "Último ano do ensino secundário, séries L e S",
+      intro:
+        "Para cada género, a turma estuda uma obra francesa e uma obra africana, à escolha na lista. As obras francesas em domínio público têm aqui o seu percurso. As obras africanas ainda estão protegidas: leia-as na sua edição.",
+      sourceLabel: "programa de francês do último ano, Office du bac (PDF, em francês)",
+    },
+    "cambridge-o-level-2027": {
+      country: "Internacional",
+      title: "Cambridge O Level: Literature in English (2010)",
+      level: "Exame de 2027, por volta dos 16 anos",
+      intro:
+        "Este diploma prepara-se em muitos países. Cada escola escolhe os textos na lista. Aqui estão os três clássicos em domínio público da lista de 2027 e algumas obras ainda protegidas.",
+      sourceLabel: "programa de 2027, Cambridge International (PDF, em inglês)",
+    },
+    "cambridge-a-level-2027": {
+      country: "Internacional",
+      title: "Cambridge International AS & A Level: Literature in English (9695)",
+      level: "Exames de 2027 e 2028, fim do ensino secundário",
+      intro:
+        "Cada escola escolhe os textos na lista oficial, que inclui também Shakespeare, Chaucer, George Eliot e Thomas Hardy. Começamos por Mansfield Park, uma das obras anteriores a 1900.",
+      sourceLabel: "programa de 2027-2028, Cambridge International (PDF, em inglês)",
+    },
   },
   es: TEXTS_ES,
   it: TEXTS_IT,
@@ -647,6 +711,10 @@ const NOTES: Record<string, [string, string]> = {
   "Littérature d'idées : la découverte d'un nouvel univers": [
     "Literature of ideas: discovering a new world",
     "Literatura de ideias: a descoberta de um novo universo",
+  ],
+  "Poésie : dix poèmes de la liste, sept dans notre parcours": [
+    "Poetry: ten poems on the list, seven in our study path",
+    "Poesia: dez poemas da lista, sete no nosso percurso",
   ],
   "Conte philosophique": ["Philosophical tale", "Conto filosófico"],
   "Récits et morales": ["Stories with a moral", "Histórias com moral"],

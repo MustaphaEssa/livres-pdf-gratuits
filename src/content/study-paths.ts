@@ -76,6 +76,19 @@ import { SERVITUDE_VOLONTAIRE } from "./study-path-servitude-volontaire";
 import { ROMANCERO_GITANO } from "./study-path-romancero-gitano";
 import { LA_REGENTA } from "./study-path-la-regenta";
 import { ANTOLOGIA_SIGLO_DE_ORO } from "./study-path-antologia-siglo-de-oro";
+import { UN_COEUR_SIMPLE } from "./study-path-un-coeur-simple";
+import { LA_MORTE } from "./study-path-la-morte";
+import { CYRANO_DE_BERGERAC } from "./study-path-cyrano-de-bergerac";
+import { HERNANI } from "./study-path-hernani";
+import { LORENZACCIO } from "./study-path-lorenzaccio";
+import { LA_PEAU_DE_CHAGRIN } from "./study-path-la-peau-de-chagrin";
+import { LES_FLEURS_DU_MAL } from "./study-path-les-fleurs-du-mal";
+import { JACQUES_LE_FATALISTE } from "./study-path-jacques-le-fataliste";
+import { MANON_LESCAUT } from "./study-path-manon-lescaut";
+import { LES_CONTEMPLATIONS } from "./study-path-les-contemplations";
+import { MIDSUMMER_NIGHTS_DREAM } from "./study-path-midsummer-night-s-dream";
+import { MANSFIELD_PARK } from "./study-path-mansfield-park";
+import { LETTRES_PERUVIENNE } from "./study-path-lettres-d-une-peruvienne";
 import { withAnalysis } from "./study-analyses-fr";
 import { withSchema } from "./study-schemas";
 
@@ -186,6 +199,19 @@ export interface StudyPath {
 }
 
 const PATHS: Record<string, StudyPath> = {
+  "lettres-d-une-peruvienne": LETTRES_PERUVIENNE,
+  "mansfield-park": MANSFIELD_PARK,
+  "midsummer-night-s-dream": MIDSUMMER_NIGHTS_DREAM,
+  "les-contemplations": LES_CONTEMPLATIONS,
+  "manon-lescaut": MANON_LESCAUT,
+  "jacques-le-fataliste": JACQUES_LE_FATALISTE,
+  "les-fleurs-du-mal": LES_FLEURS_DU_MAL,
+  "la-peau-de-chagrin": LA_PEAU_DE_CHAGRIN,
+  "lorenzaccio": LORENZACCIO,
+  "hernani": HERNANI,
+  "cyrano-de-bergerac": CYRANO_DE_BERGERAC,
+  "la-morte": LA_MORTE,
+  "un-coeur-simple": UN_COEUR_SIMPLE,
   "candide": CANDIDE,
   "don-quijote": DON_QUIJOTE,
   "la-vida-es-sueno": LA_VIDA_ES_SUENO,

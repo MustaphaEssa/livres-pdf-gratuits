@@ -207,6 +207,38 @@ export const TEXTS_DE: Record<string, ProgrammeText> = {
       "Die Pflichtlektüren der Matura sind vor allem polnische Werke, die wir noch nicht haben. Hier sind die ausländischen Werke der Liste, die es auf dieser Seite gibt, auf Französisch oder Englisch. In Polen werden sie in Übersetzung gelesen.",
     sourceLabel: "offizieller Prüfungsleitfaden, CKE (PDF, auf Polnisch)",
   },
+  "suisse-maturite-professionnelle": {
+    country: "Schweiz",
+    title: "Berufsmaturität: eidgenössische Französischprüfung",
+    level: "Eidgenössische Berufsmaturitätsprüfung (EBMP)",
+    intro:
+      "Die offizielle Liste umfasst Dutzende Werke, aus denen man selbst auswählt. Hier sind die Werke, die du auf dieser Seite wiederholen kannst, und ein noch geschütztes Theaterstück des 20. Jahrhunderts. Die ganze Liste und die Regeln findest du über den Link.",
+    sourceLabel: "offizielle Liste der literarischen Werke der EBMP, SBFI (PDF, auf Französisch)",
+  },
+  "senegal-terminale": {
+    country: "Senegal",
+    title: "Französisch im Abschlussjahr",
+    level: "Letztes Schuljahr, Zweige L und S",
+    intro:
+      "Zu jeder Gattung liest die Klasse ein französisches und ein afrikanisches Werk aus der Liste. Die gemeinfreien französischen Werke haben hier einen Lernpfad. Die afrikanischen Werke sind noch geschützt: Lies sie in deiner Ausgabe.",
+    sourceLabel: "Französisch-Lehrplan des Abschlussjahrs, Office du bac (PDF, auf Französisch)",
+  },
+  "cambridge-o-level-2027": {
+    country: "International",
+    title: "Cambridge O Level: Literature in English (2010)",
+    level: "Prüfung 2027, etwa mit 16 Jahren",
+    intro:
+      "Dieser Abschluss wird in vielen Ländern abgelegt. Jede Schule wählt ihre Texte aus der Liste. Hier sind die drei gemeinfreien Klassiker der Liste 2027 und einige noch geschützte Werke.",
+    sourceLabel: "Lehrplan 2027, Cambridge International (PDF, auf Englisch)",
+  },
+  "cambridge-a-level-2027": {
+    country: "International",
+    title: "Cambridge International AS & A Level: Literature in English (9695)",
+    level: "Prüfungen 2027 und 2028, Ende der Sekundarschule",
+    intro:
+      "Jede Schule wählt ihre Texte aus der offiziellen Liste, auf der auch Shakespeare, Chaucer, George Eliot und Thomas Hardy stehen. Wir beginnen mit Mansfield Park, einem der Werke vor 1900.",
+    sourceLabel: "Lehrplan 2027-2028, Cambridge International (PDF, auf Englisch)",
+  },
 };
 
 export const NOTES_DE: Record<string, string> = {
@@ -237,6 +269,7 @@ export const NOTES_DE: Record<string, string> = {
   "Littérature d'idées : défendre et entretenir la liberté": "Ideenliteratur: die Freiheit verteidigen und bewahren",
   "Littérature d'idées : le goût de la science": "Ideenliteratur: die Lust an der Wissenschaft",
   "Littérature d'idées : la découverte d'un nouvel univers": "Ideenliteratur: die Entdeckung eines neuen Universums",
+  "Poésie : dix poèmes de la liste, sept dans notre parcours": "Lyrik: zehn Gedichte der Liste, sieben in unserem Lernpfad",
   "Conte philosophique": "Philosophische Erzählung",
   "Récits et morales": "Erzählungen mit Moral",
   "Récit et morale": "Erzählungen mit Moral",

@@ -207,6 +207,38 @@ export const TEXTS_IT: Record<string, ProgrammeText> = {
       "Le letture obbligatorie della matura sono soprattutto opere polacche, che non abbiamo ancora. Ecco le opere straniere della lista disponibili sul sito, in francese o in inglese. Gli studenti polacchi le studiano in traduzione.",
     sourceLabel: "guida ufficiale dell'esame, CKE (PDF, in polacco)",
   },
+  "suisse-maturite-professionnelle": {
+    country: "Svizzera",
+    title: "Maturità professionale: esame federale di francese",
+    level: "Esame federale di maturità professionale (EFMP)",
+    intro:
+      "La lista ufficiale conta decine di opere e ogni candidato sceglie le sue. Ecco quelle che puoi ripassare su questo sito e un'opera teatrale del Novecento ancora protetta. Per la lista completa e le regole, segui il link.",
+    sourceLabel: "lista ufficiale delle opere letterarie dell'EFMP, SEFRI (PDF, in francese)",
+  },
+  "senegal-terminale": {
+    country: "Senegal",
+    title: "Francese all'ultimo anno",
+    level: "Ultimo anno delle superiori, indirizzi L e S",
+    intro:
+      "Per ogni genere, la classe studia un'opera francese e una africana, a scelta nella lista. Le opere francesi di pubblico dominio hanno qui il loro percorso. Le opere africane sono ancora protette: leggile nella tua edizione.",
+    sourceLabel: "programma di francese dell'ultimo anno, Office du bac (PDF, in francese)",
+  },
+  "cambridge-o-level-2027": {
+    country: "Internazionale",
+    title: "Cambridge O Level: Literature in English (2010)",
+    level: "Esame 2027, intorno ai 16 anni",
+    intro:
+      "Questo diploma si prepara in molti paesi. Ogni scuola sceglie i testi nella lista. Ecco i tre classici di pubblico dominio della lista 2027 e alcune opere ancora protette.",
+    sourceLabel: "programma 2027, Cambridge International (PDF, in inglese)",
+  },
+  "cambridge-a-level-2027": {
+    country: "Internazionale",
+    title: "Cambridge International AS & A Level: Literature in English (9695)",
+    level: "Esami 2027 e 2028, fine delle superiori",
+    intro:
+      "Ogni scuola sceglie i testi nella lista ufficiale, che comprende anche Shakespeare, Chaucer, George Eliot e Thomas Hardy. Cominciamo con Mansfield Park, una delle opere precedenti al 1900.",
+    sourceLabel: "programma 2027-2028, Cambridge International (PDF, in inglese)",
+  },
 };
 
 export const NOTES_IT: Record<string, string> = {
@@ -237,6 +269,7 @@ export const NOTES_IT: Record<string, string> = {
   "Littérature d'idées : défendre et entretenir la liberté": "Letteratura di idee: difendere e mantenere la libertà",
   "Littérature d'idées : le goût de la science": "Letteratura di idee: il gusto della scienza",
   "Littérature d'idées : la découverte d'un nouvel univers": "Letteratura di idee: la scoperta di un nuovo universo",
+  "Poésie : dix poèmes de la liste, sept dans notre parcours": "Poesia: dieci poesie della lista, sette nel nostro percorso",
   "Conte philosophique": "Racconto filosofico",
   "Récits et morales": "Racconti con morale",
   "Récit et morale": "Racconti con morale",
