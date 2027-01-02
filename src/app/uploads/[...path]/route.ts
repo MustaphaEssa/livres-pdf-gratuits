@@ -1,5 +1,5 @@
 import { createReadStream } from "fs";
-import { isHiddenFile } from "@/lib/hidden-files";
+import { bookSlugOfFile, isHiddenFile } from "@/lib/hidden-files";
 import { SITE_URL } from "@/lib/site";
 import { stat } from "fs/promises";
 import path from "path";
@@ -75,10 +75,20 @@ export async function GET(request: Request, { params }: { params: Promise<{ path
   // Fichiers d'un livre (/uploads/books/{slug}.pdf|.epub) : canonical vers la fiche
   // HTML, qui concentre les signaux SEO ; les images restent indexables (Google Images).
   if (parts[0] === "books" && /\.(pdf|epub)$/i.test(file)) {
-    const slug = path.basename(file).replace(/\.(pdf|epub)$/i, "");
-    headers.set("Link", `<${SITE_URL}/livre/${encodeURIComponent(slug)}>; rel="canonical"`);
+    const slug = await bookSlugOfFile(url);
+    if (slug) headers.set("Link", `<${SITE_URL}/livre/${encodeURIComponent(slug)}>; rel="canonical"`);
   }
   if (type === "image/svg+xml") headers.set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'");
+
+  // Derrière nginx (en-tête posé par sa configuration) : la route contrôle, nginx envoie le
+  // fichier. Next retire Content-Length des réponses de route, et sans taille ni Cloudflare ni
+  // le lecteur PDF ne peuvent demander le fichier par morceaux.
+  if (parts[0] === "books" && request.headers.get("x-accel-livres") === "1") {
+    headers.delete("Accept-Ranges"); // nginx l'ajoute
+    const target = path.relative(path.join(ROOT, "books"), file).split(path.sep);
+    headers.set("X-Accel-Redirect", `/_fichiers-livres/${target.map(encodeURIComponent).join("/")}`);
+    return new Response(null, { status: 200, headers });
+  }
 
   // Fichier déjà en cache chez le visiteur et inchangé
   const since = Date.parse(request.headers.get("if-modified-since") ?? "");

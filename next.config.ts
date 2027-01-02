@@ -66,13 +66,6 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
-        // PDF et EPUB d'un livre : la page de référence pour Google est la fiche. Ici et pas
-        // seulement dans la route /uploads, car Next sert directement (sans passer par
-        // elle) les fichiers présents au démarrage.
-        source: "/uploads/books/:slug.(pdf|epub)",
-        headers: [{ key: "Link", value: `<${SITE_URL}/livre/:slug>; rel="canonical"` }],
-      },
-      {
         // HTTPS imposé au navigateur pendant 1 an (HSTS)
         source: "/:path*",
         headers: [
