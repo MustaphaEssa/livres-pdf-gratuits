@@ -8,7 +8,7 @@ import { STUDY_PATHS } from "@/content/study-paths";
 import { STUDY_PROGRAMMES } from "@/content/study-programmes";
 import { studyLocale, studyLocales, translatedPath } from "@/content/study-translations";
 import { localizePath } from "@/i18n/config";
-import { frenchOnlyAlternates, i18nAlternates } from "@/i18n/seo";
+import { INDEXED_LOCALES, frenchOnlyAlternates, i18nAlternates, localeRobots } from "@/i18n/seo";
 import { getServerI18n } from "@/i18n/server";
 import Link from "@/i18n/navigation";
 import { getBookBySlug } from "@/lib/books";
@@ -37,9 +37,9 @@ export async function generateMetadata({ params }: Props) {
   return {
     title: { absolute: path.metaTitle },
     description: path.metaDescription,
-    alternates: locales.length > 1 ? i18nAlternates(lang, `/preparer/${slug}`, locales) : path.lang ? { canonical: url } : frenchOnlyAlternates(url),
+    alternates: locales.length > 1 ? i18nAlternates(lang, `/preparer/${slug}`, INDEXED_LOCALES.filter((l) => locales.some((x) => x === l))) : path.lang ? { canonical: url } : frenchOnlyAlternates(url),
     openGraph: { title: path.metaTitle, description: path.metaDescription, url: `${SITE_URL}${url}` },
-    ...(locale === lang ? {} : { robots: { index: false, follow: true } }),
+    ...(locale === lang ? localeRobots(lang) : { robots: { index: false, follow: true } }),
   };
 }
 
@@ -53,11 +53,11 @@ export default async function StudyPage({ params }: Props) {
   if (data.path.lang && locale !== lang) redirect(localizePath(lang, `/preparer/${slug}`));
   const path = translatedPath(slug, data.path, lang);
   const en = lang === "en";
-  const crumb = { fr: "Préparer l'examen", en: "Exam revision", pt: "Preparar o exame", es: "Preparar el examen", it: "Preparare l'esame", de: "Für die Prüfung lernen" }[lang];
+  const crumb = { fr: "Préparer l'examen", en: "Exam revision", pt: "Preparar o exame", es: "Preparar el examen", it: "Preparare l'esame", de: "Für die Prüfung lernen", ar: "التحضير للامتحان" }[lang];
   const { title, author, coverImage, language } = book;
   const cover = { slug: book.slug, title: data.path.lang ? path.title : title, author, coverImage, language };
   const url = localizePath(lang, `/preparer/${slug}`);
-  const checked = new Intl.DateTimeFormat({ fr: "fr-FR", en: "en-GB", pt: "pt-PT", es: "es-ES", it: "it-IT", de: "de-DE" }[lang], { dateStyle: "long", timeZone: "UTC" }).format(new Date(path.checked));
+  const checked = new Intl.DateTimeFormat({ fr: "fr-FR", en: "en-GB", pt: "pt-PT", es: "es-ES", it: "it-IT", de: "de-DE", ar: "ar-MA" }[lang], { dateStyle: "long", timeZone: "UTC" }).format(new Date(path.checked));
 
   // Langues où ce parcours n'est pas traduit : le sélecteur mène à la liste de son pays
   const programme = STUDY_PROGRAMMES.find((p) => p.works.some((w) => w.path === slug));
@@ -127,6 +127,12 @@ export default async function StudyPage({ params }: Props) {
             {path.source && <>Lektüreliste: <a href={path.source.url}>{path.source.label}</a>. </>}Zitate und Seiten im PDF dieser Website geprüft
             am {checked}. Zitiere in Klausuren die Ausgabe, die deine Lehrkraft verlangt. Dein Fortschritt bleibt auf diesem Gerät. Fehler
             entdeckt? <Link href={`/contact?sujet=${encodeURIComponent(`Beschwerde, Lernweg: ${path.title}`)}`}>Melde ihn oder schick uns eine Beschwerde</Link>.
+          </p>
+        ) : lang === "ar" ? (
+          <p className="study-source">
+            {path.source && <>البرنامج: <a href={path.source.url}><bdi>{path.source.label}</bdi></a>. </>}تم التحقق من الاقتباسات والصفحات في ملف PDF
+            الموجود في هذا الموقع بتاريخ {checked}. في الفروض، اعتمد الطبعة التي يطلبها أستاذك. يبقى تقدمك محفوظًا على هذا الجهاز. هل وجدت
+            خطأ؟ <Link href={`/contact?sujet=${encodeURIComponent(`شكوى، مسار: ${path.title}`)}`}>أخبرنا أو أرسل شكوى</Link>.
           </p>
         ) : (
           <p className="study-source">

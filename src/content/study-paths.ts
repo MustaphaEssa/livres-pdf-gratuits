@@ -154,7 +154,7 @@ export interface StudyPerson {
 
 export interface StudyPath {
   /** Langue du parcours et de son interface : français si absent */
-  lang?: "en" | "pt" | "es" | "it" | "de";
+  lang?: "en" | "pt" | "es" | "it" | "de" | "ar";
   /** Langue des citations, si le parcours est traduit (study-translations) */
   textLang?: string;
   /** Recueil : les unités sont désignées par leur titre */

@@ -2,6 +2,7 @@
 // Pour traduire un autre parcours : un fichier ici, puis une ligne dans TRANSLATIONS.
 import type { StudyPath } from "../study-paths";
 import { ANTOLOGIA_SIGLO_DE_ORO_I18N } from "./antologia-siglo-de-oro";
+import { ANTOLOGIA_SIGLO_DE_ORO_AR } from "./antologia-siglo-de-oro-ar";
 
 type StudyLocale = "fr" | NonNullable<StudyPath["lang"]>;
 type Pair = [string, string];
@@ -26,7 +27,7 @@ interface StudyTranslation
 export type StudyTranslations = Partial<Record<StudyLocale, StudyTranslation>>;
 
 const TRANSLATIONS: Record<string, StudyTranslations> = {
-  "antologia-poetica-siglo-de-oro": ANTOLOGIA_SIGLO_DE_ORO_I18N,
+  "antologia-poetica-siglo-de-oro": { ...ANTOLOGIA_SIGLO_DE_ORO_I18N, ar: ANTOLOGIA_SIGLO_DE_ORO_AR },
 };
 
 /** Langues où un parcours peut être lu, la sienne d'abord. */

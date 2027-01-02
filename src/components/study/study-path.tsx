@@ -32,7 +32,7 @@ const daysUntil = (date: string) => Math.round((new Date(`${date}T12:00`).getTim
 /** « avant *décisif* après » → le passage entre astérisques est surligné. */
 function Proof({ text, lang }: { text: string; lang?: string }) {
   return (
-    <blockquote lang={lang}>
+    <blockquote lang={lang} dir="auto">
       {text
         .replace(/_/g, "")
         .split("*")
@@ -109,6 +109,7 @@ export default function StudyPathView({ path, cover }: { path: StudyPath; cover:
   };
 
   const s = STUDY_STRINGS[path.lang ?? "fr"];
+  const [comma, pageAbbr] = path.lang === "ar" ? ["،", "ص"] : [",", "p."];
   const unit = path.unit ?? s.unit;
   const TABS = ALL_TABS.filter((t) => t !== "analyse" || path.analysis);
   const isCollection = Boolean(path.unitNames) && (path.isCollection || path.unit?.one === "Poème" || path.unit?.one === "Poema" || path.unit?.one === "Série");
@@ -293,7 +294,9 @@ export default function StudyPathView({ path, cover }: { path: StudyPath; cover:
                       {!ready ? s.day(i + 1) : i === 0 ? s.today : dateFormat.format(addDays(today(), i))}
                     </span>
                     <span className="study-what">
-                      <strong>{r.title}</strong>
+                      <strong>
+                        <bdi>{r.title}</bdi>
+                      </strong>
                       <span>{r.text}</span>
                     </span>
                     {r.page ? (
@@ -328,13 +331,13 @@ export default function StudyPathView({ path, cover }: { path: StudyPath; cover:
                 <details key={p.title} open={i === 0} className="study-part">
                   <summary>
                     <h3>{p.title}</h3>
-                    <span>
+                    <span><bdi>
                       {p.units
                         ? p.units.map((u) => (path.unitNames ? unitName(u - 1) : `${unit.one} ${unitName(u - 1)}`)).join(", ")
                         : p.from === p.to
                           ? `${unit.one} ${unitName(p.from! - 1)}`
                           : s.range((path.lang === "de" ? unit.many : unit.many.toLowerCase()), unitName(p.from! - 1), unitName(p.to! - 1))}
-                    </span>
+                    </bdi></span>
                   </summary>
                   <p>{p.summary}</p>
                   <ul>
@@ -393,7 +396,7 @@ export default function StudyPathView({ path, cover }: { path: StudyPath; cover:
                   {path.analysis.passages.map((x) => (
                     <li key={x.title}>
                       <strong>{x.title}</strong>
-                      <blockquote lang={path.textLang}>{s.quote(x.quote)}</blockquote>
+                      <blockquote lang={path.textLang} dir="auto">{s.quote(x.quote)}</blockquote>
                       {x.meaning && <p className="study-meaning">{x.meaning}</p>}
                       <p>
                         {x.comment} {pageLink(x.page)}
@@ -435,7 +438,7 @@ export default function StudyPathView({ path, cover }: { path: StudyPath; cover:
               </div>
               <article className="study-sheet">
                 <h3 className="study-sheet-title">
-                  {path.title}, {path.author}, {path.period ?? (path.year < 0 ? `${-path.year} BC` : path.year)}
+                  {path.title}{comma} {path.author}{comma} {path.period ?? (path.year < 0 ? `${-path.year} BC` : path.year)}
                 </h3>
                 <p>{s.sheetTheme(path.theme)}</p>
                 <h4>{isCollection ? s.collection : s.story}</h4>
@@ -466,7 +469,7 @@ export default function StudyPathView({ path, cover }: { path: StudyPath; cover:
                 <ul>
                   {path.sheet.quotes.map((i) => (
                     <li key={i}>
-                      {s.quote(`${path.quotes[i].start} ${path.quotes[i].end}`)} (p. {path.quotes[i].page})
+                      <bdi lang={path.textLang}>{s.quote(`${path.quotes[i].start} ${path.quotes[i].end}`)}</bdi> ({pageAbbr} {path.quotes[i].page})
                     </li>
                   ))}
                 </ul>
@@ -474,7 +477,7 @@ export default function StudyPathView({ path, cover }: { path: StudyPath; cover:
                 <ul>
                   {path.sheet.passages.map((x) => (
                     <li key={x.name}>
-                      {x.name}{path.lang ? ":" : " :"} p. {x.page}
+                      {x.name}{path.lang ? ":" : " :"} {pageAbbr} {x.page}
                     </li>
                   ))}
                 </ul>
@@ -625,7 +628,7 @@ function Quotes({ s, path, pageLink }: { s: StudyStrings; path: StudyPath; pageL
       <ol className="study-quotes">
         {path.quotes.map((q, i) => (
           <li key={q.start} hidden={theme !== null && q.theme !== theme}>
-            <blockquote lang={path.textLang}>
+            <blockquote lang={path.textLang} dir="auto">
               {s.quoteOpen}
               {q.start}{" "}
               {hide && !shown.includes(i) ? (

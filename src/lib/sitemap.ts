@@ -159,7 +159,7 @@ export async function sitemapEntries(): Promise<Entry[]> {
     for (const [slug, p] of Object.entries(STUDY_PATHS)) {
       if (!books.some((b) => b.slug === p.bookSlug)) continue;
       const page = { path: `/preparer/${slug}`, lastmod: new Date(p.checked), freq: "monthly" as const, priority: 0.7 };
-      entries.push(p.lang ? { ...page, i18n: true, locales: studyLocales(slug, p) } : { ...page, i18n: false });
+      entries.push(p.lang ? { ...page, i18n: true, locales: INDEXED_LOCALES.filter((l) => studyLocales(slug, p).some((x) => x === l)) } : { ...page, i18n: false });
     }
     for (const p of posts) {
       // Article dans une seule langue : FR → sitemap fr (sans hreflang) ; autre → sitemap de sa langue

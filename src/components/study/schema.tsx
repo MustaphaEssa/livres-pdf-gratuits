@@ -17,6 +17,7 @@ const LABELS = {
   es: { characters: "Los personajes", timeline: "La acción de un vistazo", to: "a", themes: "Temas y escenas", summary: "Resumen parte por parte" },
   it: { characters: "I personaggi", timeline: "L'azione in un colpo d'occhio", to: "a", themes: "Temi e scene", summary: "Riassunto parte per parte" },
   de: { characters: "Die Figuren", timeline: "Die Handlung auf einen Blick", to: "bis", themes: "Themen und Szenen", summary: "Zusammenfassung Teil für Teil" },
+  ar: { characters: "الشخصيات", timeline: "الأحداث في لمحة", to: "إلى", themes: "الموضوعات والمشاهد", summary: "الملخص جزءًا جزءًا" },
 };
 
 export default function Schema({
