@@ -51,13 +51,11 @@ Lues à l'école depuis plus de trois siècles, les fables gagnent à être relu
   },
   {
     slug: "le-bourgeois-gentilhomme-the-tradesman-turned-gentlemam",
-    text: `Monsieur Jourdain, riche bourgeois dont le père vendait du drap, n'a qu'une ambition : devenir un homme de qualité. Il engage un maître de musique, un maître à danser, un maître d'armes et un maître de philosophie, s'habille à la dernière mode et cherche à séduire une marquise. Sa naïveté fait le bonheur de tous ceux qui l'exploitent, à commencer par le comte Dorante.
+    text: `Monsieur Jourdain is a rich tradesman's son with one ambition: to become a gentleman. He hires a music master, a dancing master, a fencing master and a philosophy master, dresses in the latest fashion and tries to win the heart of a marquise. Everyone who flatters him profits from it, starting with Count Dorante, who keeps borrowing his money.
 
-C'est dans cette pièce que Monsieur Jourdain découvre, émerveillé, qu'il fait de la prose depuis toujours sans le savoir. Le dénouement culmine avec une fausse cérémonie turque, où il est fait « Mamamouchi ».
+The play holds the famous scene in which Jourdain is amazed to learn that he has been speaking prose all his life. It ends with a mock Turkish ceremony that turns him into a "Mamamouchi", a trick that lets his daughter Lucile marry the man she loves.
 
-Créé en 1670 devant Louis XIV au château de Chambord, Le Bourgeois gentilhomme est une comédie-ballet de Molière, sur une musique de Lully. Satire de la vanité et du snobisme, elle reste l'une des pièces les plus jouées du répertoire.
-
-Attention : le texte de ce PDF est en anglais. C'est la traduction de Curtis Hidden Page, publiée à New York par G. P. Putnam's Sons en 1912, et non la pièce en français.`,
+Molière's comedy-ballet was first performed in 1670 before Louis XIV at Chambord, with music by Lully. This PDF is an English translation by Curtis Hidden Page, published in New York and London by G. P. Putnam's Sons in 1912, with a short introductory note. It is a scan of 161 pages, so words cannot be searched. The French original is also available on this site.`,
   },
   {
     slug: "dracula-bram-stoker",
