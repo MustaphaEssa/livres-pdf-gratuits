@@ -12,6 +12,7 @@
  * - `wrongWiki: true` sur une fiche : l'article Wikipédia lié n'était pas le bon. Le lien est
  *   oublié et ses visites sont retirées du score de popularité (même formule que
  *   compute-popularity.mjs pour un livre sans article).
+ * - `title` sur une fiche : corrige aussi le titre (faute de frappe) ; l'adresse ne change pas.
  */
 import { PrismaClient } from "@prisma/client";
 import { writeFileSync, existsSync } from "node:fs";
@@ -37,7 +38,7 @@ const backupPath = existsSync("/home/vcp") ? `/home/vcp/desc-backup-${batch}.jso
 if (APPLY && !existsSync(backupPath)) {
   writeFileSync(
     backupPath,
-    JSON.stringify(books.map(({ slug, description, descriptionSource, popularity, popularityData }) => ({ slug, description, descriptionSource, popularity, popularityData })), null, 2)
+    JSON.stringify(books.map(({ slug, title, description, descriptionSource, popularity, popularityData }) => ({ slug, title, description, descriptionSource, popularity, popularityData })), null, 2)
   );
   console.log(`Sauvegarde : ${backupPath}`);
 }
@@ -67,8 +68,8 @@ for (const d of descriptions) {
   const wiki = d.wrongWiki ? null : b.descriptionSource?.match(/https?:\/\/\S+/)?.[0];
   const score = d.wrongWiki ? withoutWiki(b) : {};
   const source = wiki ? `editorial|${wiki}` : "editorial";
-  console.log(`${APPLY ? "✓" : "→"} ${b.title.slice(0, 60)}  (${d.text.split(/\s+/).length} mots)${d.wrongWiki ? `  popularité ${b.popularity} → ${score.popularity}` : ""}`);
-  if (APPLY) await prisma.book.update({ where: { id: b.id }, data: { description: d.text.trim(), descriptionSource: source, ...score } });
+  console.log(`${APPLY ? "✓" : "→"} ${b.title.slice(0, 60)}  (${d.text.split(/\s+/).length} mots)${d.wrongWiki ? `  popularité ${b.popularity} → ${score.popularity}` : ""}${d.title && d.title !== b.title ? `  titre → ${d.title}` : ""}`);
+  if (APPLY) await prisma.book.update({ where: { id: b.id }, data: { description: d.text.trim(), descriptionSource: source, ...(d.title ? { title: d.title } : {}), ...score } });
   n++;
 }
 console.log(`${n} description(s) ${APPLY ? "appliquée(s)" : "à appliquer (aperçu)"}.`);
