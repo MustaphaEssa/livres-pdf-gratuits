@@ -137,7 +137,7 @@ export default async function AuthorPage({ params, searchParams }: AuthorPagePro
                 {author.bio && (
                   <>
                     <p>{author.bio}</p>
-                    <BioSource name={author.name} locale={locale} />
+                    <BioSource name={author.name} bio={author.bio} locale={locale} />
                   </>
                 )}
               </div>

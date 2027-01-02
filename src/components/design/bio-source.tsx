@@ -1,4 +1,5 @@
 import type { Locale } from "@/i18n/config";
+import OWN_BIOS from "@/content/own-bios.json";
 
 const LABELS: Record<Locale, string> = {
   fr: "Biographie : Wikipédia (licence CC BY-SA)",
@@ -15,11 +16,15 @@ const LABELS: Record<Locale, string> = {
   ja: "著者紹介：ウィキペディア（CC BY-SA ライセンス）",
 };
 
+// Présentations écrites pour le site : pas de crédit Wikipédia
+const OWN = new Set(Object.values(OWN_BIOS).flatMap((texts) => Object.values(texts)));
+
 /**
  * Crédit d'une biographie reprise de Wikipédia (cf. lib/author-bios.ts) : le lien ouvre
  * l'article au nom de l'auteur, ou la recherche si l'article porte un autre titre.
  */
-export default function BioSource({ name, locale }: { name: string; locale: Locale }) {
+export default function BioSource({ name, bio, locale }: { name: string; bio: string; locale: Locale }) {
+  if (OWN.has(bio)) return null;
   // « S. (Sabine) Baring-Gould » → « Sabine Baring-Gould », le titre de l'article
   const search = name.replace(/^.*\(([^)]+)\)\s*(?=\S)/, "$1 ");
   const query = new URLSearchParams({ title: "Special:Search", go: "Go", search });

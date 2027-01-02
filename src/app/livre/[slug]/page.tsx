@@ -440,7 +440,7 @@ export default async function BookPage({ params }: BookPageProps) {
                       {authorProfile.bio && (
                         <>
                           <p>{authorProfile.bio}</p>
-                          <BioSource name={authorProfile.name} locale={locale} />
+                          <BioSource name={authorProfile.name} bio={authorProfile.bio} locale={locale} />
                         </>
                       )}
                       {book.authorSlug && (

@@ -25,7 +25,9 @@ import PDFKit from "pdfkit";
 const lot = process.argv[2];
 const APPLY = process.argv.includes("--apply");
 const fixes = JSON.parse(readFileSync(new URL(`./author-fixes/${lot}.json`, import.meta.url), "utf8"));
-const { PDFDocument, PDFArray, PDFRawStream } = createRequire(import.meta.url)(process.env.PDF_LIB ?? "pdf-lib");
+// --sans-pdf : ne touche pas aux PDF (pages de titre déjà refaites, ou livres scannés)
+const NO_PDF = process.argv.includes("--sans-pdf");
+const { PDFDocument, PDFArray, PDFRawStream } = NO_PDF ? {} : createRequire(import.meta.url)(process.env.PDF_LIB ?? "pdf-lib");
 const prisma = new PrismaClient();
 const DIRS = [path.join(process.cwd(), "public/uploads/books"), ...(process.env.PDF_DIRS ?? "").split(":").filter(Boolean)];
 const BACKUP = `${existsSync("/home/vcp") ? "/home/vcp" : "."}/auteurs-corriges-${lot}`;
@@ -93,14 +95,16 @@ const n = { pdf: 0, pdfSansNom: 0, pdfAbsent: 0, erreurs: 0, textes: 0 };
 for (const f of todo) {
   const b = bySlug.get(f.slug);
   const data = { author: f.new, authorSlug: slugify(f.new) };
-  const model = `est un ouvrage de ${f.shown ?? f.old}.`;
-  if (b.description?.includes(model)) {
+  // « …de X. » ou « …de X, publié en 1857… »
+  const model = [".", ","].map((end) => `est un ouvrage de ${f.shown ?? f.old}${end}`).find((m) => b.description?.includes(m));
+  if (model) {
     const by = /^(Various|Collectif)$/.test(f.new) ? "collectif" : f.new === "Auteur inconnu" ? "anonyme" : `de ${f.new}`;
-    data.description = b.description.replace(model, () => `est un ouvrage ${by}.`);
+    data.description = b.description.replace(model, () => `est un ouvrage ${by}${model.at(-1)}`);
     n.textes++;
   }
   const file = DIRS.map((d) => path.join(d, `${f.slug}.pdf`)).find((p) => existsSync(p));
-  if (!file) n.pdfAbsent++;
+  if (NO_PDF) n.pdfIgnore = (n.pdfIgnore ?? 0) + 1;
+  else if (!file) n.pdfAbsent++;
   else
     try {
       const buf = await fixedPdf(file, b.title, f.shown ?? f.old, f.new);
