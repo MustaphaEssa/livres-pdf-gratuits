@@ -62,7 +62,9 @@ async function fingerprints() {
 
 const mode = process.argv[2];
 const [urls, books] = await Promise.all([sitemapUrls(), fingerprints()]);
-const now = Object.fromEntries(urls.map((u) => [u, books.get(decodeURIComponent(u.slice(u.lastIndexOf("/") + 1))) ?? ""]));
+// Fiches seulement (/livre/x, /en/book/x…) : une catégorie peut porter le même nom qu'un livre
+const BOOK_PAGE = /^https:\/\/[^/]+(?:\/[a-z]{2})?\/(?:livre|book|libro|buch|livro|boek|kitap)\/([^/]+)$/;
+const now = Object.fromEntries(urls.map((u) => [u, books.get(decodeURIComponent(u.match(BOOK_PAGE)?.[1] ?? "")) ?? ""]));
 const save = () => {
   writeFileSync(`${STATE}.tmp`, JSON.stringify(now));
   renameSync(`${STATE}.tmp`, STATE);
