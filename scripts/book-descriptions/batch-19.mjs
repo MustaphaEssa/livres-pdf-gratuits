@@ -205,7 +205,7 @@ It has six chapters on 29 pages, but the sentences are long and winding. Go slow
   },
   {
     slug: "the-outcry",
-    text: `An American billionaire tours England buying masterpieces from noble families who need cash. Lord Theign has gambling debts to settle and a famous picture on his wall. His daughter Lady Grace and a young art critic think that such works belong, in a way, to the nation. Then the newspapers get hold of the affair.
+    text: `An American billionaire tours England buying masterpieces from noble families who need cash. Lord Theign has a famous picture on his wall, and an elder daughter with gambling debts to pay. His daughter Lady Grace and a young art critic think that such works belong, in a way, to the nation. Then the newspapers get hold of the affair.
 
 The question is still with us: can a painting be private property like a horse? James first wrote this as a play, and one feels it. Almost everything is dialogue, quick and worldly, with entrances and exits.
 

@@ -148,7 +148,7 @@ Its influence is enormous, from Orson Welles's famous 1938 radio adaptation, whi
 
 When the wealthy Mr Bingley moves into the neighbourhood with his proud friend Mr Darcy, the lively and quick-witted Elizabeth Bennet takes an instant dislike to Darcy. First impressions, family pride and social prejudice keep them apart, while the charming officer Wickham and the formidable Lady Catherine de Bourgh complicate matters further.
 
-Published in 1813, Pride and Prejudice is one of the most beloved novels in the English language, admired for its wit, irony and sharp portrait of society. Netflix releases a new series adaptation on 3 December 2026. Free to read online or download as a PDF or EPUB.`,
+Published in 1813, Pride and Prejudice is one of the most beloved novels in the English language, admired for its wit, irony and sharp portrait of society. Netflix announced a new series adaptation for 3 December 2026. Free to read online or download as a PDF or EPUB.`,
   },
   {
     slug: "frankenstein-or-the-modern-prometheus-mary-shelley",
@@ -196,7 +196,7 @@ Each story can be read on its own, which makes the collection the perfect introd
 
 Told through diaries, letters and newspaper cuttings, Bram Stoker's novel follows Dracula's arrival in England, at Whitby, and the struggle of a small group, led by the Dutch professor Abraham Van Helsing, to protect Mina Harker and Lucy Westenra and destroy the vampire.
 
-Published in 1897, Dracula did not invent the vampire, but it defined the figure for all who came after: the aristocratic count, the garlic, the stake, the fear of daylight. It has been adapted countless times, from Nosferatu to Francis Ford Coppola's 1992 film. Free to read online or download as a PDF or EPUB.`,
+Published in 1897, Dracula did not invent the vampire, but it defined the figure for all who came after: the aristocratic count, the garlic, the stake, the powers that weaken by day. It has been adapted countless times, from Nosferatu to Francis Ford Coppola's 1992 film. Free to read online or download as a PDF or EPUB.`,
   },
   {
     slug: "the-forsyte-saga-volume-1",

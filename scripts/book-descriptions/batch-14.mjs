@@ -88,7 +88,7 @@ Le PDF contient les 28 chapitres, sans les gravures. Le roman se termine sur une
 
 Deux passages sont à lire en priorité. Dans les adieux du vieillard (page 6), un Tahitien accuse les voyageurs : « Nous sommes libres ; et voilà que tu as enfoui dans notre terre le titre de notre futur esclavage. » Dans l'entretien avec l'aumônier (à partir de la page 9), Orou pose des questions simples sur le mariage et la religion, et le prêtre a bien du mal à répondre.
 
-Le texte est court, 28 pages en cinq chapitres. Il parle de liberté sexuelle et certaines idées de ses personnages choquent aujourd'hui, surtout sur la place des femmes. C'est un bon sujet de discussion, à comparer avec « Des Cannibales » de Montaigne.`,
+Le texte est court, 29 pages en cinq chapitres. Il parle de liberté sexuelle et certaines idées de ses personnages choquent aujourd'hui, surtout sur la place des femmes. C'est un bon sujet de discussion, à comparer avec « Des Cannibales » de Montaigne.`,
   },
   {
     slug: "traite-sur-la-tolerance",

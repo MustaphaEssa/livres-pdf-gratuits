@@ -93,9 +93,9 @@ Jacques est « fataliste » : il est persuadé que tout ce qui nous arrive est �
   },
   {
     slug: "le-bourgeois-gentilhomme-the-tradesman-turned-gentlemam",
-    text: `Monsieur Jourdain, riche marchand drapier, n'a qu'une ambition : devenir un homme de qualité. Il engage un maître de musique, un maître à danser, un maître d'armes et un maître de philosophie, s'habille à la dernière mode et cherche à séduire une marquise. Sa naïveté fait le bonheur de tous ceux qui l'exploitent, à commencer par le comte Dorante.
+    text: `Monsieur Jourdain, riche bourgeois dont le père vendait du drap, n'a qu'une ambition : devenir un homme de qualité. Il engage un maître de musique, un maître à danser, un maître d'armes et un maître de philosophie, s'habille à la dernière mode et cherche à séduire une marquise. Sa naïveté fait le bonheur de tous ceux qui l'exploitent, à commencer par le comte Dorante.
 
-C'est dans cette pièce que Monsieur Jourdain découvre, émerveillé, qu'il fait « de la prose sans le savoir ». Le dénouement culmine avec une fausse cérémonie turque, où il est fait « Mamamouchi ».
+C'est dans cette pièce que Monsieur Jourdain découvre, émerveillé, qu'il fait de la prose depuis toujours sans le savoir. Le dénouement culmine avec une fausse cérémonie turque, où il est fait « Mamamouchi ».
 
 Créé en 1670 devant Louis XIV au château de Chambord, Le Bourgeois gentilhomme est une comédie-ballet de Molière, sur une musique de Lully. Satire de la vanité et du snobisme, elle reste l'une des pièces les plus jouées du répertoire. Cette édition porte aussi le titre anglais The Tradesman Turned Gentleman. À lire gratuitement en ligne ou en PDF.`,
   },

@@ -124,7 +124,7 @@ Conviene leer primero Los pazos. Nuestro PDF reúne los dos tomos (el segundo em
   },
   {
     slug: "el-clavo",
-    text: `Un juez viaja en diligencia con una mujer hermosa y misteriosa. Más tarde, en un cementerio, aparece una calavera atravesada por un clavo. El juez Zarco jura encontrar a la asesina, sin imaginar cuánto la conoce.
+    text: `Felipe, el narrador, viaja en diligencia con una mujer hermosa y misteriosa. Más tarde, en un cementerio, su amigo el juez Zarco y él encuentran una calavera atravesada por un clavo. Zarco jura encontrar a la asesina, sin imaginar cuánto la conoce.
 
 Pedro Antonio de Alarcón publicó El clavo en 1853, con unos veinte años. Muchos lo citan entre los primeros relatos policiacos en español: hay una prueba, una investigación y un culpable oculto. Pero es también una historia de amor romántica, con casualidades enormes que se aceptan con gusto.
 

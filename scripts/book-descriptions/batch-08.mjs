@@ -42,13 +42,13 @@ Le second texte, Un logement pour la nuit, est une nouvelle de 1877 consacrée a
 
 Les quatre compagnons se lancent au service de la reine Anne d'Autriche, menacée par le cardinal de Richelieu. Il faut récupérer à Londres des ferrets de diamants offerts au duc de Buckingham, échapper aux pièges de la redoutable Milady, puis traverser le siège de La Rochelle.
 
-Duels, chevauchées, amours et trahisons s'enchaînent sans temps mort. Le roman a donné une devise célèbre, « Un pour tous, tous pour un », et deux suites, Vingt ans après et Le Vicomte de Bragelonne. C'est l'un des romans français les plus lus au monde.`,
+Duels, chevauchées, amours et trahisons s'enchaînent sans temps mort. Le roman a donné une devise célèbre, « Tous pour un, un pour tous », et deux suites, Vingt ans après et Le Vicomte de Bragelonne. C'est l'un des romans français les plus lus au monde.`,
   },
   {
     slug: "les-plus-belles-fables-de-la-fontaine",
     text: `Ce petit volume paru en 1921 propose un choix de fables de Jean de La Fontaine. Publiées de 1668 à 1694 en douze livres, les Fables comptent près de deux cent quarante poèmes, inspirés d'Ésope, de Phèdre et de conteurs orientaux, que La Fontaine a réécrits avec une liberté et une précision uniques.
 
-Les animaux y parlent comme des hommes : le loup, le renard, le lion, la cigale et la fourmi mettent en scène la ruse, la vanité, la force et la flatterie. Chaque récit tient en quelques vers et finit souvent par une morale que tout le monde connaît, comme « La raison du plus fort est toujours la meilleure ».
+Les animaux y parlent comme des hommes : le loup, le renard, le corbeau, la cigale et la fourmi mettent en scène la ruse, la vanité, la force et la flatterie. Chaque récit tient en quelques vers et finit souvent par une morale que tout le monde connaît, comme « Tout flatteur vit aux dépens de celui qui l'écoute ».
 
 Lues à l'école depuis plus de trois siècles, les fables gagnent à être relues adulte, car leur regard sur le pouvoir et la société est plus mordant qu'on ne le croit. Une sélection comme celle-ci se prête bien à la lecture à voix haute.`,
   },

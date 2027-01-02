@@ -61,7 +61,7 @@ Les derniers textes, La Pipe d'opium et Le Club des hachichins, décrivent des r
   },
   {
     slug: "uvres-completes-de-alfred-de-musset-tome-3",
-    text: `Musset avait vingt ans quand sa première pièce fut sifflée. Vexé, il décida d'écrire un théâtre à lire dans son fauteuil, sans penser à la scène. Ce fut sa chance : libre de changer de lieu et de ton, il inventa des comédies qui font mal.
+    text: `Musset n'avait pas encore vingt ans quand sa première pièce fut sifflée. Vexé, il décida d'écrire un théâtre à lire dans son fauteuil, sans penser à la scène. Ce fut sa chance : libre de changer de lieu et de ton, il inventa des comédies qui font mal.
 
 Ce tome troisième en réunit six. Il s'ouvre sur La Nuit vénitienne, la pièce sifflée (page 5), puis viennent André del Sarto, Les Caprices de Marianne et Fantasio. On ne badine pas avec l'amour commence à la page 178 : Perdican et Camille s'aiment, jouent avec leur orgueil, et c'est une autre qui en paie le prix. Barberine ferme le volume.
 

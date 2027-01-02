@@ -258,6 +258,6 @@ Molière et le compositeur Lully ont créé cette comédie-ballet pour Louis XIV
 
 Musset a partagé son propre caractère entre les deux amis : l'un rêve, l'autre s'étourdit. Et Marianne n'est pas seulement capricieuse. Elle réclame le droit de choisir, et ses répliques sont parmi les plus modernes de la pièce.
 
-Ce volume en contient deux autres. Lorenzaccio (à partir de la page 49) est son grand drame historique : à Florence, un jeune homme se fait débauché pour approcher et tuer un tyran. Il faut qu'une porte soit ouverte ou fermée (page 178) est une courte conversation amoureuse. Fac-similé de 206 pages, avec quelques mots mal reconnus par la recherche. Un parcours de lecture sur la première pièce est proposé sur le site.`,
+Ce volume en contient deux autres. Lorenzaccio (à partir de la page 49) est son grand drame historique : à Florence, un jeune homme se fait débauché pour approcher et tuer un tyran. Il faut qu'une porte soit ouverte ou fermée (page 178) est une courte conversation amoureuse. Fac-similé de 204 pages, avec quelques mots mal reconnus par la recherche. Un parcours de lecture sur la première pièce est proposé sur le site.`,
   },
 ];

@@ -83,7 +83,7 @@ This is the third of the Barsetshire novels, published in 1858, and it can be re
 
 The bowl of the title is a gilded crystal cup seen in a London shop. It looks perfect and hides a crack. James makes it the image of all these relations, and later the object through which the truth begins to come out. The first half follows the Prince; the second belongs to Maggie, who decides to save her marriage without ever making a scene.
 
-Published in 1904, this is the last novel Henry James completed, and one of his most demanding. The sentences are long and very little is said aloud. Readers new to him may prefer to begin with The Aspern Papers or What Maisie Knew, then come back.`,
+Published in 1904, this is the last of Henry James's three great late novels, and one of his most demanding. The sentences are long and very little is said aloud. Readers new to him may prefer to begin with The Aspern Papers or What Maisie Knew, then come back.`,
   },
   {
     slug: "what-maisie-knew",
