@@ -74,7 +74,9 @@ Ce livre est l'un des grands textes de sagesse de l'Antiquité, et l'un des plus
 
 Le livre mêle descriptions de paysages, méditations sur les ruines, souvenirs de lecture et anecdotes de route, parfois très concrètes : chevaux, auberges, guides, fatigues et dangers. Chateaubriand y regarde Sparte, Athènes et les Lieux saints avec les yeux d'un lecteur d'Homère et de la Bible.
 
-L'Itinéraire est souvent tenu pour le premier grand récit de voyage romantique français. Il a ouvert la voie à Lamartine, Nerval ou Flaubert, partis à leur tour en Orient. Cette édition de 1884 en donne le texte complet.`,
+Attention : ce PDF ne contient que le premier des deux tomes (Paris, Firmin Didot, 1852). On y trouve les préfaces, les Notes sur la Grèce, l'introduction et les trois premières parties : la Grèce, puis l'Archipel, l'Anatolie et Constantinople, enfin la route de Rhodes à Jaffa, Bethléem et la mer Morte. Jérusalem, l'Égypte, Tunis et le retour sont dans le second tome.
+
+L'Itinéraire est souvent tenu pour le premier grand récit de voyage romantique français. Il a ouvert la voie à Lamartine, Nerval ou Flaubert, partis à leur tour en Orient.`,
   },
   {
     slug: "traite-de-la-vie-elegante-suivi-de-la-theorie-de-la-demarche",

@@ -244,6 +244,6 @@ First published in 1866, Fyodor Dostoyevsky's novel is a psychological thriller,
 
 Years later, under another name, Valjean has become a respected factory owner and mayor. His path crosses that of Fantine, a young working woman who has left her daughter Cosette in the care of the greedy Thénardiers, while the relentless police inspector Javert never stops watching.
 
-Long before the famous musical, Hugo wrote a vast novel about poverty, justice and redemption. Our reading guide on the blog explains what happens in each of the five volumes. Free to read online, download as a PDF or listen to as an audiobook.`,
+Long before the famous musical, Hugo wrote a vast novel about poverty, justice and redemption. Our reading guide on the blog explains what happens in each of the five volumes. There is no PDF of this volume here: this page offers a free audiobook in English, read by LibriVox volunteers, to listen to online. To read the text, see Les Misérables; a novel, also on this site.`,
   },
 ];

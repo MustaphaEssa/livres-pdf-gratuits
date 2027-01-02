@@ -97,7 +97,9 @@ Jacques est « fataliste » : il est persuadé que tout ce qui nous arrive est �
 
 C'est dans cette pièce que Monsieur Jourdain découvre, émerveillé, qu'il fait de la prose depuis toujours sans le savoir. Le dénouement culmine avec une fausse cérémonie turque, où il est fait « Mamamouchi ».
 
-Créé en 1670 devant Louis XIV au château de Chambord, Le Bourgeois gentilhomme est une comédie-ballet de Molière, sur une musique de Lully. Satire de la vanité et du snobisme, elle reste l'une des pièces les plus jouées du répertoire. Cette édition porte aussi le titre anglais The Tradesman Turned Gentleman. À lire gratuitement en ligne ou en PDF.`,
+Créé en 1670 devant Louis XIV au château de Chambord, Le Bourgeois gentilhomme est une comédie-ballet de Molière, sur une musique de Lully. Satire de la vanité et du snobisme, elle reste l'une des pièces les plus jouées du répertoire.
+
+Attention : le texte de ce PDF est en anglais. C'est la traduction de Curtis Hidden Page, publiée à New York par G. P. Putnam's Sons en 1912, et non la pièce en français.`,
   },
   {
     slug: "les-contemplations-nouv-ed-publiee-d-apres-les-manuscrits-et-les-editions-originales-avec-des-variantes-une-introd-des-notices-et-des-notes-par-joseph-vianey",
