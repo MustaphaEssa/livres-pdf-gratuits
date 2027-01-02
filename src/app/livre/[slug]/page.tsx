@@ -439,7 +439,7 @@ export default async function BookPage({ params }: BookPageProps) {
                       <h3 dir="auto">{authorProfile.name}</h3>
                       {authorProfile.bio && (
                         <>
-                          <p>{authorProfile.bio}</p>
+                          <p style={{ whiteSpace: "pre-line" }}>{authorProfile.bio}</p>
                           <BioSource name={authorProfile.name} bio={authorProfile.bio} locale={locale} />
                         </>
                       )}

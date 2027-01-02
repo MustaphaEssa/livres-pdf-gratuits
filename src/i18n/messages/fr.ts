@@ -84,7 +84,7 @@ export const fr: PublicMessages = {
     prevBook: "Livre précédent", nextBook: "Livre suivant", bookN: "Livre {n} : {title}",
   },
   catalogue: {
-    title: "Catalogue", intro: "Parcourez la bibliothèque et ouvrez la fiche d'un livre pour le lire ou le télécharger.",
+    title: "Catalogue", intro: "Le même roman peut apparaître plusieurs fois : en un seul fichier, découpé en tomes, ou dans une édition ancienne scannée. Regardez le titre avant de télécharger, le numéro du tome y figure le plus souvent. Pour aller vite, choisissez d'abord la langue, puis le genre. Environ 780 livres ont aussi une version audio.",
     searchLabel: "Rechercher dans le catalogue", genres: "Genres", filters: "Filtres", language: "Langue", genre: "Genre",
     format: "Format", withAudio: "Avec version audio", sortBy: "Trier par", sortRelevance: "Popularité", sortTitle: "Titre A–Z",
     sortAuthor: "Auteur A–Z", view: "Affichage", grid: "Grille", list: "Liste", noResults: "Aucun livre trouvé",

@@ -136,7 +136,7 @@ export default async function AuthorPage({ params, searchParams }: AuthorPagePro
                 </p>
                 {author.bio && (
                   <>
-                    <p>{author.bio}</p>
+                    <p style={{ whiteSpace: "pre-line" }}>{author.bio}</p>
                     <BioSource name={author.name} bio={author.bio} locale={locale} />
                   </>
                 )}

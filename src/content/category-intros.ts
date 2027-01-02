@@ -14,15 +14,15 @@ export const CATEGORY_INTROS: Record<string, Partial<Record<Locale, CategoryIntr
   romans: {
     fr: {
       text: [
-        "C'est le plus grand rayon de la bibliothèque. Le roman français du XIXe siècle y tient la première place, avec Balzac, Hugo, Sand, Dumas, Flaubert et Zola. On y trouve aussi des romans policiers et d'aventures, et des livres en anglais, en italien, en allemand ou en espagnol.",
-        "Beaucoup de longs romans sont découpés en plusieurs tomes, comme dans les éditions d'origine. Avant de télécharger, regardez le numéro du tome dans le titre et commencez bien par le premier. Si vous reprenez la lecture après une longue pause, choisissez un livre court : Manon Lescaut se lit en deux ou trois soirées.",
+        "Plus de la moitié des livres de ce rayon sont en anglais : pensez à filtrer par langue. En français, Balzac, Dumas et George Sand occupent le plus de place. Vous verrez aussi du théâtre, Molière et Shakespeare surtout, rangé ici.",
+        "Le piège, ce sont les tomes. Le Comte de Monte-Cristo en a quatre, et rien ne sert de télécharger le troisième d'abord. Pour un livre entier et court, prenez Manon Lescaut : 82 pages dans notre fichier.",
       ],
       picks: [
-        { slug: "le-comte-de-monte-cristo-tome-i", why: "pour une histoire qui ne vous lâche plus : un innocent emprisonné prépare sa vengeance." },
-        { slug: "madame-bovary", why: "pour le style, et pour une héroïne que l'on juge d'abord et que l'on plaint ensuite." },
-        { slug: "l-assommoir", why: "pour comprendre Zola : une blanchisseuse travaille, réussit, puis perd tout." },
-        { slug: "le-fantome-de-l-opera", why: "pour le mystère, dans les sous-sols de l'Opéra de Paris." },
-        { slug: "manon-lescaut", why: "pour un classique court, raconté par un homme qui se trompe sur lui-même." },
+        { slug: "le-comte-de-monte-cristo-tome-i", why: "Edmond Dantès est arrêté le jour de ses fiançailles. Sa vengeance occupe quatre tomes." },
+        { slug: "madame-bovary", why: "Emma s'ennuie, s'endette et ment. Flaubert a été jugé pour ce livre en 1857." },
+        { slug: "l-assommoir", why: "Gervaise, blanchisseuse, ouvre sa boutique puis la perd. C'est dur, autant le savoir." },
+        { slug: "le-fantome-de-l-opera", why: "Leroux raconte cela comme une enquête, avec témoins et documents." },
+        { slug: "manon-lescaut", why: "Des Grieux raconte lui-même comment il a tout gâché pour Manon." },
       ],
     },
     en: {
@@ -42,8 +42,8 @@ export const CATEGORY_INTROS: Record<string, Partial<Record<Locale, CategoryIntr
   sciences: {
     fr: {
       text: [
-        "Ce rayon mêle deux sortes de livres : ceux qui parlent de science et ceux qui la rêvent. Les romans d'anticipation de Jules Verne, H. G. Wells et J.-H. Rosny aîné y côtoient des essais sur la société, la philosophie ou la nature.",
-        "Les essais ont plus d'un siècle. Lisez-les pour savoir ce que l'on pensait à leur époque, pas pour apprendre la science d'aujourd'hui. Les romans, eux, ont bien vieilli : même quand la technique est dépassée, les questions qu'ils posent sont restées les nôtres.",
+        "Si vous cherchez un manuel récent de physique ou de médecine, vous ne le trouverez pas ici : il serait encore protégé. En français, ce rayon contient surtout des romans de Jules Verne, le dictionnaire d'architecture de Viollet-le-Duc, et Rousseau, qui a écrit aussi sur la botanique.",
+        "Pour la nature, prenez Histoire d'un ruisseau, d'Élisée Reclus : 75 pages, écrites par un géographe. Pour la science-fiction avant la science-fiction, Les Xipéhuz de Rosny aîné tient en 29 pages.",
       ],
       picks: [
         { slug: "voyage-au-centre-de-la-terre", why: "un message codé, un volcan islandais et un professeur impatient : le Verne le plus facile à commencer." },
@@ -51,6 +51,7 @@ export const CATEGORY_INTROS: Record<string, Partial<Record<Locale, CategoryIntr
         { slug: "la-guerre-des-mondes", why: "l'invasion venue de Mars, vue par un homme ordinaire." },
         { slug: "le-cas-etrange-du-docteur-jekyll-un-logement-pour-la-nuit", why: "un médecin fait sur lui-même une expérience qu'il ne maîtrise plus." },
         { slug: "psychologie-des-foules", why: "un essai de 1895 très influent et très discuté, à lire avec recul." },
+        { slug: "histoire-d-un-ruisseau", why: "un géographe suit l'eau, de la source au fleuve." },
       ],
     },
     en: {
@@ -70,14 +71,14 @@ export const CATEGORY_INTROS: Record<string, Partial<Record<Locale, CategoryIntr
   histoire: {
     fr: {
       text: [
-        "Histoire veut dire ici deux choses : les livres d'historiens, les mémoires et les récits de témoins, mais aussi les romans historiques. C'est pourquoi Dumas et Hugo apparaissent à côté de Chateaubriand et de Tocqueville.",
-        "Gardez la différence en tête. Dumas part de personnages réels, puis invente librement : ses romans donnent envie de connaître une époque, ils ne la prouvent pas. Les historiens du XIXe siècle ont aussi leurs partis pris. Le mieux est de lire un roman, puis un témoignage sur la même période.",
+        "Attention, ce rayon mélange les historiens et les romanciers. En français, Dumas y a plus de volumes que n'importe quel historien, et il invente beaucoup. Pour un exposé, prenez plutôt Michelet, Thiers, Guizot ou les chroniques de Froissart.",
+        "Même là, vérifiez. Michelet écrit au XIXe siècle, avec passion, et il a ses préférés. Son Histoire de France est publiée ici en volumes séparés : les années couvertes sont souvent dans le titre.",
       ],
       picks: [
-        { slug: "les-trois-mousquetaires-g13951", why: "le règne de Louis XIII version Dumas : rapide, drôle et très arrangé." },
-        { slug: "notre-dame-de-paris-tome-1", why: "le Paris de 1482, avec une cathédrale comme personnage principal." },
-        { slug: "la-princesse-de-cleves", why: "la cour d'Henri II, où chaque regard est surveillé." },
-        { slug: "calligrammes-poemes-de-la-paix-et-de-la-guerre-1913-1916", why: "la Première Guerre mondiale, notée en poèmes par un artilleur." },
+        { slug: "les-femmes-de-la-revolution", why: "des portraits, 111 pages, le plus simple pour découvrir Michelet." },
+        { slug: "memoires-d-outre-tombe-tome-1", why: "les souvenirs de Chateaubriand, avec son enfance en Bretagne." },
+        { slug: "histoire-de-france-volume-1-19", why: "Michelet depuis le début : dix-huit autres volumes suivent." },
+        { slug: "les-trois-mousquetaires-g13951", why: "un roman, à lire pour le plaisir et pas comme une preuve." },
       ],
     },
     en: {
@@ -122,8 +123,8 @@ export const CATEGORY_INTROS: Record<string, Partial<Record<Locale, CategoryIntr
   religion: {
     fr: {
       text: [
-        "Ce rayon ne défend aucune croyance. On y trouve des livres de croyants, des livres de critiques et des romans où la foi est mise à l'épreuve. Le christianisme y domine, parce que la plupart de ces auteurs sont des Français des XVIIIe, XIXe et XXe siècles.",
-        "Le plus intéressant est de faire dialoguer deux livres. Chateaubriand veut montrer la beauté du christianisme ; Renan raconte Jésus comme un homme, en historien. Voltaire, avant eux, ne discute pas la foi elle-même : il demande que personne ne meure à cause d'elle.",
+        "Ce rayon parle surtout du christianisme, parce qu'il vient de vieux fonds européens et américains. Environ 190 livres sont en anglais et 140 en français. Certains auteurs sont croyants, d'autres très critiques ; nous ne prenons pas parti.",
+        "En français, trois livres se répondent. En 1763, Voltaire publie le Traité sur la tolérance après l'exécution de Jean Calas, un protestant condamné à tort. En 1802, Chateaubriand défend le christianisme par la beauté de ses arts. En 1863, Renan raconte la vie de Jésus comme celle d'un homme, et le livre fait scandale.",
       ],
       picks: [
         { slug: "traite-sur-la-tolerance", why: "Voltaire prend la défense de Jean Calas, exécuté à tort. Court, et toujours actuel." },
@@ -148,8 +149,8 @@ export const CATEGORY_INTROS: Record<string, Partial<Record<Locale, CategoryIntr
   philosophie: {
     fr: {
       text: [
-        "La philosophie fait peur quand on commence par un gros traité. En français, elle a souvent pris des formes plus simples : l'essai, la lettre, le dialogue, le conte. Montaigne parle de lui, Montesquieu invente des voyageurs persans, Diderot fait discuter deux amis.",
-        "Commencez par l'un de ces textes, puis allez vers Auguste Comte ou Tocqueville, plus longs et plus exigeants. Lisez peu à la fois. Un chapitre de Montaigne ou un article de Voltaire suffit pour une soirée, et donne de quoi discuter le lendemain.",
+        "Pour commencer, le plus court est le Supplément au Voyage de Bougainville, de Diderot : 29 pages dans notre fichier. Voltaire se lit par petits articles. Montaigne demande plus de patience à cause de sa langue ; notre édition donne le texte ancien, puis une version en français moderne.",
+        "Vous allez aussi trouver une vingtaine de volumes de Balzac ici, et ce n'est pas une erreur : il a appelé « Études philosophiques » toute une partie de La Comédie humaine. La Peau de chagrin en fait partie.",
       ],
       picks: [
         { slug: "lettres-persanes-tome-i", why: "la société française vue par deux étrangers qui s'étonnent de tout." },

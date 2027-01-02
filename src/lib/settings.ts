@@ -26,7 +26,7 @@ export interface PublicSettings {
 export const SETTINGS_DEFAULTS: PublicSettings = {
   siteName: "Livre PDF Gratuit",
   siteDescription:
-    "Téléchargez des milliers de livres PDF gratuits dans toutes les catégories : Romans, Sciences, Histoire, Informatique, Religion et bien plus encore.",
+    "Près de 10 000 livres libres de droits, dont 4 000 en français, à lire en ligne ou en PDF. Et des guides pour réviser les œuvres au programme. Sans compte.",
   logo: null,
   email: "contact@livrespdfgratuits.com",
   telephone: "+212635188930",

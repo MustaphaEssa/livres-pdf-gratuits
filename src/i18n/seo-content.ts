@@ -39,14 +39,15 @@ export const SEO_CONTENT: Record<Locale, SeoContent> = {
     ],
     homeTitle: "Des livres PDF gratuits, légaux et sans inscription",
     homeText: [
-      "Livres PDF Gratuits rassemble {n} livres du domaine public à télécharger gratuitement en PDF ou EPUB, à lire en ligne dans le navigateur ou à écouter en livre audio. Romans, poésie, théâtre, philosophie, histoire, contes : les grands classiques de la littérature française et mondiale sont réunis dans une bibliothèque numérique gratuite.",
-      "Chaque livre dispose d'une fiche avec un résumé, des informations sur l'auteur et des liens de téléchargement directs. Aucun compte n'est nécessaire et tous les ouvrages sont libres de droits : vous pouvez les lire sur ordinateur, liseuse, tablette ou téléphone, les imprimer et les partager.",
+      "Ce site est indépendant et il est édité depuis le Maroc. Il réunit près de 10 000 livres, surtout en français et en anglais. Presque tous sont d'auteurs morts depuis plus de 70 ans. Quand nous découvrons qu'un livre est encore protégé, nous le retirons.",
+      "Les fiches ne sont pas toutes aussi complètes. Plusieurs centaines ont une vraie présentation : ce que contient le fichier, quel tome c'est, par où commencer. Les autres donnent le titre, l'auteur et le livre, et nous les complétons peu à peu.",
+      "Si vous préparez un examen, allez plutôt voir les guides par pays. Chaque réponse du quiz vous renvoie à la page du livre où la vérifier.",
     ],
     homeFaqTitle: "Questions fréquentes",
     homeFaq: [
       {
         q: "Les livres PDF de ce site sont-ils vraiment gratuits ?",
-        a: "Oui. Tous les livres sont gratuits, sans abonnement ni inscription. Il s'agit d'œuvres du domaine public, que chacun peut lire, télécharger et partager légalement.",
+        a: "Oui, tous, et sans compte. Nous suivons la règle européenne : 70 ans après la mort de l'auteur, et du traducteur s'il y en a un. Dans un autre pays, la durée peut être différente.",
       },
       {
         q: "Comment télécharger un livre PDF gratuitement ?",
@@ -77,14 +78,15 @@ export const SEO_CONTENT: Record<Locale, SeoContent> = {
     ],
     homeTitle: "Free PDF books: legal, no sign-up",
     homeText: [
-      "Livres PDF Gratuits offers {n} public-domain books to download for free as PDF or EPUB, read online in your browser or listen to as audiobooks. Novels, poetry, plays, philosophy, history and tales: the great classics of world literature in one free digital library.",
-      "Every book has its own page with a summary, details about the author and direct download links. No account is needed and every title is copyright-free, so you can read it on a computer, e-reader, tablet or phone, print it and share it.",
+      "This is an independent site, run from Morocco. It holds nearly 10,000 books, about 4,200 of them in English. Almost all are by authors who died more than 70 years ago. When we find out that a book is still in copyright, we take it down.",
+      "Some pages say more than others. Several hundred books have a proper introduction: what the file contains, which volume it is, where to start. The rest give you the title, the author and the book, and we are filling them in little by little.",
+      "Revising for an exam? Try the study guides by country. Every quiz answer points to the page of the book where you can check it.",
     ],
     homeFaqTitle: "Frequently asked questions",
     homeFaq: [
       {
         q: "Are the PDF books on this site really free?",
-        a: "Yes. Every book is free, with no subscription or sign-up. They are public-domain works that anyone can legally read, download and share.",
+        a: "Yes, all of them, and you don't need an account. We follow the European rule: 70 years after the death of the author, and of the translator if there is one. The term may be different in your country.",
       },
       {
         q: "How do I download a free PDF book?",
