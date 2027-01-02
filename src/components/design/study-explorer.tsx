@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import CountrySelect from "@/components/design/country-select";
 import type { StudyHomeUi } from "@/content/study-home-i18n";
 import { fmt } from "@/i18n/format";
 
@@ -27,17 +28,23 @@ export interface ExplorerProgramme {
 /** Filtre par pays et par niveau. Toutes les cartes sont dans la page : le filtre ne fait que les masquer. */
 export default function StudyExplorer({
   ui,
+  stop,
   programmes,
   programmesHref,
+  countries,
   items,
 }: {
   ui: StudyHomeUi;
+  /** Point de fin de phrase de la langue */
+  stop: string;
   programmes: ExplorerProgramme[];
   programmesHref: string;
+  /** Pays dans l'ordre du menu */
+  countries: string[];
   items: Item[];
 }) {
-  const countries = [...new Set(programmes.map((p) => p.country))].filter((name) => items.some((i) => i.country === name));
-  const [country, setCountry] = useState(countries[0] ?? "");
+  // Au départ : le premier pays de la langue de la page
+  const [country, setCountry] = useState(programmes.find((p) => countries.includes(p.country))?.country ?? "");
   const [stage, setStage] = useState("");
   const inCountry = items.filter((i) => i.country === country);
   const matching = inCountry.filter((i) => !stage || i.stages.includes(stage));
@@ -50,22 +57,15 @@ export default function StudyExplorer({
   return (
     <>
       <div className="ap-filters">
-        <div className="ap-countries" role="group" aria-label={ui.countries}>
-          {countries.map((name) => (
-            <button
-              key={name}
-              type="button"
-              className="chip"
-              aria-pressed={country === name}
-              onClick={() => {
-                setCountry(name);
-                setStage("");
-              }}
-            >
-              {name}
-            </button>
-          ))}
-        </div>
+        <CountrySelect
+          label={ui.countries}
+          countries={countries}
+          value={country}
+          onChange={(name) => {
+            setCountry(name);
+            setStage("");
+          }}
+        />
         {stages.length > 1 && (
           <div className="ap-stages" role="group" aria-label={ui.levels}>
             {(["", ...stages] as const).map((id) => (
@@ -91,7 +91,7 @@ export default function StudyExplorer({
                   </a>
                 </span>
               ))}
-              .{" "}
+              {stop}{" "}
             </>
           )}
           {unsourced && ui.unsourced}

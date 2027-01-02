@@ -1,6 +1,12 @@
 // Textes de la section « Au programme » de l'accueil, dans les langues de la page /preparer.
 // Les listes elles-mêmes viennent de study-programmes-i18n.ts.
 import type { ProgrammesLocale } from "./study-programmes-i18n";
+import { AR } from "./study-programmes-ar";
+import { JA } from "./study-programmes-ja";
+import { NL } from "./study-programmes-nl";
+import { RU } from "./study-programmes-ru";
+import { TR } from "./study-programmes-tr";
+import { ZH } from "./study-programmes-zh";
 
 export interface StudyHomeUi {
   eyebrow: string;
@@ -140,4 +146,10 @@ export const STUDY_HOME_UI: Record<ProgrammesLocale, StudyHomeUi> = {
     more: "Ganze Liste ansehen: {country}",
     shown: "{shown} von {total} Werken",
   },
+  nl: NL.home,
+  ar: AR.home,
+  ru: RU.home,
+  tr: TR.home,
+  zh: ZH.home,
+  ja: JA.home,
 };

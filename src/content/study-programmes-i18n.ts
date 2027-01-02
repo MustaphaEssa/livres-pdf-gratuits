@@ -1,14 +1,21 @@
 // Textes anglais et portugais de la page /preparer (le français est dans study-programmes.ts,
-// l'espagnol, l'italien et l'allemand dans study-programmes-es.ts, -it.ts et -de.ts).
+// les autres langues dans study-programmes-es.ts, -it.ts, -de.ts, -nl.ts, -ar.ts, -ru.ts, -tr.ts, -zh.ts et -ja.ts).
 // Toute nouvelle liste ou note doit être ajoutée ici : scripts/check-programmes-i18n.mjs
 // signale les oublis.
 import { STUDY_PROGRAMMES, type StudyProgramme } from "./study-programmes";
+import type { StudyHomeUi } from "./study-home-i18n";
+import { AR } from "./study-programmes-ar";
 import { NOTES_DE, TEXTS_DE } from "./study-programmes-de";
 import { NOTES_ES, TEXTS_ES } from "./study-programmes-es";
 import { NOTES_IT, TEXTS_IT } from "./study-programmes-it";
+import { JA } from "./study-programmes-ja";
+import { NL } from "./study-programmes-nl";
+import { RU } from "./study-programmes-ru";
+import { TR } from "./study-programmes-tr";
+import { ZH } from "./study-programmes-zh";
 
-/** Langues dans lesquelles la page existe vraiment (indexées, avec hreflang). */
-export const PROGRAMMES_LOCALES = ["fr", "en", "pt", "es", "it", "de"] as const;
+/** Langues dans lesquelles la page est traduite. Indexation : celle du site (INDEXED_LOCALES, src/i18n/seo.ts). */
+export const PROGRAMMES_LOCALES = ["fr", "en", "pt", "es", "it", "de", "nl", "ar", "ru", "tr", "zh", "ja"] as const;
 export type ProgrammesLocale = (typeof PROGRAMMES_LOCALES)[number];
 type Translated = Exclude<ProgrammesLocale, "fr">;
 
@@ -150,6 +157,12 @@ export const PROGRAMMES_UI: Record<ProgrammesLocale, Ui> = {
     outroLink: "Schreib uns",
     sep: ": ",
   },
+  nl: NL.ui,
+  ar: AR.ui,
+  ru: RU.ui,
+  tr: TR.ui,
+  zh: ZH.ui,
+  ja: JA.ui,
 };
 
 /** Langue du parcours ou du livre, quand elle diffère de celle de la page. */
@@ -159,9 +172,16 @@ export const IN_LANGUAGE: Record<Translated, Record<string, string>> = {
   es: { fr: "en francés", en: "en inglés", pt: "en portugués", de: "en alemán", it: "en italiano" },
   it: { fr: "in francese", en: "in inglese", pt: "in portoghese", de: "in tedesco", es: "in spagnolo" },
   de: { fr: "auf Französisch", en: "auf Englisch", pt: "auf Portugiesisch", it: "auf Italienisch", es: "auf Spanisch" },
+  nl: NL.inLanguage,
+  ar: AR.inLanguage,
+  ru: RU.inLanguage,
+  tr: TR.inLanguage,
+  zh: ZH.inLanguage,
+  ja: JA.inLanguage,
 };
 
 /** Listes montrées en premier : celles des pays où l'on parle la langue de la page. */
+const INTERNATIONAL = ["cambridge-o-level-2027", "cambridge-a-level-2027"];
 const FIRST: Record<Translated, string[]> = {
   en: [
     "gcse-english-literature",
@@ -176,6 +196,13 @@ const FIRST: Record<Translated, string[]> = {
   es: ["espagne-pau-catalogne-2027", "espagne-pau-baleares-2027", "espagne-pau-pays-basque-2027", "espagne-pau-canaries-2027", "espagne-bachibac-2027"],
   it: ["italie-licei", "malte-am-italien-2027"],
   de: ["abitur-allemagne"],
+  ar: ["maroc-tronc-commun", "maroc-1-bac", "maroc-2-bac", "college-maroc", "universite-maroc"],
+  // Pas de liste de pays dans ces langues : les examens internationaux d'abord
+  nl: INTERNATIONAL,
+  ru: INTERNATIONAL,
+  tr: INTERNATIONAL,
+  zh: INTERNATIONAL,
+  ja: INTERNATIONAL,
 };
 
 export interface ProgrammeText {
@@ -184,6 +211,15 @@ export interface ProgrammeText {
   level: string;
   intro: string;
   sourceLabel?: string;
+}
+
+/** Tous les textes d'une langue, quand ils tiennent dans un seul fichier. */
+export interface ProgrammesLanguage {
+  ui: Ui;
+  inLanguage: Record<string, string>;
+  home: StudyHomeUi;
+  texts: Record<string, ProgrammeText>;
+  notes: Record<string, string>;
 }
 
 const TEXTS: Record<Translated, Record<string, ProgrammeText>> = {
@@ -669,6 +705,12 @@ const TEXTS: Record<Translated, Record<string, ProgrammeText>> = {
   es: TEXTS_ES,
   it: TEXTS_IT,
   de: TEXTS_DE,
+  nl: NL.texts,
+  ar: AR.texts,
+  ru: RU.texts,
+  tr: TR.texts,
+  zh: ZH.texts,
+  ja: JA.texts,
 };
 
 /** Notes affichées sous les titres : [anglais, portugais]. */
@@ -775,7 +817,23 @@ const NOTES: Record<string, [string, string]> = {
   ],
 };
 
-const NOTES_BY_LOCALE = { es: NOTES_ES, it: NOTES_IT, de: NOTES_DE };
+const NOTES_BY_LOCALE = {
+  es: NOTES_ES,
+  it: NOTES_IT,
+  de: NOTES_DE,
+  nl: NL.notes,
+  ar: AR.notes,
+  ru: RU.notes,
+  tr: TR.notes,
+  zh: ZH.notes,
+  ja: JA.notes,
+};
+
+/** Point et virgule de la langue, pour les phrases assemblées dans les pages. */
+export function punctuation(locale: ProgrammesLocale): { stop: string; comma: string } {
+  if (locale === "zh" || locale === "ja") return { stop: "。", comma: locale === "zh" ? "，" : "、" };
+  return { stop: ".", comma: locale === "ar" ? "، " : ", " };
+}
 
 /** Programmes dans la langue de la page, ceux des pays de cette langue d'abord. */
 export function localizedProgrammes(locale: ProgrammesLocale): StudyProgramme[] {
@@ -799,7 +857,8 @@ export function localizedProgrammes(locale: ProgrammesLocale): StudyProgramme[] 
 export function missingTranslations(): string[] {
   const missing: string[] = [];
   for (const p of STUDY_PROGRAMMES) {
-    for (const l of ["en", "pt", "es", "it", "de"] as const) {
+    for (const l of PROGRAMMES_LOCALES) {
+      if (l === "fr") continue;
       const text = TEXTS[l][p.id];
       if (!text) missing.push(`${l} : programme ${p.id}`);
       else if (p.source && !text.sourceLabel) missing.push(`${l} : source de ${p.id}`);

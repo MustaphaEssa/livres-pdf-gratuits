@@ -3,7 +3,6 @@ import { SUBMIT_INDEXED } from "@/i18n/submit";
 import { EDITORIAL_POLICY_LOCALES, EDITORIAL_POLICY_PATH } from "@/i18n/editorial-policy-nav";
 import { SITE_URL } from "@/lib/site";
 import { STUDY_PATHS } from "@/content/study-paths";
-import { PROGRAMMES_LOCALES } from "@/content/study-programmes-i18n";
 import { authorIndexLocales, BLOG_LOCALES, INDEXED_LOCALES } from "@/i18n/seo";
 import { bioLocales } from "@/lib/author-bios";
 import { isLowValueBook } from "@/lib/book-quality";
@@ -49,8 +48,8 @@ export async function sitemapEntries(): Promise<Entry[]> {
     audio,
     { path: "/auteurs", freq: "weekly", priority: 0.8, i18n: true },
     { path: "/collections", freq: "weekly", priority: 0.7, i18n: true },
-    // Programmes par pays et leurs parcours de révision : page traduite en anglais et en portugais
-    { path: "/preparer", freq: "weekly", priority: 0.7, i18n: true, locales: PROGRAMMES_LOCALES },
+    // Programmes par pays et leurs parcours de révision : page traduite dans toutes les langues
+    { path: "/preparer", freq: "weekly", priority: 0.7, i18n: true },
     { path: "/blog", freq: "weekly", priority: 0.6, i18n: true, locales: BLOG_LOCALES },
     { path: "/submit-book", freq: "monthly", priority: 0.5, i18n: true, locales: SUBMIT_INDEXED },
     { path: "/a-propos", freq: "yearly", priority: 0.4, i18n: true },
