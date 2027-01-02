@@ -108,7 +108,9 @@ Le livre est l'un des plus vivants témoignages français sur la Russie du milie
 
 L'ouvrage, en quatre parties, parle des dogmes, de la poésie, des beaux-arts, de la littérature et du culte. Chateaubriand y défend les cathédrales gothiques, les cloches, les fêtes et les rites, et soutient que la religion chrétienne a inspiré de plus grands chefs-d'œuvre que l'Antiquité païenne.
 
-Le livre eut un succès immense et marqua toute la génération romantique. Il contenait à l'origine les récits Atala et René, qui firent sa célébrité. Cette édition de 1866 en donne le texte.`,
+Le livre eut un succès immense et marqua toute la génération romantique. Il contenait à l'origine les récits Atala et René, qui firent sa célébrité. 
+
+Attention : ce PDF ne contient que le premier tome (Paris, Ernest Flammarion) : les deux premières parties et le début de la troisième, sur les beaux-arts et la philosophie. La fin de la troisième partie et la quatrième, consacrée au culte, n'y sont pas.`,
   },
   {
     slug: "aventures-d-alice-au-pays-des-merveilles",
