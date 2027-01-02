@@ -180,7 +180,7 @@ export const SEO_CONTENT: Record<Locale, SeoContent> = {
     homeTitle: "Libri PDF gratis, legali e senza registrazione",
     homeText: [
       "Questo è un sito indipendente, curato dal Marocco. Raccoglie quasi 10 000 libri, soprattutto in francese e in inglese; circa 470 sono in italiano. Quasi tutti sono di autori morti da più di 70 anni. Quando scopriamo che un libro è ancora protetto, lo togliamo.",
-      "Non tutte le schede sono complete allo stesso modo. Diverse centinaia di libri hanno una vera presentazione, ma per la maggior parte sono libri in francese o in inglese; in italiano sono ancora pochissime. Le altre schede danno il titolo, l'autore e il libro, e le completiamo poco a poco.",
+      "Non tutte le schede sono complete allo stesso modo. In italiano ogni libro ha una presentazione scritta da noi, con le pagine del PDF da cui cominciare. In francese e in inglese ne hanno una diverse centinaia di libri. Le altre schede danno il titolo, l'autore e il libro, e le completiamo poco a poco.",
       "Se prepari un esame, guarda piuttosto i percorsi di studio per paese. Ogni risposta del quiz ti indica la pagina del libro dove verificarla.",
     ],
     homeFaqTitle: "Domande frequenti",
