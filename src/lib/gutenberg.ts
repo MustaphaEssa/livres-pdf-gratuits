@@ -1,3 +1,4 @@
+import { toWinAnsi } from "@/lib/win-ansi";
 import "server-only";
 import { writeFile, mkdir, readFile, stat } from "fs/promises";
 import path from "path";
@@ -425,6 +426,9 @@ async function generatePdf(
   paragraphs: string[]
 ): Promise<{ buf: Buffer; pages: number }> {
   const { default: PDFDocument } = await import("pdfkit");
+  title = toWinAnsi(title);
+  authorName = toWinAnsi(authorName);
+  paragraphs = paragraphs.map(toWinAnsi);
   return new Promise((resolve, reject) => {
     try {
       const doc = new PDFDocument({
