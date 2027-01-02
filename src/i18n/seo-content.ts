@@ -158,12 +158,13 @@ export const SEO_CONTENT: Record<Locale, SeoContent> = {
     ],
     homeTitle: "Kostenlose PDF-Bücher – legal und ohne Anmeldung",
     homeText: [
-      "Livres PDF Gratuits bietet {n} gemeinfreie Bücher zum kostenlosen Download als PDF oder EPUB, zum Online-Lesen im Browser oder als Hörbuch. Romane, Lyrik, Theater, Philosophie, Geschichte und Märchen: die großen Klassiker der Weltliteratur in einer kostenlosen digitalen Bibliothek.",
-      "Jedes Buch hat eine eigene Seite mit Zusammenfassung, Angaben zum Autor und direkten Download-Links. Ein Konto ist nicht nötig, und alle Werke sind urheberrechtsfrei: Lesen Sie sie auf Computer, E-Reader, Tablet oder Handy, drucken und teilen Sie sie.",
+      "Diese Website ist unabhängig und wird von Marokko aus betrieben. Sie enthält fast 10 000 Bücher, vor allem auf Französisch und Englisch; rund 400 sind auf Deutsch. Fast alle stammen von Autoren, die seit mehr als 70 Jahren tot sind. Wenn wir merken, dass ein Buch noch geschützt ist, nehmen wir es herunter.",
+      "Nicht alle Seiten sind gleich ausführlich. Mehrere Hundert Bücher haben eine richtige Vorstellung, die meisten davon auf Französisch oder Englisch; auf Deutsch sind es bisher gut vierzig. Die übrigen Seiten nennen Titel und Autor und bieten das Buch an. Wir ergänzen sie nach und nach.",
+      "Sie bereiten sich auf eine Prüfung vor? Dann sehen Sie sich die Lernwege nach Ländern an. Jede Antwort im Quiz nennt die Seite im Buch, auf der Sie sie überprüfen können.",
     ],
     homeFaqTitle: "Häufige Fragen",
     homeFaq: [
-      { q: "Sind die PDF-Bücher auf dieser Website wirklich kostenlos?", a: "Ja. Alle Bücher sind kostenlos, ohne Abo und ohne Anmeldung. Es sind gemeinfreie Werke, die jeder legal lesen, herunterladen und teilen darf." },
+      { q: "Sind die PDF-Bücher auf dieser Website wirklich kostenlos?", a: "Ja, alle, und ohne Konto. Wir folgen der europäischen Regel: 70 Jahre nach dem Tod des Autors und, falls es einen gibt, des Übersetzers. In Ihrem Land kann die Frist anders sein." },
       { q: "Wie lade ich ein PDF-Buch kostenlos herunter?", a: "Suchen Sie nach Titel oder Autor, öffnen Sie die Buchseite und klicken Sie auf „PDF herunterladen“. Sie können es auch online lesen oder EPUB für einen E-Reader wählen." },
       { q: "Kann ich die Bücher auf einem E-Reader oder Handy lesen?", a: "Ja. PDF öffnet sich überall; EPUB passt sich E-Readern und Handys an. Der Online-Reader funktioniert auch mobil." },
     ],
@@ -220,12 +221,13 @@ export const SEO_CONTENT: Record<Locale, SeoContent> = {
     ],
     homeTitle: "Gratis PDF-boeken, legaal en zonder account",
     homeText: [
-      "Livres PDF Gratuits biedt {n} rechtenvrije boeken om gratis als PDF of EPUB te downloaden, online te lezen of als luisterboek te beluisteren. Romans, poëzie, toneel, filosofie, geschiedenis en sprookjes: de grote klassiekers van de wereldliteratuur in één gratis digitale bibliotheek.",
-      "Elk boek heeft een eigen pagina met een samenvatting, informatie over de auteur en directe downloadlinks. Een account is niet nodig en alle werken zijn rechtenvrij: lees ze op computer, e-reader, tablet of telefoon, print en deel ze.",
+      "Dit is een onafhankelijke site, gemaakt vanuit Marokko. Je vindt er bijna 10 000 boeken, vooral in het Frans en het Engels; ongeveer 275 zijn in het Nederlands. Bijna alle boeken zijn van schrijvers die meer dan 70 jaar geleden zijn overleden. Ontdekken we dat een boek nog beschermd is, dan halen we het weg.",
+      "Niet elke pagina is even volledig. Een paar honderd boeken hebben een echte inleiding, maar de meeste daarvan zijn Frans of Engels; in het Nederlands zijn het er nog maar enkele. De andere pagina's geven de titel, de schrijver en het boek, en we vullen ze beetje bij beetje aan.",
+      "Bereid je een examen voor? Bekijk dan de leerroutes per land. Elk antwoord van de quiz verwijst naar de pagina in het boek waar je het kunt nakijken.",
     ],
     homeFaqTitle: "Veelgestelde vragen",
     homeFaq: [
-      { q: "Zijn de PDF-boeken op deze site echt gratis?", a: "Ja. Alle boeken zijn gratis, zonder abonnement of account. Het zijn rechtenvrije werken die iedereen legaal mag lezen, downloaden en delen." },
+      { q: "Zijn de PDF-boeken op deze site echt gratis?", a: "Ja, allemaal, en zonder account. We volgen de Europese regel: 70 jaar na de dood van de schrijver, en van de vertaler als die er is. In jouw land kan de termijn anders zijn." },
       { q: "Hoe download ik gratis een PDF-boek?", a: "Zoek een titel of auteur, open de boekpagina en klik op ‘PDF downloaden’. Je kunt het ook online lezen of EPUB kiezen voor een e-reader." },
       { q: "Kan ik de boeken op een e-reader of telefoon lezen?", a: "Ja. PDF opent overal; EPUB past zich aan e-readers en telefoons aan. De online lezer werkt ook op mobiel." },
     ],
