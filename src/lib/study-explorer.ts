@@ -1,4 +1,5 @@
 import { STUDY_PATHS } from "@/content/study-paths";
+import { studyLocale } from "@/content/study-translations";
 import type { StudyProgramme } from "@/content/study-programmes";
 import { IN_LANGUAGE, localizedProgrammes, type ProgrammesLocale } from "@/content/study-programmes-i18n";
 import { localizePath } from "@/i18n/config";
@@ -25,6 +26,7 @@ export async function getExplorerWorks(locale: ProgrammesLocale): Promise<Explor
   for (const programme of localizedProgrammes(locale)) {
     for (const work of programme.works) {
       const path = work.path ? STUDY_PATHS[work.path] : undefined;
+      const pathLang = path && studyLocale(work.path!, path, locale);
       const bookSlug = path?.bookSlug ?? work.bookSlug;
       if (!bookSlug || work.protectedWork) continue;
       const key = `${programme.country}|${work.title}`;
@@ -41,8 +43,8 @@ export async function getExplorerWorks(locale: ProgrammesLocale): Promise<Explor
         note: work.note,
         bookSlug,
         ready: Boolean(path),
-        lang: path && (path.lang ?? "fr"),
-        href: localizePath(path ? (path.lang ?? "fr") : locale, path ? `/preparer/${work.path}` : `/livre/${bookSlug}`),
+        lang: pathLang,
+        href: localizePath(pathLang ?? locale, path ? `/preparer/${work.path}` : `/livre/${bookSlug}`),
       });
     }
   }

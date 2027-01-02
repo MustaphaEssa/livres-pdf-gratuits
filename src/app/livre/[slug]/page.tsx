@@ -7,6 +7,7 @@ import DesignFooter from "@/components/design/footer";
 import MobileTabbar from "@/components/design/mobile-tabbar";
 import { ResumeLabel } from "@/components/design/continue-reading";
 import BookActionBar from "@/components/design/book-action-bar";
+import BioSource from "@/components/design/bio-source";
 import BookCover from "@/components/design/book-cover";
 import BookMini from "@/components/design/book-mini";
 import BookGuideSections, { StudyPathLink } from "@/components/design/book-guide";
@@ -436,7 +437,12 @@ export default async function BookPage({ params }: BookPageProps) {
                     )}
                     <div>
                       <h3 dir="auto">{authorProfile.name}</h3>
-                      {authorProfile.bio && <p>{authorProfile.bio}</p>}
+                      {authorProfile.bio && (
+                        <>
+                          <p>{authorProfile.bio}</p>
+                          <BioSource name={authorProfile.name} locale={locale} />
+                        </>
+                      )}
                       {book.authorSlug && (
                         <Link href={`/auteur/${book.authorSlug}`} className="link-arrow" style={{ marginTop: 8 }}>
                           {t.book.allTheirBooks} <Icon d={I.arrow} />

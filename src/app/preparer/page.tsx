@@ -4,6 +4,7 @@ import ProgrammesFilter from "@/components/design/programmes-filter";
 import JsonLd, { breadcrumbLd } from "@/components/seo/json-ld";
 import { STUDY_HOME_UI } from "@/content/study-home-i18n";
 import { STUDY_PATHS } from "@/content/study-paths";
+import { studyLocale } from "@/content/study-translations";
 import { STUDY_PROGRAMMES, type ProgrammeWork } from "@/content/study-programmes";
 import {
   IN_LANGUAGE,
@@ -44,12 +45,12 @@ export async function generateMetadata() {
 type WorkLink = { kind: "path" | "book"; href: string; lang: string } | null;
 
 /** Parcours en ligne si son livre est publié avec son PDF, sinon fiche du livre si elle existe. */
-async function workLink(w: ProgrammeWork): Promise<WorkLink> {
+async function workLink(w: ProgrammeWork, locale: string): Promise<WorkLink> {
   if (w.protectedWork) return null;
   const path = w.path && Object.hasOwn(STUDY_PATHS, w.path) ? STUDY_PATHS[w.path] : null;
   if (path) {
     const book = await getBookBySlug(path.bookSlug);
-    if (book?.pdfUrl) return { kind: "path", href: `/preparer/${w.path}`, lang: path.lang ?? "fr" };
+    if (book?.pdfUrl) return { kind: "path", href: `/preparer/${w.path}`, lang: studyLocale(w.path!, path, locale) };
   }
   if (w.bookSlug) {
     const book = await getBookBySlug(w.bookSlug);
@@ -68,7 +69,7 @@ export default async function ProgrammesPage() {
   const programmes = await Promise.all(
     localizedProgrammes(lang).map(async (p) => ({
       ...p,
-      works: await Promise.all(p.works.map(async (w) => ({ ...w, link: await workLink(w) }))),
+      works: await Promise.all(p.works.map(async (w) => ({ ...w, link: await workLink(w, locale) }))),
     })),
   );
   // Une œuvre peut figurer dans plusieurs programmes : chaque parcours ne compte qu'une fois.

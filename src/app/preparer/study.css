@@ -68,6 +68,7 @@
   .study-quotes li { max-width: 68ch; padding: 18px 0; border-top: 1px solid var(--line); }
   .study-quotes blockquote { margin: 0 0 6px; font: 400 21px/1.5 var(--ma-serif); }
   .study-quotes p { color: var(--muted); }
+  .study-quotes .study-meaning { margin-bottom: 6px; color: var(--ink); font-style: italic; }
   .study-hidden { padding: 0 4px; border: 0; border-radius: 4px; background: var(--line-strong); color: transparent; font: inherit; text-align: start; cursor: pointer; user-select: none; }
   .study .chips { margin-bottom: 8px; }
 

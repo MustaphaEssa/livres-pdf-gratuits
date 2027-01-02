@@ -9,6 +9,7 @@ import DesignFooter from "@/components/design/footer";
 import MobileTabbar from "@/components/design/mobile-tabbar";
 import BookCard from "@/components/design/book-card";
 import AuthorGuide from "@/components/design/author-guide";
+import BioSource from "@/components/design/bio-source";
 import Icon, { I } from "@/components/design/icon";
 import { getBooksByAuthorSlug, getCategoriesWithCounts } from "@/lib/books";
 import { getAuthorInfo, getAuthorIndexLocales, formatAuthorName } from "@/lib/authors";
@@ -133,7 +134,12 @@ export default async function AuthorPage({ params, searchParams }: AuthorPagePro
                 <p style={{ color: "var(--muted)", margin: "4px 0 8px" }}>
                   {plural(locale, t.authors.booksAvailable, total)}
                 </p>
-                {author.bio && <p>{author.bio}</p>}
+                {author.bio && (
+                  <>
+                    <p>{author.bio}</p>
+                    <BioSource name={author.name} locale={locale} />
+                  </>
+                )}
               </div>
             </div>
           </div>

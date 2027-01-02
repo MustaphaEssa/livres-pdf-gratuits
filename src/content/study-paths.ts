@@ -118,6 +118,8 @@ export interface StudyQuote {
   end: string;
   page: number;
   theme: string;
+  /** Sens de la citation, quand le parcours est lu dans une autre langue que le livre */
+  meaning?: string;
   /** À quoi sert la citation dans une réponse */
   use: string;
 }
@@ -130,7 +132,7 @@ export interface StudyOral {
 /** Analyse littéraire (lycée et université). Les citations des passages sont contrôlées dans le PDF. */
 export interface StudyAnalysis {
   sections: { title: string; paragraphs: string[] }[];
-  passages: { title: string; page: number; quote: string; comment: string }[];
+  passages: { title: string; page: number; quote: string; meaning?: string; comment: string }[];
   questions: { question: string; plan: string[] }[];
 }
 
@@ -153,6 +155,10 @@ export interface StudyPerson {
 export interface StudyPath {
   /** Langue du parcours et de son interface : français si absent */
   lang?: "en" | "pt" | "es" | "it" | "de";
+  /** Langue des citations, si le parcours est traduit (study-translations) */
+  textLang?: string;
+  /** Recueil : les unités sont désignées par leur titre */
+  isCollection?: boolean;
   bookSlug: string;
   /** Nom du PDF s'il diffère de l'adresse du livre (contrôle local) */
   pdfFile?: string;

@@ -5,8 +5,10 @@ import FrenchOnlyNotice from "@/components/design/french-only";
 import JsonLd, { breadcrumbLd } from "@/components/seo/json-ld";
 import StudyPathView from "@/components/study/study-path";
 import { STUDY_PATHS } from "@/content/study-paths";
+import { STUDY_PROGRAMMES } from "@/content/study-programmes";
+import { studyLocale, studyLocales, translatedPath } from "@/content/study-translations";
 import { localizePath } from "@/i18n/config";
-import { frenchOnlyAlternates } from "@/i18n/seo";
+import { frenchOnlyAlternates, i18nAlternates } from "@/i18n/seo";
 import { getServerI18n } from "@/i18n/server";
 import Link from "@/i18n/navigation";
 import { getBookBySlug } from "@/lib/books";
@@ -28,13 +30,14 @@ export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
   const [data, { locale }] = await Promise.all([load(slug), getServerI18n()]);
   if (!data) return { title: "Page introuvable", robots: { index: false } };
-  const { path } = data;
-  const lang = path.lang ?? "fr";
+  const lang = studyLocale(slug, data.path, locale);
+  const locales = studyLocales(slug, data.path);
+  const path = translatedPath(slug, data.path, lang);
   const url = localizePath(lang, `/preparer/${slug}`);
   return {
     title: { absolute: path.metaTitle },
     description: path.metaDescription,
-    alternates: path.lang ? { canonical: url } : frenchOnlyAlternates(url),
+    alternates: locales.length > 1 ? i18nAlternates(lang, `/preparer/${slug}`, locales) : path.lang ? { canonical: url } : frenchOnlyAlternates(url),
     openGraph: { title: path.metaTitle, description: path.metaDescription, url: `${SITE_URL}${url}` },
     ...(locale === lang ? {} : { robots: { index: false, follow: true } }),
   };
@@ -44,16 +47,21 @@ export default async function StudyPage({ params }: Props) {
   const { slug } = await params;
   const [data, { t, locale }] = await Promise.all([load(slug), getServerI18n()]);
   if (!data) notFound();
-  const { path, book } = data;
-  const lang = path.lang ?? "fr";
-  // Un parcours anglais n'existe que sous /en : ailleurs, on y renvoie
-  if (path.lang && locale !== path.lang) redirect(localizePath(path.lang, `/preparer/${slug}`));
+  const { book } = data;
+  const lang = studyLocale(slug, data.path, locale);
+  // Un parcours anglais non traduit n'existe que sous /en : ailleurs, on y renvoie
+  if (data.path.lang && locale !== lang) redirect(localizePath(lang, `/preparer/${slug}`));
+  const path = translatedPath(slug, data.path, lang);
   const en = lang === "en";
   const crumb = { fr: "Préparer l'examen", en: "Exam revision", pt: "Preparar o exame", es: "Preparar el examen", it: "Preparare l'esame", de: "Für die Prüfung lernen" }[lang];
   const { title, author, coverImage, language } = book;
-  const cover = { slug: book.slug, title: path.lang ? path.title : title, author, coverImage, language };
+  const cover = { slug: book.slug, title: data.path.lang ? path.title : title, author, coverImage, language };
   const url = localizePath(lang, `/preparer/${slug}`);
   const checked = new Intl.DateTimeFormat({ fr: "fr-FR", en: "en-GB", pt: "pt-PT", es: "es-ES", it: "it-IT", de: "de-DE" }[lang], { dateStyle: "long", timeZone: "UTC" }).format(new Date(path.checked));
+
+  // Langues où ce parcours n'est pas traduit : le sélecteur mène à la liste de son pays
+  const programme = STUDY_PROGRAMMES.find((p) => p.works.some((w) => w.path === slug));
+  const langHome = data.path.lang ? `/preparer${programme ? `#${programme.id}` : ""}` : undefined;
 
   return (
     <DesignShell>
@@ -80,7 +88,7 @@ export default async function StudyPage({ params }: Props) {
           },
         ]}
       />
-      <div className="wrap" lang={lang}>
+      <div className="wrap" lang={lang} data-lang-home={langHome} data-langs={studyLocales(slug, data.path).join(" ")}>
         <nav className="breadcrumb" aria-label={t.common.breadcrumb}>
           <Link href="/">{t.nav.home}</Link>
           <span aria-hidden="true">/</span>

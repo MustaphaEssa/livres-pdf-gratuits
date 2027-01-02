@@ -30,9 +30,9 @@ const iso = (d: Date) =>
 const daysUntil = (date: string) => Math.round((new Date(`${date}T12:00`).getTime() - today().getTime()) / 864e5);
 
 /** « avant *décisif* après » → le passage entre astérisques est surligné. */
-function Proof({ text }: { text: string }) {
+function Proof({ text, lang }: { text: string; lang?: string }) {
   return (
-    <blockquote>
+    <blockquote lang={lang}>
       {text
         .replace(/_/g, "")
         .split("*")
@@ -111,7 +111,7 @@ export default function StudyPathView({ path, cover }: { path: StudyPath; cover:
   const s = STUDY_STRINGS[path.lang ?? "fr"];
   const unit = path.unit ?? s.unit;
   const TABS = ALL_TABS.filter((t) => t !== "analyse" || path.analysis);
-  const isCollection = Boolean(path.unitNames) && (path.unit?.one === "Poème" || path.unit?.one === "Poema" || path.unit?.one === "Série");
+  const isCollection = Boolean(path.unitNames) && (path.isCollection || path.unit?.one === "Poème" || path.unit?.one === "Poema" || path.unit?.one === "Série");
   const unitName = (i: number) => path.unitNames?.[i] ?? toRoman(i + 1);
   const days = ready ? (saved.date ? daysUntil(saved.date) : NaN) : DEFAULT_DAYS;
   const valid = days >= 1;
@@ -393,7 +393,8 @@ export default function StudyPathView({ path, cover }: { path: StudyPath; cover:
                   {path.analysis.passages.map((x) => (
                     <li key={x.title}>
                       <strong>{x.title}</strong>
-                      <blockquote>{s.quote(x.quote)}</blockquote>
+                      <blockquote lang={path.textLang}>{s.quote(x.quote)}</blockquote>
+                      {x.meaning && <p className="study-meaning">{x.meaning}</p>}
                       <p>
                         {x.comment} {pageLink(x.page)}
                       </p>
@@ -535,7 +536,7 @@ function Quiz({ s, path, pageLink, onFinish }: { s: StudyStrings; path: StudyPat
                     <strong className={given === q.answer ? "is-right" : "is-wrong"}>
                       {given === q.answer ? s.right : s.wrong(q.options[q.answer])}
                     </strong>
-                    <Proof text={q.proof} />
+                    <Proof text={q.proof} lang={path.textLang} />
                     <div className="study-row">
                       {pageLink(q.page, s.seePage(q.page))}
                       <button
@@ -624,7 +625,7 @@ function Quotes({ s, path, pageLink }: { s: StudyStrings; path: StudyPath; pageL
       <ol className="study-quotes">
         {path.quotes.map((q, i) => (
           <li key={q.start} hidden={theme !== null && q.theme !== theme}>
-            <blockquote>
+            <blockquote lang={path.textLang}>
               {s.quoteOpen}
               {q.start}{" "}
               {hide && !shown.includes(i) ? (
@@ -638,6 +639,7 @@ function Quotes({ s, path, pageLink }: { s: StudyStrings; path: StudyPath; pageL
               )}
               {s.quoteClose}
             </blockquote>
+            {q.meaning && <p className="study-meaning">{q.meaning}</p>}
             <p>
               {q.use} {pageLink(q.page)}
             </p>

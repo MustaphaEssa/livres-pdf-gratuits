@@ -31,10 +31,22 @@ export default function LangSwitcher({ variant = "icon" }: { variant?: "icon" | 
     };
   }, [open]);
 
-  const hrefFor = (l: Locale) => {
-    const search = typeof window !== "undefined" ? window.location.search : "";
-    return localizePath(l, stripLocale(pathname)) + search;
+  // Page qui n'existe que dans certaines langues (parcours) : data-langs les donne, et
+  // data-lang-home indique où mener les autres, sinon le visiteur reviendrait au même endroit.
+  const [langHome, setLangHome] = useState<string | null>(null);
+  const [pageLangs, setPageLangs] = useState<string[]>([]);
+  useEffect(() => {
+    const page = document.querySelector<HTMLElement>("[data-lang-home]")?.dataset;
+    setLangHome(page?.langHome ?? null);
+    setPageLangs(page?.langs?.split(" ") ?? []);
+  }, [pathname]);
+
+  const pathFor = (l: Locale) => {
+    if (!langHome || pageLangs.includes(l)) return localizePath(l, stripLocale(pathname));
+    const [path, hash] = langHome.split("#");
+    return localizePath(l, path) + (hash ? `#${hash}` : "");
   };
+  const hrefFor = (l: Locale) => pathFor(l) + (langHome ? "" : window.location.search);
 
   const go = (l: Locale) => (e: React.MouseEvent) => {
     e.preventDefault();
@@ -52,7 +64,7 @@ export default function LangSwitcher({ variant = "icon" }: { variant?: "icon" | 
   const items = available.map((l) => (
     <a
       key={l}
-      href={localizePath(l, stripLocale(pathname))}
+      href={pathFor(l)}
       hrefLang={l}
       lang={l}
       className="lang-item"
